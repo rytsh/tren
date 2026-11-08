@@ -1,39 +1,42 @@
-// Fig 4 · Vagon bağlantısı: the facing ends of two 250 cars. Each car carries a drawbar on its front pivot under the
-// deck; the right car rolls in until its rear pivot sits under the left car's drawbar eye, the M3 pin drops through,
-// and then the four-core TrenBus jumper is plugged into the end-wall sockets. The near half of each deck over the
-// pivot is cut away so the boss, the bar and the pin show.
+// Fig 4 · Vagon bağlantısı: the facing ends of two 250 cars. The left car carries a drop ring hinged under its rear
+// beam, the right car a short fixed hook under its front beam. The right car rolls in: the ring rides up the hook's
+// ramp and drops behind the tooth; then the four-core TrenBus jumper is plugged into the end-wall sockets. Uncoupling:
+// the ring is lifted by hand and the cars part. The near half of each deck by the beam is cut away so the parts show.
 // Units are millimetres (docs/standart.md §2, cad/params.json); x along the track, y across (+y toward the viewer),
 // z up from the rail top. The left car's beam face is x = −20, the right car's x = +20 when coupled (40 mm apart).
 import * as k from "../../anatomy/kit/iso-kit.mjs";
 import * as G from "../../anatomy/kit/lathe.mjs";
 import * as A from "../../anatomy/kit/audit.mjs";
 import { scene, writePages } from "../common.mjs";
-import { rtSpokes } from "../runtime.mjs";
+import { rtSpokes, rtPrism } from "../runtime.mjs";
 
 const W = 640;
 const H = 420;
 
-const GAP = 40; // beam faces apart when coupled (dbc_gap)
-const PIV_IN = 38; // pivot inside the beam face (dbc_pivot_in)
-const PITCH = GAP + 2 * PIV_IN; // 116 (dbc_L_car)
+const GAP = 40; // beam faces apart when coupled (cpl_gap)
+const REF_IN = 38; // where the deck cut and the bogie sit, inside the beam face
 const DMAX = 34; // how far the right car starts out
+const DMIN = -4; // pushed in: the ring bar rests on the hook collar (cpl_collar_u)
 const AXLE = 21; // axle centre above rail top
 const Z = (a) => a + AXLE; // a height from params (axle frame) on the rail-top frame
 const DECK = { z0: Z(26), z1: Z(29) };
 const BEAM = { t: 4, z0: Z(15), z1: DECK.z1 };
-const BAR = { w: 8, t: 5.5, eye: 5, z0: Z(16) };
-BAR.z1 = BAR.z0 + BAR.t;
-const BOSS = { r: 4.5, z0: BAR.z1, z1: DECK.z0 + 0.5 };
-const PIN = { r: 1.5, head: 2.8, headT: 1.6, washer: 3.4 };
+// hook (cad coupler_hook): u outward from the right car's beam face, z from params (axle frame)
+const HOOK = { w: 8, zb: 7, z: 11, toothU: 12, toothH: 4, toothTop: 2, tip: 22, tipDrop: 2.5, collarU: 5, collarTop: 20, in: 15, screwIn: 11 };
+const HOOK_PROFILE = [[-HOOK.in, HOOK.zb], [HOOK.tip, HOOK.zb], [HOOK.tip, HOOK.z - HOOK.tipDrop], [HOOK.toothU + HOOK.toothTop, HOOK.z + HOOK.toothH], [HOOK.toothU, HOOK.z + HOOK.toothH], [HOOK.toothU, HOOK.z], [HOOK.collarU, HOOK.z], [HOOK.collarU, HOOK.collarTop], [0, HOOK.collarTop], [0, 15], [-HOOK.in, 15]];
+// ring (cad coupler_ring): u outward from the left car's beam face; hinge pin at u = -8, z = 14
+const RING = { t: 3, z: 11, yi: 15, ro: 18, inner: GAP - HOOK.toothU, bar: 3, ch: 4, tongue: 3.5, neck: 10, tail: 14, pinU: -8, pinZ: 14, blockH: 6 };
+const EAR = { yi: 4, yo: 7, in: 14.8, out: 3.5, z0: Z(9) };
 const BODY = { half: 40, z0: DECK.z1, z1: Z(70) };
 const SOCK = { half: 6.2, z: Z(42), h: 3.1 };
 const BUF = { y: 38, z: Z(20), stock: 4, head: 6, len: 8, headT: 2 };
 const WHEEL = { x: 75 - 24, r: 21, flange: 23.5, back: 20, width: 7.5 };
-const NOTCH = 14; // beam notch half width round the bar
+const NOTCH = 4; // rear beam notch half width round the ring tongue
+const NOTCH_TOP = Z(21);
 const FADE = 118;
 
-const LEFT = { beam: -GAP / 2, pivot: -GAP / 2 - PIV_IN };
-const RIGHT = { beam: GAP / 2, pivot: GAP / 2 + PIV_IN };
+const LEFT = { beam: -GAP / 2, ref: -GAP / 2 - REF_IN };
+const RIGHT = { beam: GAP / 2, ref: GAP / 2 + REF_IN };
 
 const fitPoints = [];
 for (const x of [-FADE + 12, FADE + DMAX - 12]) for (const y of [-45, 45]) for (const z of [0, BODY.z1]) fitPoints.push([x, y, z]);
@@ -109,13 +112,13 @@ function carEnd(σ) {
   piece = σ > 0 ? "left" : "right";
   const tag = σ > 0 ? "L" : "R";
   const face = σ > 0 ? LEFT.beam : RIGHT.beam;
-  const pivot = σ > 0 ? LEFT.pivot : RIGHT.pivot;
+  const pivot = σ > 0 ? LEFT.ref : RIGHT.ref;
   const far = -σ * FADE;
   const x = (a, b) => [Math.min(a, b), Math.max(a, b)];
   const wrap = masked(σ > 0 ? "vb-fade-l" : "vb-fade-r");
   const inner = face - σ * BEAM.t; // beam back face
 
-  // deck: far half runs to the fade, near half stops short of the pivot so the bar and pin show
+  // deck: far half runs to the fade, near half stops short of the beam so the hook and the ring show
   const [dx0, dx1] = x(far, inner);
   box(`deck${tag}.far`, [dx0, -45, DECK.z0], [dx1, 0, DECK.z1], {}, { r: 0.8, bevel: 0.4, wrap, extra: Dots(Array.from({ length: 9 }, (_, i) => at([inner - σ * (6 + i * 10), -42, DECK.z1])), { size: 0.4, tone: "mid" }) });
   const cut = pivot - σ * 12;
@@ -124,10 +127,12 @@ function carEnd(σ) {
   const [vx0, vx1] = x(far, cut);
   box(`valance${tag}`, [vx0, 43, DECK.z0 - 6], [vx1, 45, DECK.z0], {}, { r: 0.3, steps: 2, wrap });
 
-  // end beam with a notch under the bar
+  // end beam; the left (rear) beam has a notch for the ring tongue
   const [bx0, bx1] = x(face, inner);
-  for (const [y0, y1] of [[-45, -NOTCH], [NOTCH, 45]]) box(`beam${tag}`, [bx0, y0, BEAM.z0], [bx1, y1, BEAM.z1], { className: "rt-red" }, { r: 0.5, bevel: 0.3 });
-  box(`beam${tag}.top`, [bx0, -NOTCH, BAR.z1 + 0.5], [bx1, NOTCH, BEAM.z1], { className: "rt-red" }, { r: 0.3, steps: 2 });
+  if (σ > 0) {
+    for (const [y0, y1] of [[-45, -NOTCH], [NOTCH, 45]]) box(`beam${tag}`, [bx0, y0, BEAM.z0], [bx1, y1, BEAM.z1], { className: "rt-red" }, { r: 0.5, bevel: 0.3 });
+    box(`beam${tag}.top`, [bx0, -NOTCH, NOTCH_TOP], [bx1, NOTCH, BEAM.z1], { className: "rt-red" }, { r: 0.3, steps: 2 });
+  } else box(`beam${tag}`, [bx0, -45, BEAM.z0], [bx1, 45, BEAM.z1], { className: "rt-red" }, { r: 0.5, bevel: 0.3 });
   for (const y of [-BUF.y, BUF.y]) {
     const F = alongX([face, y, BUF.z], -σ);
     disc(`buffer${tag}.stock`, F, 0, BUF.len - BUF.headT, BUF.stock, {}, {});
@@ -163,40 +168,45 @@ function carEnd(σ) {
   turned(`wheel${tag}.tread`, F, tread, { className: "rt-red" }, { wrap, extra: Ln(circleOnY(WHEEL.back + WHEEL.width, wx, AXLE, WHEEL.r - 3.6) + circleOnY(WHEEL.back + WHEEL.width, wx, AXLE, 6), { tone: "lo" }) + `<g data-part="${slot}"></g>` + Dots([at([wx, WHEEL.back + WHEEL.width, AXLE])], { size: 0.5, tone: "hi" }) });
   wheelSlots.push({ part: slot, x: wx, moving: σ < 0 });
 
-  // pivot boss under the deck
-  disc(`boss${tag}`, alongZ([pivot, 0, 0]), BOSS.z0, BOSS.z1, BOSS.r, {}, { bevel: 0.3 });
+  if (σ > 0) {
+    // ring hinge: two ears down from the deck, the pin across them
+    for (const s of [-1, 1]) box(`ear${tag}`, [face - EAR.in, s > 0 ? EAR.yi : -EAR.yo, EAR.z0], [face - EAR.out, s > 0 ? EAR.yo : -EAR.yi, DECK.z0 + 0.5], {}, { r: 0.3, steps: 2, bevel: 0.2 });
+    disc(`ringPin${tag}`, alongY([face + RING.pinU, -EAR.yo - 0.8, Z(RING.pinZ)], 1), 0, 2 * EAR.yo + 1.6, 1, { tone: "hi" });
+  } else {
+    // hook: side profile extruded across, screwed up into the boss under the deck
+    const F = G.frameOf([face, -HOOK.w / 2, AXLE], [0, 1, 0], [-1, 0, 0], [0, 0, 1]);
+    const hookShape = R.solid(A.prism(F, HOOK_PROFILE, 0, HOOK.w, { name: "hook" }));
+    put("hook", [face - 10, 0, Z(11)], S(rtPrism(F, HOOK_PROFILE, 0, HOOK.w, P), { tone: "hi", lit: true, className: "cs-brass" }) +
+      Ln(k.segment([face - HOOK.toothU, HOOK.w / 2, Z(HOOK.z)], [face - HOOK.toothU, HOOK.w / 2, Z(HOOK.z + HOOK.toothH)], P), { tone: "lo" }), [hookShape], 0.1);
+    disc(`hookBoss${tag}`, alongZ([face + HOOK.screwIn, 0, 0]), Z(15), DECK.z0 + 0.5, 3.5, {}, { bevel: 0.3 });
+  }
 }
 carEnd(1);
 carEnd(-1);
 
-// ── the left car's drawbar (static) and pin; the right car's pin drops in when the eye is over its boss ──
-piece = "left";
-const barPoly = [];
-for (let i = 0; i <= 12; i++) { const a = Math.PI / 2 + (i / 12) * Math.PI; barPoly.push([LEFT.pivot + BAR.eye * Math.cos(a), BAR.eye * Math.sin(a)]); }
-for (let i = 0; i <= 12; i++) { const a = -Math.PI / 2 + (i / 12) * Math.PI; barPoly.push([LEFT.pivot + PITCH + BAR.eye * Math.cos(a), BAR.eye * Math.sin(a)]); }
-const barShape = R.solid(A.prism(G.frameOf([0, 0, 0], [0, 0, 1], [1, 0, 0], [0, 1, 0]), barPoly, BAR.z0, BAR.z1, { name: "bar" }));
-const barSvg = S(k.extrude(barPoly, BAR.z0, BAR.t, P, { convex: true, bevel: 0.3 }), { tone: "hi", lit: true }) +
-  Ln(k.onTop([[LEFT.pivot + 9, 0], [LEFT.pivot + PITCH - 9, 0]], BAR.z1, P), { tone: "lo", free: true }) +
-  `<path class="rt-hole" d="${k.ring(LEFT.pivot, 0, PIN.r + 0.2, BAR.z1, P, 20)}"/><path class="rt-hole" d="${k.ring(LEFT.pivot + PITCH, 0, PIN.r + 0.2, BAR.z1, P, 20)}"/>`;
-R.put({ name: "bar", at: [LEFT.pivot + PITCH / 2, 0, (BAR.z0 + BAR.z1) / 2], bias: 0.2, svg: barSvg, shapes: [barShape], piece: "left", move: [0, 0, 0] });
-// left pin: head under the bar, shank up into the boss
-const pinL = alongZ([LEFT.pivot, 0, 0]);
-disc("pinL.washer", pinL, BAR.z0 - 0.6, BAR.z0, PIN.washer, { tone: "hi" });
-disc("pinL.head", pinL, BAR.z0 - 0.6 - PIN.headT, BAR.z0 - 0.6, PIN.head, { tone: "hi" }, { bevel: 0.2, extra: Ln(k.lineOnTop([LEFT.pivot - 1.8, 0], [LEFT.pivot + 1.8, 0], BAR.z0 - 0.6 - PIN.headT, P), { tone: "lo", free: true }) });
-
-// the right pin is drawn live in a slot ordered where the pin sits (under the right boss)
-piece = "right";
-const pinShape = R.solid(A.cylinder(LEFT.pivot + PITCH, 0, PIN.head, BAR.z0 - 0.6 - PIN.headT, BOSS.z1 - BAR.z0 + 0.6 + PIN.headT, { name: "pinR" }));
-R.put({ name: "pinR", at: [LEFT.pivot + PITCH, 0, BAR.z0 - 2], bias: 0.3, svg: `<g data-part="pinR"></g>`, shapes: [pinShape], piece: "left", move: [0, 0, 0] });
+// ── the left car's drop ring: drawn live (it rides up the hook's ramp and drops behind the tooth) ──
+const RING_PIECES = [
+  { poly: [[-RING.tail, -RING.tongue], [RING.neck, -RING.tongue], [RING.neck, RING.tongue], [-RING.tail, RING.tongue]], s0: -RING.t, s1: 0 },
+  { poly: [[-RING.tail, -RING.tongue], [-4.5, -RING.tongue], [-4.5, RING.tongue], [-RING.tail, RING.tongue]], s0: -RING.t, s1: RING.blockH - RING.t },
+  { poly: [[RING.neck, -RING.ro], [RING.neck + 3, -RING.ro], [RING.neck + 3, RING.ro], [RING.neck, RING.ro]], s0: -RING.t, s1: 0 },
+  ...[-1, 1].map((s) => ({ poly: [[RING.neck + 3, s * RING.yi], [RING.inner + RING.bar - RING.ch, s * RING.yi], [RING.inner + RING.bar - RING.ch, s * RING.ro], [RING.neck + 3, s * RING.ro]], s0: -RING.t, s1: 0 })),
+  { poly: [[RING.inner, -RING.yi], [RING.inner + RING.bar, -(RING.ro - RING.ch)], [RING.inner + RING.bar, RING.ro - RING.ch], [RING.inner, RING.yi], [RING.inner + RING.bar - RING.ch, RING.ro], [RING.inner + RING.bar - RING.ch, -RING.ro]].filter((_, i) => i !== 4 && i !== 5).concat([]), s0: -RING.t, s1: 0 },
+];
+// the cross bar with its chamfered corners as one convex outline
+RING_PIECES[RING_PIECES.length - 1].poly = [[RING.inner, -RING.yi], [RING.inner + RING.bar - RING.ch, -RING.ro], [RING.inner + RING.bar - RING.ch + 1, -RING.ro], [RING.inner + RING.bar, -(RING.ro - RING.ch)], [RING.inner + RING.bar, RING.ro - RING.ch], [RING.inner + RING.bar - RING.ch + 1, RING.ro], [RING.inner + RING.bar - RING.ch, RING.ro], [RING.inner, RING.yi]];
+const ringPin = [LEFT.beam + RING.pinU, 0, Z(RING.pinZ)];
+const ringFrame = (φ) => ({ o: ringPin, a: [-Math.sin(φ), 0, Math.cos(φ)], u: [Math.cos(φ), 0, Math.sin(φ)], v: [0, 1, 0] });
+const ringShapes = RING_PIECES.map((p, i) => R.solid(A.prism(G.frameOf(ringPin, [0, 0, 1], [1, 0, 0], [0, 1, 0]), p.poly.map(([u, y]) => [u - RING.pinU, y]), p.s0, p.s1, { name: `ring${i}` })));
+R.put({ name: "ring", at: [LEFT.beam + 14, 0, Z(12.5)], bias: 0.2, svg: `<g data-part="ring"></g>`, shapes: ringShapes, piece: "left", move: [0, 0, 0] });
 A.settle(R, P);
 R.items.sort((a, b) => a.key - b.key);
 const items = R.items.map((item) => `<g class="it" data-name="${item.name}"${item.piece === "right" ? " data-right" : ""}>${item.svg}</g>`).join("");
-const DATA = { P, DMAX, PIN, BAR, BOSS, eye: LEFT.pivot + PITCH, wheels: wheelSlots, AXLE, OUT: WHEEL.back + WHEEL.width, WR: WHEEL.r, SOCK, plugL: LEFT.beam - 9, plugR: RIGHT.beam + 9 };
+const DATA = { P, DMAX, DMIN, RING, HOOK, pieces: RING_PIECES.map((p) => ({ poly: p.poly.map(([u, y]) => [u - RING.pinU, y]), s0: p.s0, s1: p.s1 })), pin: ringPin, AXLE, leftBeam: LEFT.beam, rightBeam: RIGHT.beam, wheels: wheelSlots, OUT: WHEEL.back + WHEEL.width, WR: WHEEL.r, SOCK, plugL: LEFT.beam - 9, plugR: RIGHT.beam + 9 };
 
 const svg = k.figureSvg({
   width: W,
   height: H,
-  label: "İki 250 vagonun birbirine bakan uçları. Soldaki vagonun platformu altındaki pivotta dönen çeki kolu sağa uzanır. Sağdaki vagon yaklaşınca kolun gözü onun pivot göbeğinin altına gelir, M3 pim takılır; sonra iki alın duvarındaki 4 pinli yuvalara ara kablo takılır ve hat açılır.",
+  label: "İki 250 vagonun birbirine bakan uçları. Soldaki vagonun arka kirişinin altında menteşeli bir halka, sağdakinin ön kirişinin altında kısa bir kanca var. Sağdaki vagon itilince halka kancanın rampasına biner ve dişin arkasına düşer; sonra iki alın duvarındaki 4 pinli yuvalara ara kablo takılır ve hat açılır. Ayırmak için halka kaldırılır.",
   body: [`<defs>${defs.join("")}</defs>`, track, `<g data-part="items">${items}</g>`, `<g data-part="jumper"></g>`],
 });
 
@@ -210,25 +220,47 @@ const sr = document.querySelector("[data-status]");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const part = (name) => svg.querySelector('[data-part="' + name + '"]');
 const moving = [...svg.querySelectorAll('[data-part="items"] > [data-right]')];
-const pinEl = part("pinR"), jumper = part("jumper");
+const ringEl = part("ring"), jumper = part("jumper");
 const spokes = D.wheels.map((w) => ({ el: part(w.part), x: w.x, moving: w.moving }));
 const fmt = (v, d = 1) => v.toFixed(d).replace(".", ",");
-let gap = D.DMAX, target = D.DMAX, pin = 0, plug = 0, auto = !still.matches, since = 0, frame = 0, last = 0, visible = false, said = "";
-// phases: apart → aligned (eye over boss) → pinned → plugged
+// gap: how far the right car is from coupled (0 = ring bar against the tooth back, negative = pushed onto the collar)
+// lift: hand lift of the ring (0..1); coupled: the ring has dropped behind the tooth
+let gap = D.DMAX, target = D.DMAX, lift = 0, liftTarget = 0, coupled = false, plug = 0, auto = !still.matches, since = 0, frame = 0, last = 0, visible = false, said = "";
+const R0 = D.RING, H = D.HOOK;
+const barU = R0.inner, pinU = R0.pinU, pinZ = R0.pinZ;
+// hook top (axle frame z) at a distance w outward from the right car's beam face
+function hookTop(w) {
+  if (w < H.collarU) return H.collarTop;
+  if (w < H.toothU) return H.z;
+  if (w <= H.toothU + H.toothTop) return H.z + H.toothH;
+  if (w <= H.tip) return H.z + H.toothH - (H.toothH + H.tipDrop) * (w - H.toothU - H.toothTop) / (H.tip - H.toothU - H.toothTop);
+  return -99;
+}
+// smallest ring angle (up, radians) so the ring's underside clears the hook under its cross bar
+function rampAngle(g) {
+  const off = 40 + g; // left beam face → right beam face
+  let need = 0;
+  for (let u = barU - 0.5; u <= barU + R0.bar + 0.01; u += 0.25) {
+    const w = off - u; // hook coordinate below this ring point (ring lying flat)
+    const top = hookTop(w);
+    if (top < -50) continue;
+    const r = u - pinU; // distance from the pin
+    const dz = top - (pinZ - 3); // ring underside sits 3 below the pin axis
+    if (dz > 0) need = Math.max(need, Math.asin(Math.min(1, dz / r)));
+  }
+  return need;
+}
+const hold = () => Math.asin((H.z + H.toothH + 0.6 - (pinZ - 3)) / (barU - pinU)); // over the tooth
 function phase() {
-  if (plug > 0.98) return "hat açık";
-  if (pin > 0.98) return "pim takılı";
-  if (gap < 0.05) return "göz pivotta";
+  if (lift > 0.5) return "halka kalkık";
+  if (coupled && plug > 0.98) return "bağlı · hat açık";
+  if (coupled) return "bağlı";
+  if (gap < 12) return "halka rampada";
   return "ayrık";
 }
-function pinSvg() {
-  const x = D.eye, z = D.BAR.z0 - 0.6 - 18 * (1 - pin);
-  const F = { o: [x, 0, 0], a: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] };
-  const shank = solidSvg(cylinder(x, 0, D.PIN.r, z, D.BOSS.z1 - D.BAR.z0 + 0.6 + 0.2, P, 16), { tone: "hi" });
-  const head = solidSvg(cylinder(x, 0, D.PIN.head, z - D.PIN.headT, D.PIN.headT, P, 20), { tone: "hi" });
-  const washer = solidSvg(cylinder(x, 0, D.PIN.washer, z, 0.6, P, 20), { tone: "hi" });
-  void F;
-  return pin > 0.01 ? '<g opacity="' + Math.min(1, pin * 3).toFixed(2) + '">' + shank + washer + head + '</g>' : "";
+function ringSvg(φ) {
+  const F = { o: D.pin, a: [-Math.sin(φ), 0, Math.cos(φ)], u: [Math.cos(φ), 0, Math.sin(φ)], v: [0, 1, 0] };
+  return D.pieces.map((p) => solidSvg(rtPrism(F, p.poly, p.s0, p.s1, P), { tone: "hi", lit: true })).join("");
 }
 function jumperSvg() {
   if (plug < 0.01) return "";
@@ -240,51 +272,61 @@ function jumperSvg() {
     solidSvg(slabOf({ x: D.plugR + gap, y: -6, w: 6, d: 12, r: 1 }, z - 3.5, 7, P, 2, 0.3), { tone: "hi" });
   return '<g style="opacity:' + plug.toFixed(2) + '">' + plugs + line + '</g>';
 }
+function ringAngle() {
+  const ramp = rampAngle(gap);
+  const hand = lift * (hold() + 0.12);
+  return Math.max(ramp, hand);
+}
 function draw() {
   const t = translateAlong(P, [gap, 0, 0]);
   for (const el of moving) el.setAttribute("transform", t);
-  pinEl.innerHTML = pinSvg();
+  ringEl.innerHTML = ringSvg(ringAngle());
   jumper.innerHTML = jumperSvg();
-  for (const s of spokes) s.el.innerHTML = lineSvg(rtSpokes([s.x + (s.moving ? 0 : 0), 0, D.AXLE], D.OUT, 6, D.WR - 3.6, 6, (s.moving ? -gap : 0) / D.WR, P), { tone: "lo" });
+  for (const s of spokes) s.el.innerHTML = lineSvg(rtSpokes([s.x, 0, D.AXLE], D.OUT, 6, D.WR - 3.6, 6, (s.moving ? -gap : 0) / D.WR, P), { tone: "lo" });
   part("sock-L").setAttribute("data-on", plug > 0.98 ? "" : null);
   const ph = phase();
-  const text = fmt(gap) + " mm · " + ph + (plug > 0.98 ? " · BAT+ CAN-H CAN-L GND" : "");
+  const text = fmt(Math.max(0, gap)) + " mm · " + ph + (plug > 0.98 ? " · BAT+ CAN-H CAN-L GND" : "");
   if (readout.textContent !== text) readout.textContent = text;
   if (ph !== said) { said = ph; stage.setAttribute("aria-valuetext", ph); if (sr && document.activeElement === stage) sr.textContent = ph; }
-  stage.setAttribute("aria-valuenow", Math.round(D.DMAX - gap));
+  stage.setAttribute("aria-valuenow", Math.round(D.DMAX - Math.max(0, gap)));
 }
 function step(dt) {
   since += dt;
   if (auto) {
-    const cycle = since % 9;
-    target = cycle < 3.2 ? 0 : cycle < 7.4 ? 0 : D.DMAX;
-    const wantPin = cycle > 3.4 && cycle < 7.6 ? 1 : 0;
-    const wantPlug = cycle > 4.4 && cycle < 7.2 ? 1 : 0;
-    pin += (wantPin - pin) * (1 - Math.exp(-dt / 0.18));
+    // push in, couple, plug; then lift the ring, pull apart, lower it
+    const cycle = since % 11;
+    target = cycle < 3.4 ? D.DMIN : cycle < 7.6 ? 0 : D.DMAX;
+    liftTarget = cycle > 7.2 && cycle < 9.4 ? 1 : 0;
+    const wantPlug = cycle > 4.4 && cycle < 7.0 ? 1 : 0;
     plug += (wantPlug - plug) * (1 - Math.exp(-dt / 0.22));
   } else {
-    const wantPin = gap < 0.05 ? 1 : 0;
-    pin += (wantPin - pin) * (1 - Math.exp(-dt / 0.18));
-    const wantPlug = pin > 0.98 ? 1 : 0;
+    const wantPlug = coupled && lift < 0.1 ? 1 : 0;
     plug += (wantPlug - plug) * (1 - Math.exp(-dt / 0.25));
   }
-  if (pin > 0.5 && target > 0 && !auto) target = 0;
-  gap += (target - gap) * (1 - Math.exp(-dt / 0.35));
-  if (Math.abs(gap - target) < 0.02) gap = target;
+  lift += (liftTarget - lift) * (1 - Math.exp(-dt / 0.2));
+  // coupled: the ring sits behind the tooth and the car can't be pulled away until the ring is lifted
+  let want = target;
+  if (coupled && lift < 0.5) want = Math.min(want, 0);
+  gap += (want - gap) * (1 - Math.exp(-dt / 0.35));
+  if (Math.abs(gap - want) < 0.02) gap = want;
+  gap = Math.max(D.DMIN, gap);
+  if (!coupled && gap < 0.3 && rampAngle(gap) < 0.01 && lift < 0.5) coupled = true;
+  if (coupled && (lift > 0.5 && gap > 1)) coupled = false;
+  if (coupled && lift > 0.5 && target > 0.5) coupled = false;
 }
 function tick(now) {
   const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
   last = now;
   step(dt);
   draw();
-  const settled = !auto && Math.abs(gap - target) < 0.02 && (pin < 0.002 || pin > 0.998) && (plug < 0.002 || plug > 0.998);
+  const settled = !auto && Math.abs(gap - (coupled && lift < 0.5 ? Math.min(target, 0) : target)) < 0.02 && Math.abs(lift - liftTarget) < 0.002 && (plug < 0.002 || plug > 0.998);
   frame = visible && !settled ? requestAnimationFrame(tick) : 0;
 }
 const run = () => { if (!frame && visible) { last = 0; frame = requestAnimationFrame(tick); } };
 let idle = 0;
 const take = () => { auto = false; clearTimeout(idle); idle = setTimeout(() => { auto = !still.matches; since = 0; run(); }, 6000); };
-const steer = (v) => { take(); if (pin > 0.5 && v > 0) { pin = 0; plug = 0; } target = Math.max(0, Math.min(D.DMAX, v)); run(); };
-const fromPointer = (e) => { const r = stage.getBoundingClientRect(); return D.DMAX * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width * 1.4 - 0.2)); };
+const steer = (v) => { take(); if (coupled && v > 0.5) liftTarget = 1; else if (v <= 0.5) liftTarget = 0; target = Math.max(D.DMIN, Math.min(D.DMAX, v)); run(); };
+const fromPointer = (e) => { const r = stage.getBoundingClientRect(); return D.DMIN + (D.DMAX - D.DMIN) * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width * 1.4 - 0.2)); };
 new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; if (visible) run(); }, { rootMargin: "120px 0px" }).observe(stage);
 stage.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType !== "mouse") steer(fromPointer(e)); });
 stage.addEventListener("pointerdown", (e) => steer(fromPointer(e)));
@@ -292,14 +334,25 @@ stage.addEventListener("keydown", (e) => {
   const big = e.shiftKey ? 10 : 2;
   if (e.key === "ArrowLeft") steer(target - big);
   else if (e.key === "ArrowRight") steer(target + big);
-  else if (e.key === "End" || e.key === "Enter") steer(0);
+  else if (e.key === "End" || e.key === "Enter") steer(D.DMIN);
   else if (e.key === "Home") steer(D.DMAX);
-  else if (e.key === " ") steer(target > 0 ? 0 : D.DMAX);
+  else if (e.key === " ") steer(target > 0 ? D.DMIN : D.DMAX);
   else return;
   e.preventDefault();
 });
 stage.addEventListener("focus", () => { if (sr) sr.textContent = said; });
-if (still.matches) { auto = false; gap = 0; target = 0; pin = 1; plug = 1; }
+if (still.matches) { auto = false; gap = 0; target = 0; coupled = true; plug = 1; }
+{
+  // ?state=apart|ramp|lift|coupled freezes one moment (for review shots)
+  const st = new URLSearchParams(location.search).get("state");
+  if (st) {
+    auto = false;
+    if (st === "apart") { gap = target = D.DMAX; coupled = false; plug = 0; }
+    if (st === "ramp") { gap = target = 6; coupled = false; plug = 0; }
+    if (st === "lift") { gap = target = 0; coupled = true; lift = liftTarget = 1; plug = 0; }
+    if (st === "coupled") { gap = target = 0; coupled = true; plug = 1; }
+  }
+}
 draw();
 `;
 
@@ -313,18 +366,18 @@ const body =
   style +
   k.plateHtml({
     fig: "Şekil 4",
-    title: "Vagon bağlantısı · çeki kolu + ara kablo",
+    title: "Vagon bağlantısı · kanca, halka + ara kablo",
     hint: "Sürükle ya da ← → : vagonu yaklaştır",
     readout: `${DMAX},0 mm · ayrık`,
     keys: [
-      { mark: "lit", label: "Çeki kolu: 116 mm pim aralığı, 8 × 5,5 mm; platform altındaki pivotta döner" },
-      { mark: "raised", label: "Pivot göbeği ve M3 pim (pulla, sıkılmaz); kiriş altında ±12° kol çentiği" },
+      { mark: "lit", label: "Önde kanca (kirişten 22 mm), arkada Ø2 pimde dönen düşen halka (iç 30 mm)" },
+      { mark: "raised", label: "Halka rampaya biner, 4 mm dişin arkasına düşer; ayırmak için elle kaldırılır" },
       { mark: "edge", label: "Alın duvarında 4 pinli TrenBus yuvası; ara kablo BAT+, CAN-H, CAN-L, GND taşır" },
       { mark: "red", label: "Tampon kirişi ve boji tekerleği, Ø42" },
     ],
     caption:
-      "Tasarım önerisi, basılmış ya da denenmiş bir parça değil. Her 250 vagonun ön pivotunda bir çeki kolu vardır; arkadaki vagon yaklaşınca kolun gözü onun arka pivot göbeğinin altına gelir ve alttan bir M3 pim (pulla, sıkılmadan) takılır. Çekme kuvvetini kol ve pim taşır. Güç ve veri ayrı: iki alın duvarındaki 4 pinli yuvaya 80 mm'lik ara kablo elle takılır. R750 virajında kol vagona göre ≈ 11° döner, tampon başları arasında ≈ 11 mm kalır (düzlemsel hesap). Konnektör tipi ve kablo kesiti seçilmedi. Vagonların yakın yarısı pivot üstünde kesik çizildi.",
-    body: `<div class="iso-stage" tabindex="0" role="slider" aria-label="Vagon bağlantısı. Sol ok sağdaki vagonu yaklaştırır, sağ ok uzaklaştırır; Shift ile 10 mm. End ya da Enter bağlar, Home ayırır." aria-valuemin="0" aria-valuemax="${DMAX}" aria-valuenow="0">${svg}<span class="iso-sr" role="status" aria-live="polite" data-status></span></div>`,
+      "Tasarım önerisi, basılmış ya da denenmiş bir parça değil. Her 250 vagonun önünde kirişin altında sabit bir kanca, arkasında iki kulak arasında Ø2 pimde dönen bir halka vardır (tenderin arkasında da). Arkadaki vagon itilince öndekinin halkası kancanın rampasına biner ve dişin arkasına kendi ağırlığıyla düşer; çekmede halka dişe, itmede kancanın yakasına dayanır. Ayırmak için halka parmakla kaldırılır. Güç ve veri ayrı: iki alın duvarındaki 4 pinli yuvaya 80 mm'lik ara kablo elle takılır. R750 virajında araçlar arası açı ≈ 22°; halka geniş olduğu için kanca içinde yana kayar, tampon başları arasında ≈ 8 mm kalır (düzlemsel hesap). Vagonların yakın yarısı kiriş arkasında kesik çizildi.",
+    body: `<div class="iso-stage" tabindex="0" role="slider" aria-label="Vagon bağlantısı. Sol ok sağdaki vagonu yaklaştırır, sağ ok uzaklaştırır; Shift ile 10 mm. End ya da Enter iterek bağlar, Home halkayı kaldırıp ayırır." aria-valuemin="0" aria-valuemax="${DMAX}" aria-valuenow="0">${svg}<span class="iso-sr" role="status" aria-live="polite" data-status></span></div>`,
   });
 
 writePages("coupler", { title: "Vagon bağlantısı", body, live });

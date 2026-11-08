@@ -79,19 +79,69 @@
       "mass_g_petg": 9.6,
       "bodies": 1,
       "fits_x2d": true,
-      "qty_per_loco": 4,
+      "qty_per_loco": 0,
       "qty_per_tender": 4,
       "qty_per_coach": 8,
       "qty_per_straight_track": 0,
       "notes_tr": "Arka yüz yatakta basılır; aksa sıkı geçme",
       "qty_by_model": {
-        "yolcu-250": 8,
-        "enerji-250": 8,
-        "radar-250": 8,
-        "sarj-250": 8,
-        "ses-250": 8,
-        "gozlem-250": 8
+        "yolcu-250": 4,
+        "enerji-250": 4,
+        "radar-250": 4,
+        "sarj-250": 4,
+        "ses-250": 4,
+        "gozlem-250": 4
       }
+    },
+    {
+      "id": "tekerlek_lok_d42",
+      "name_tr": "Lokomotif tekerleği Ø42 (krank göbekli)",
+      "phase": 3,
+      "file": {
+        "stl": "out/stl/tekerlek_lok_d42.stl",
+        "3mf": "out/3mf/tekerlek_lok_d42.3mf",
+        "step": "out/step/tekerlek_lok_d42.step",
+        "design": "designs/tekerlek_lok_d42.sc"
+      },
+      "bbox_mm": [
+        47.0,
+        47.0,
+        7.5
+      ],
+      "volume_mm3": 7715.5,
+      "mass_g_petg": 9.8,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 4,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "Ön ve arka aks. Arka yüz yatakta basılır; dış yüzde krank_r = 9 mm'de krank göbeği ve M2 kılavuzu. Aksa takarken iki taraf 90° kaydırılır"
+    },
+    {
+      "id": "tekerlek_on_d28",
+      "name_tr": "Ön araba tekerleği Ø28 (flanş Ø33)",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/tekerlek_on_d28.stl",
+        "3mf": "out/3mf/tekerlek_on_d28.3mf",
+        "step": "out/step/tekerlek_on_d28.step",
+        "design": "designs/tekerlek_on_d28.sc"
+      },
+      "bbox_mm": [
+        33.0,
+        33.0,
+        7.5
+      ],
+      "volume_mm3": 4035.4,
+      "mass_g_petg": 5.1,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 2,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "Tek akslı dönen ön arabada; standart Ø4 aks, arka yüz yatakta. Tahrik tekerleğinden 7 mm küçük yarıçap"
     },
     {
       "id": "pul_aks_4mm",
@@ -112,18 +162,18 @@
       "mass_g_petg": 0.0,
       "bodies": 1,
       "fits_x2d": true,
-      "qty_per_loco": 4,
+      "qty_per_loco": 6,
       "qty_per_tender": 4,
       "qty_per_coach": 8,
       "qty_per_straight_track": 0,
       "notes_tr": "Tekerlek-rulman arası; hazır M4 pul da olur",
       "qty_by_model": {
-        "yolcu-250": 8,
-        "enerji-250": 8,
-        "radar-250": 8,
-        "sarj-250": 8,
-        "ses-250": 8,
-        "gozlem-250": 8
+        "yolcu-250": 4,
+        "enerji-250": 4,
+        "radar-250": 4,
+        "sarj-250": 4,
+        "ses-250": 4,
+        "gozlem-250": 4
       }
     },
     {
@@ -178,8 +228,8 @@
     },
     {
       "id": "sasi_motorlu_040",
-      "name_tr": "Motorlu şasi 0-4-0",
-      "phase": 2,
+      "name_tr": "2-4-0 arka motor bojisi",
+      "phase": 4,
       "file": {
         "stl": "out/stl/sasi_motorlu_040.stl",
         "3mf": "out/3mf/sasi_motorlu_040.3mf",
@@ -187,19 +237,69 @@
         "design": "designs/sasi_motorlu_040.sc"
       },
       "bbox_mm": [
-        130.0,
+        110.0,
         38.0,
         44.0
       ],
-      "volume_mm3": 45097.0,
-      "mass_g_petg": 57.3,
+      "volume_mm3": 43698.8,
+      "mass_g_petg": 55.5,
       "bodies": 1,
       "fits_x2d": true,
       "qty_per_loco": 1,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "370 motor yatağı, 4× 684ZZ"
+      "notes_tr": "Eski dosya adı uyumluluk için korunur; iki aks arası 52 mm, 4× 684ZZ, Z pimi ve salınım sınırlayıcı, ayrı silindir taşıyıcısı dört M3 ile"
+    },
+    {
+      "id": "lok_on_boji",
+      "name_tr": "Tek akslı ön döner araba",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/lok_on_boji.stl",
+        "3mf": "out/3mf/lok_on_boji.3mf",
+        "step": "out/step/lok_on_boji.step",
+        "design": "designs/lok_on_boji.sc"
+      },
+      "bbox_mm": [
+        34.0,
+        38.0,
+        47.0
+      ],
+      "volume_mm3": 13452.8,
+      "mass_g_petg": 17.1,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 1,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "2× 684ZZ; Ø28 tekerlekler, gövdeye ayrı M3 dönme pimi. Üstte 0.5 mm pul boşluğu; vida sıkılmaz, kontra somunla tutulur"
+    },
+    {
+      "id": "lok_silindir_tasiyici",
+      "name_tr": "Boji silindir ve kızak taşıyıcısı",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/lok_silindir_tasiyici.stl",
+        "3mf": "out/3mf/lok_silindir_tasiyici.3mf",
+        "step": "out/step/lok_silindir_tasiyici.step",
+        "design": "designs/lok_silindir_tasiyici.sc"
+      },
+      "bbox_mm": [
+        68.0,
+        80.8,
+        19.5
+      ],
+      "volume_mm3": 17605.7,
+      "mass_g_petg": 22.4,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 1,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "İki Ø16 silindir ve kızaklar motor bojisine bağlıdır; gövdeye bağlanmaz. Dört M3×10 ile boji pedlerine; ters basılır, deliklerde yerel destek gerekebilir"
     },
     {
       "id": "sonsuz_vida_m1",
@@ -253,8 +353,8 @@
     },
     {
       "id": "lok_platform_on",
-      "name_tr": "Lokomotif ön platform (tampon kirişi, silindirler)",
-      "phase": 3,
+      "name_tr": "Lokomotif ön platform (iki boji yuvası)",
+      "phase": 4,
       "file": {
         "stl": "out/stl/lok_platform_on.stl",
         "3mf": "out/3mf/lok_platform_on.3mf",
@@ -262,19 +362,94 @@
         "design": "designs/lok_platform_on.sc"
       },
       "bbox_mm": [
-        234.0,
+        250.0,
         95.0,
-        23.5
+        19.0
       ],
-      "volume_mm3": 94944.6,
-      "mass_g_petg": 120.6,
+      "volume_mm3": 71004.9,
+      "mass_g_petg": 90.2,
       "bodies": 1,
       "fits_x2d": true,
       "qty_per_loco": 1,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Ters (üstü yatakta) basılır; şasiye 2× M3"
+      "notes_tr": "Motor bojisi ve ön araba için iki bağımsız Z pim deliği ve kavisli sınırlayıcı yuvaları; silindir hizasında etek açıklıkları. Silindirler bu parçada değil"
+    },
+    {
+      "id": "lok_yan_kol",
+      "name_tr": "Motor bojisi yan kolu",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/lok_yan_kol.stl",
+        "3mf": "out/3mf/lok_yan_kol.3mf",
+        "step": "out/step/lok_yan_kol.step",
+        "design": "designs/lok_yan_kol.sc"
+      },
+      "bbox_mm": [
+        59.0,
+        7.0,
+        2.5
+      ],
+      "volume_mm3": 683.7,
+      "mass_g_petg": 0.9,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 2,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "Düz basılır; iki göz, 52 mm pim aralığı. Ön tahrik aksından arka aksa kuvvet aktarır; fiziksel dayanım testi yapılmadı"
+    },
+    {
+      "id": "lok_biyel",
+      "name_tr": "Biyel (ön krank → kroshed)",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/lok_biyel.stl",
+        "3mf": "out/3mf/lok_biyel.3mf",
+        "step": "out/step/lok_biyel.step",
+        "design": "designs/lok_biyel.sc"
+      },
+      "bbox_mm": [
+        50.2,
+        7.0,
+        2.8
+      ],
+      "volume_mm3": 581.9,
+      "mass_g_petg": 0.7,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 2,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "Düz basılır; 44 mm. Motor, silindir ve bu kol aynı bojiyle döner. Taraf başına 1"
+    },
+    {
+      "id": "lok_kroshed",
+      "name_tr": "Kroshed + piston kolu",
+      "phase": 3,
+      "file": {
+        "stl": "out/stl/lok_kroshed.stl",
+        "3mf": "out/3mf/lok_kroshed.3mf",
+        "step": "out/step/lok_kroshed.step",
+        "design": "designs/lok_kroshed.sc"
+      },
+      "bbox_mm": [
+        33.0,
+        6.0,
+        6.0
+      ],
+      "volume_mm3": 345.1,
+      "mass_g_petg": 0.4,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 2,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "Yan yatırılıp basılır; Ø2 pim biyeli tutar, piston kolu silindirdeki yuvada kayar. Taraf başına 1"
     },
     {
       "id": "lok_platform_arka",
@@ -287,12 +462,12 @@
         "design": "designs/lok_platform_arka.sc"
       },
       "bbox_mm": [
-        66.0,
+        50.0,
         95.0,
         19.0
       ],
-      "volume_mm3": 31257.7,
-      "mass_g_petg": 39.7,
+      "volume_mm3": 26313.7,
+      "mass_g_petg": 33.4,
       "bodies": 1,
       "fits_x2d": true,
       "qty_per_loco": 1,
@@ -316,7 +491,7 @@
         64.0,
         69.0
       ],
-      "volume_mm3": 115182.3,
+      "volume_mm3": 115180.1,
       "mass_g_petg": 146.3,
       "bodies": 1,
       "fits_x2d": true,
@@ -338,11 +513,11 @@
       },
       "bbox_mm": [
         70.0,
-        86.0,
+        88.0,
         98.0
       ],
-      "volume_mm3": 49498.5,
-      "mass_g_petg": 62.9,
+      "volume_mm3": 50042.4,
+      "mass_g_petg": 63.6,
       "bodies": 1,
       "fits_x2d": true,
       "qty_per_loco": 1,
@@ -389,10 +564,10 @@
       "bbox_mm": [
         27.0,
         27.0,
-        41.0
+        28.0
       ],
-      "volume_mm3": 9586.9,
-      "mass_g_petg": 12.2,
+      "volume_mm3": 6973.6,
+      "mass_g_petg": 8.9,
       "bodies": 1,
       "fits_x2d": true,
       "qty_per_loco": 1,
@@ -400,6 +575,56 @@
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
       "notes_tr": "Tepesi yatakta"
+    },
+    {
+      "id": "lok_yan_depo_sol",
+      "name_tr": "Sol dekoratif su deposu",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/lok_yan_depo_sol.stl",
+        "3mf": "out/3mf/lok_yan_depo_sol.3mf",
+        "step": "out/step/lok_yan_depo_sol.step",
+        "design": "designs/lok_yan_depo_sol.sc"
+      },
+      "bbox_mm": [
+        153.2,
+        16.1,
+        53.0
+      ],
+      "volume_mm3": 44223.1,
+      "mass_g_petg": 56.2,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 1,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "Tank lokomotifi görünümü; alttan açık 2.4 mm kabuk, dolum kapağı ve iki M3 yuvası. Gerçek sıvı deposu değil; üstü yatakta"
+    },
+    {
+      "id": "lok_yan_depo_sag",
+      "name_tr": "Sağ dekoratif su deposu",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/lok_yan_depo_sag.stl",
+        "3mf": "out/3mf/lok_yan_depo_sag.3mf",
+        "step": "out/step/lok_yan_depo_sag.step",
+        "design": "designs/lok_yan_depo_sag.sc"
+      },
+      "bbox_mm": [
+        153.2,
+        16.1,
+        53.0
+      ],
+      "volume_mm3": 44223.1,
+      "mass_g_petg": 56.2,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 1,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "Solun ayna eşi; iki M3×8 ile sabit platforma, motor bojisine değil. Tanklar kazan ve kabinden ayrı sökülür"
     },
     {
       "id": "lok_buhar_domu",
@@ -499,7 +724,7 @@
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Lokomotif arka çatalından tender ön çatalına; trende 1. Tender arkasına ceki_kolu_tender_250 gelir",
+      "notes_tr": "Lokomotif arka çatalından tender ön çatalına; trende 1. Tender arkasında 250 vagon kancasına düşen halka_250 var",
       "qty_by_model": {
         "yolcu-250": 0,
         "enerji-250": 0,
@@ -547,17 +772,17 @@
       "bbox_mm": [
         160.0,
         90.0,
-        19.0
+        20.0
       ],
-      "volume_mm3": 66221.6,
-      "mass_g_petg": 84.1,
+      "volume_mm3": 63599.0,
+      "mass_g_petg": 80.8,
       "bodies": 1,
       "fits_x2d": true,
       "qty_per_loco": 0,
       "qty_per_tender": 1,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Ters basılır; iki uçta çeki çatalı"
+      "notes_tr": "Ters basılır; önde çeki çatalı (lokomotife), arkada halka kulakları (ilk 250 vagonun kancasına)"
     },
     {
       "id": "tender_depo",
@@ -633,6 +858,39 @@
       "qty_per_coach": 2,
       "qty_per_straight_track": 0,
       "notes_tr": "Yan levha yatakta, 4× 684ZZ",
+      "qty_by_model": {
+        "yolcu-250": 0,
+        "enerji-250": 0,
+        "radar-250": 0,
+        "sarj-250": 0,
+        "ses-250": 0,
+        "gozlem-250": 0
+      }
+    },
+    {
+      "id": "vagon_tek_aks_boji",
+      "name_tr": "Vagon tek akslı döner taşıyıcı",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/vagon_tek_aks_boji.stl",
+        "3mf": "out/3mf/vagon_tek_aks_boji.3mf",
+        "step": "out/step/vagon_tek_aks_boji.step",
+        "design": "designs/vagon_tek_aks_boji.sc"
+      },
+      "bbox_mm": [
+        28.0,
+        38.0,
+        28.0
+      ],
+      "volume_mm3": 9290.5,
+      "mass_g_petg": 11.8,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 0,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "250 vagonun her ucunda 1; vagon başına toplam 4 tekerlek, 2 aks ve 4×684ZZ. Kavisli durdurucu yuva yaklaşık ±10° izin verir. Eski iki akslı bojiyle karıştırma",
       "qty_by_model": {
         "yolcu-250": 2,
         "enerji-250": 2,
@@ -754,17 +1012,17 @@
       "bbox_mm": [
         250.0,
         90.0,
-        17.0
+        20.0
       ],
-      "volume_mm3": 81532.6,
-      "mass_g_petg": 103.5,
+      "volume_mm3": 86071.6,
+      "mass_g_petg": 109.3,
       "bodies": 1,
       "fits_x2d": true,
       "qty_per_loco": 0,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Ters basılır; boji pivotları ±75, iki uçta çeki kolu pivot göbeği (M3) ve kiriş altı kol çentiği, TrenBus kablo geçişleri",
+      "notes_tr": "Ters basılır; boji pivotları ±75, önde kanca vida göbeği (M3), arkada halka kulakları ve kiriş çentiği, TrenBus kablo geçişleri",
       "qty_by_model": {
         "yolcu-250": 1,
         "enerji-250": 1,
@@ -807,29 +1065,29 @@
       }
     },
     {
-      "id": "ceki_kolu_250",
-      "name_tr": "250 vagon çeki kolu (116 mm pim aralığı)",
+      "id": "kanca_250",
+      "name_tr": "Kanca (250 vagon önü)",
       "phase": 4,
       "file": {
-        "stl": "out/stl/ceki_kolu_250.stl",
-        "3mf": "out/3mf/ceki_kolu_250.3mf",
-        "step": "out/step/ceki_kolu_250.step",
-        "design": "designs/ceki_kolu_250.sc"
+        "stl": "out/stl/kanca_250.stl",
+        "3mf": "out/3mf/kanca_250.3mf",
+        "step": "out/step/kanca_250.step",
+        "design": "designs/kanca_250.sc"
       },
       "bbox_mm": [
-        126.0,
-        10.0,
-        5.5
+        37.0,
+        8.0,
+        13.0
       ],
-      "volume_mm3": 5468.9,
-      "mass_g_petg": 6.9,
+      "volume_mm3": 2151.8,
+      "mass_g_petg": 2.7,
       "bodies": 1,
       "fits_x2d": true,
       "qty_per_loco": 0,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Düz yatakta; iki uç M3 pimle platform altındaki pivot göbeklerine. Vagon başına 1 (öndeki araca)",
+      "notes_tr": "Yan yatırılıp basılır; kirişi önden yaka, arkadan dudakla kavrar, alttan M3×12 ile platform göbeğine. Diş rampası gelen halkayı kaldırır",
       "qty_by_model": {
         "yolcu-250": 1,
         "enerji-250": 1,
@@ -840,29 +1098,113 @@
       }
     },
     {
-      "id": "ceki_kolu_tender_250",
-      "name_tr": "Tender–250 çeki kolu (86 mm pim aralığı)",
+      "id": "halka_250",
+      "name_tr": "Düşen halka (250 vagon ve tender arkası)",
       "phase": 4,
       "file": {
-        "stl": "out/stl/ceki_kolu_tender_250.stl",
-        "3mf": "out/3mf/ceki_kolu_tender_250.3mf",
-        "step": "out/step/ceki_kolu_tender_250.step",
-        "design": "designs/ceki_kolu_tender_250.sc"
+        "stl": "out/stl/halka_250.stl",
+        "3mf": "out/3mf/halka_250.3mf",
+        "step": "out/step/halka_250.step",
+        "design": "designs/halka_250.sc"
       },
       "bbox_mm": [
-        96.0,
-        10.0,
-        5.5
+        45.0,
+        36.0,
+        6.0
       ],
-      "volume_mm3": 4148.9,
-      "mass_g_petg": 5.3,
+      "volume_mm3": 1551.1,
+      "mass_g_petg": 2.0,
       "bodies": 1,
       "fits_x2d": true,
       "qty_per_loco": 0,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Tenderin arka çeki çatalından ilk 250 vagonun ön pivotuna; trende 1"
+      "notes_tr": "Düz basılır; kiriş altındaki iki kulak arasına Ø2 pimle (M2×16 vida da olur). Kendi ağırlığıyla kancanın dişine düşer, ayırmak için elle kaldırılır",
+      "qty_by_model": {
+        "yolcu-250": 1,
+        "enerji-250": 1,
+        "radar-250": 1,
+        "sarj-250": 1,
+        "ses-250": 1,
+        "gozlem-250": 1,
+        "tender-160": 1
+      }
+    },
+    {
+      "id": "kuplor_ayar_ayagi",
+      "name_tr": "Opsiyonel kuplör ayar ayağı",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/kuplor_ayar_ayagi.stl",
+        "3mf": "out/3mf/kuplor_ayar_ayagi.3mf",
+        "step": "out/step/kuplor_ayar_ayagi.step",
+        "design": "designs/kuplor_ayar_ayagi.sc"
+      },
+      "bbox_mm": [
+        22.5,
+        28.0,
+        23.7
+      ],
+      "volume_mm3": 3136.6,
+      "mass_g_petg": 4.0,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 0,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "250 vagonun ÖN kancası yerine mevcut M3 yuvaya. Ray üstünden 26–38 mm ayar; OEM/LGB yuvası değildir. Varsayılan trende gerekmez. Yan yatırıp bas, delik/dudakta yerel destek gerekebilir"
+    },
+    {
+      "id": "kuplor_referans_kartus",
+      "name_tr": "Opsiyonel sökülebilir kuplör kartuşu",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/kuplor_referans_kartus.stl",
+        "3mf": "out/3mf/kuplor_referans_kartus.3mf",
+        "step": "out/step/kuplor_referans_kartus.step",
+        "design": "designs/kuplor_referans_kartus.sc"
+      },
+      "bbox_mm": [
+        20.5,
+        28.0,
+        22.0
+      ],
+      "volume_mm3": 2481.5,
+      "mass_g_petg": 3.2,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 0,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "Ayar ayağına iki M3×12 + dört pul + iki somunla. Mevcut kafa proje kancasıdır, hazır kuplör uyumu doğrulanmadı. Üreticiye özel kafa ölçülünce bu parça değişir; arka plaka dış yüzü yatakta"
+    },
+    {
+      "id": "kuplor_yukseklik_mastari",
+      "name_tr": "Kuplör yükseklik mastarı (ray üstü referansı)",
+      "phase": 4,
+      "file": {
+        "stl": "out/stl/kuplor_yukseklik_mastari.stl",
+        "3mf": "out/3mf/kuplor_yukseklik_mastari.3mf",
+        "step": "out/step/kuplor_yukseklik_mastari.step",
+        "design": "designs/kuplor_yukseklik_mastari.sc"
+      },
+      "bbox_mm": [
+        24.0,
+        68.0,
+        48.0
+      ],
+      "volume_mm3": 8928.8,
+      "mass_g_petg": 11.3,
+      "bodies": 1,
+      "fits_x2d": true,
+      "qty_per_loco": 0,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_straight_track": 0,
+      "notes_tr": "Taban altı iki rayın ÜSTÜNE oturur, zemin/travers üzerine değil. Raf üstü varsayılan 32 mm (kg_reading); 24–42 mm çizgiler 1 mm aralıkla. Araçla gelmez; atölye aracı. Üstüne yük bindirme; raf altında yerel destek gerekebilir"
     },
     {
       "id": "sarj_platform",
@@ -877,10 +1219,10 @@
       "bbox_mm": [
         250.0,
         90.0,
-        17.0
+        20.0
       ],
-      "volume_mm3": 80633.9,
-      "mass_g_petg": 102.4,
+      "volume_mm3": 85173.0,
+      "mass_g_petg": 108.2,
       "bodies": 1,
       "fits_x2d": true,
       "qty_per_loco": 0,
@@ -1483,34 +1825,23 @@
       "file_3mf": "out/3mf/radar250_montaj.3mf",
       "print": false,
       "notes_tr": "İnceleme amaçlı (BASILMAZ): dünya koordinatında renkli montaj, ray hariç"
+    },
+    {
+      "id": "kuplor_adapter_montaj",
+      "file_3mf": "out/3mf/kuplor_adapter_montaj.3mf",
+      "print": false,
+      "notes_tr": "İnceleme amaçlı (BASILMAZ): dünya koordinatında renkli montaj, ray hariç"
     }
   ],
   "hardware": [
     {
       "id": "bearing_684zz",
       "name_tr": "684ZZ rulman",
-      "qty_per_loco": 4,
+      "qty_per_loco": 6,
       "qty_per_tender": 4,
       "qty_per_coach": 8,
       "qty_per_track_piece": 0,
       "spec": "4×9×4 mm",
-      "qty_by_model": {
-        "yolcu-250": 8,
-        "enerji-250": 8,
-        "radar-250": 8,
-        "sarj-250": 8,
-        "ses-250": 8,
-        "gozlem-250": 8
-      }
-    },
-    {
-      "id": "axle_4mm",
-      "name_tr": "Çelik aks Ø4 × 55 mm",
-      "qty_per_loco": 2,
-      "qty_per_tender": 2,
-      "qty_per_coach": 4,
-      "qty_per_track_piece": 0,
-      "spec": "Gümüş çelik/paslanmaz, h6",
       "qty_by_model": {
         "yolcu-250": 4,
         "enerji-250": 4,
@@ -1518,6 +1849,23 @@
         "sarj-250": 4,
         "ses-250": 4,
         "gozlem-250": 4
+      }
+    },
+    {
+      "id": "axle_4mm",
+      "name_tr": "Çelik aks Ø4 × 55 mm",
+      "qty_per_loco": 3,
+      "qty_per_tender": 2,
+      "qty_per_coach": 4,
+      "qty_per_track_piece": 0,
+      "spec": "Gümüş çelik/paslanmaz, h6",
+      "qty_by_model": {
+        "yolcu-250": 2,
+        "enerji-250": 2,
+        "radar-250": 2,
+        "sarj-250": 2,
+        "ses-250": 2,
+        "gozlem-250": 2
       }
     },
     {
@@ -1539,6 +1887,42 @@
       "spec": "Motor ön yüzü"
     },
     {
+      "id": "screw_m2_crank",
+      "name_tr": "M2×10 vida + 1 pul (krank pimi)",
+      "qty_per_loco": 4,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_track_piece": 0,
+      "spec": "Yan kol ve biyel bunun üstünde döner; sıkılmaz, vida dişli kısmı tekerlekteki kılavuza girer"
+    },
+    {
+      "id": "loco_bogie_pivot",
+      "name_tr": "M3×30 cıvata + 2 pul + kontra somun (boji pimi)",
+      "qty_per_loco": 2,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_track_piece": 0,
+      "spec": "Motor bojisi ve ön araba ayrı ayrı; üstteki 0.5 mm açıklığı pul doldurur, somun dönmeyi kilitlemeyecek ayarda tutulur"
+    },
+    {
+      "id": "loco_carrier_screw",
+      "name_tr": "M3×10 vida (silindir taşıyıcısı)",
+      "qty_per_loco": 4,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_track_piece": 0,
+      "spec": "Taşıyıcı → motor bojisi pedleri, üstten"
+    },
+    {
+      "id": "pin_2mm_xh",
+      "name_tr": "Ø2 × 8 mm çelik pim (kroshed)",
+      "qty_per_loco": 2,
+      "qty_per_tender": 0,
+      "qty_per_coach": 0,
+      "qty_per_track_piece": 0,
+      "spec": "Kroshedde sıkı, biyelde serbest"
+    },
+    {
       "id": "grub_m3x4",
       "name_tr": "M3×4 set vidası",
       "qty_per_loco": 1,
@@ -1549,12 +1933,12 @@
     },
     {
       "id": "screw_m3x25_body",
-      "name_tr": "M3×25 vida (plastiğe)",
-      "qty_per_loco": 2,
+      "name_tr": "M3×25 vida (eski sabit şasi)",
+      "qty_per_loco": 0,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_track_piece": 0,
-      "spec": "Lokomotif gövdesi → şasi traversleri (x=±60), üstten"
+      "spec": "2-4-0'da kullanılmaz; iki ayrı boji pimi kullanılır"
     },
     {
       "id": "screw_m3x20",
@@ -1565,22 +1949,22 @@
       "qty_per_track_piece": 0,
       "spec": "Tender platform → şasi (alttan), vagon boji pivotu (alttan, gevşek)",
       "qty_by_model": {
-        "yolcu-250": 2,
-        "enerji-250": 2,
-        "radar-250": 2,
-        "sarj-250": 2,
-        "ses-250": 2,
-        "gozlem-250": 2
+        "yolcu-250": 0,
+        "enerji-250": 0,
+        "radar-250": 0,
+        "sarj-250": 0,
+        "ses-250": 0,
+        "gozlem-250": 0
       }
     },
     {
       "id": "screw_m3x8",
       "name_tr": "M3×8 vida (plastiğe)",
-      "qty_per_loco": 8,
+      "qty_per_loco": 12,
       "qty_per_tender": 4,
       "qty_per_coach": 4,
       "qty_per_track_piece": 0,
-      "spec": "Kazan 4, kabin 4 / depo 4 / kasa 4 (platform altından)",
+      "spec": "Kazan 4, kabin 4, yan depolar 4 / tender depo 4 / kasa 4 (platform altından)",
       "qty_by_model": {
         "yolcu-250": 4,
         "enerji-250": 4,
@@ -1603,7 +1987,7 @@
       "id": "screw_m3x25",
       "name_tr": "M3×25 vida (çeki pimi)",
       "qty_per_loco": 1,
-      "qty_per_tender": 2,
+      "qty_per_tender": 1,
       "qty_per_coach": 2,
       "qty_per_track_piece": 0,
       "spec": "Çatal başına 1; çeki kolu bunun üstünde döner",
@@ -1625,12 +2009,12 @@
       "qty_per_track_piece": 0,
       "spec": "Boji pivotu kilidi (isteğe bağlı; boji serbest dönmeli)",
       "qty_by_model": {
-        "yolcu-250": 2,
-        "enerji-250": 2,
-        "radar-250": 2,
-        "sarj-250": 2,
-        "ses-250": 2,
-        "gozlem-250": 2
+        "yolcu-250": 0,
+        "enerji-250": 0,
+        "radar-250": 0,
+        "sarj-250": 0,
+        "ses-250": 0,
+        "gozlem-250": 0
       }
     },
     {
@@ -1824,9 +2208,22 @@
       }
     },
     {
-      "id": "dbc_pin",
-      "name_tr": "M3×20 vida + 2 pul (çeki kolu pimi)",
-      "spec": "Vagon başına 1 (ön pivot; arka pivota arkadaki vagonun kolu gelir). Sıkılmaz, kol serbest dönmeli",
+      "id": "car_axle_pivot",
+      "name_tr": "M3×25 vida + 0.5 mm pul (üstten aks taşıyıcı pimi)",
+      "spec": "ÜSTTEN, platformdaki Ø3.4 geçişten taşıyıcıdaki M3 kılavuza. Ucu z≈4.5'te biter, Ø4 aksa girmez. Serbest dönmeye izin verecek şekilde ayarla; alttan vida takma",
+      "qty_by_model": {
+        "yolcu-250": 2,
+        "enerji-250": 2,
+        "radar-250": 2,
+        "sarj-250": 2,
+        "ses-250": 2,
+        "gozlem-250": 2
+      }
+    },
+    {
+      "id": "screw_m3x12",
+      "name_tr": "M3×12 vida (plastiğe)",
+      "spec": "Kanca → platform göbeği (alttan)",
       "qty_by_model": {
         "yolcu-250": 1,
         "enerji-250": 1,
@@ -1834,6 +2231,20 @@
         "sarj-250": 1,
         "ses-250": 1,
         "gozlem-250": 1
+      }
+    },
+    {
+      "id": "ring_pin_2mm",
+      "name_tr": "Ø2 × 16 mm çelik pim (veya M2×16 vida + somun)",
+      "spec": "Halka mafsalı; halka pimde serbest dönmeli",
+      "qty_by_model": {
+        "yolcu-250": 1,
+        "enerji-250": 1,
+        "radar-250": 1,
+        "sarj-250": 1,
+        "ses-250": 1,
+        "gozlem-250": 1,
+        "tender-160": 1
       }
     },
     {

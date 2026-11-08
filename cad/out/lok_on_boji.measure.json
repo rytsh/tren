@@ -1,0 +1,53 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 7159.355160291036,
+      "bbox": {
+        "max": [
+          25.0,
+          19.000000000000014,
+          37.00000000000002
+        ],
+        "min": [
+          -8.999932102819932,
+          -19.000000000000014,
+          -10.0
+        ]
+      },
+      "center_of_mass": [
+        8.564749830810273,
+        2.773810540132033e-8,
+        9.627905186774386
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 92,
+      "face_types": {
+        "cylinder": 7,
+        "plane": 33
+      },
+      "faces": 40,
+      "kernel": {
+        "edges": 126,
+        "faces": 48,
+        "shells": 1,
+        "vertices": 84
+      },
+      "mass_g": 17.354105669952276,
+      "material": "Default",
+      "name": "PilotFrame",
+      "vertices": 66,
+      "volume_mm3": 13452.795092986258
+    }
+  ],
+  "body_count": 1,
+  "total": {
+    "area_mm2": 7159.355160291036,
+    "edges": 92,
+    "faces": 40,
+    "mass_g": 17.354105669952276,
+    "open_bodies_skipped": 0,
+    "vertices": 66,
+    "volume_mm3": 13452.795092986258
+  }
+}

@@ -175,6 +175,10 @@
       70.0,
       "Aks aralığı (0-4-0 rijit dingil mesafesi)"
     ],
+    "loco_ax_p": [
+      26.0,
+      "2-4-0 motor bojisinde akslar ±p (52 mm aralık, dört flanşlı tahrik tekerleği)"
+    ],
     "plate_t": [
       6.0,
       "Yan levha kalınlığı"
@@ -274,8 +278,8 @@
       "Ön yüz M2.5 vida aralığı (VARSAYIM)"
     ],
     "motor_face_x": [
-      "wheelbase/2 - worm_len/2 - worm_hub_len - bulk_t - 0.5 mm",
-      "Motor ön yüzü X (türetilmiş: vida aksın üstünde ortalanır)"
+      "loco_ax_p - worm_len/2 - worm_hub_len - bulk_t - 0.5 mm",
+      "Motor ön yüzü, motor bojisi koordinatında; sonsuz vida ön tahrik aksında"
     ],
     "bulk_t": [
       3.0,
@@ -290,12 +294,16 @@
       "Perde üst kenarı (aks ekseninden)"
     ],
     "saddle_x0": [
-      -14.0,
-      "Arka motor yatağı başlangıcı (X)"
+      "motor_face_x - motor_len + 1 mm",
+      "Arka motor yatağı başlangıcı X (türetilmiş: motor gövdesinin arka ucunun altında, arka aksın üstü)"
     ],
     "saddle_len": [
       8.0,
       "Arka motor yatağı boyu"
+    ],
+    "saddle_z0": [
+      "bearing_od/2 + 1 mm",
+      "Arka motor yatağı alt yüzü Z (arka aksın ve rulman yuvasının üstünden geçer)"
     ],
     "m25_clear": [
       2.8,
@@ -576,24 +584,124 @@
       "Çatı taşması"
     ],
     "cyl_d": [
-      22.0,
+      16.0,
       "Silindir çapı"
     ],
     "cyl_y": [
-      34.0,
-      "Silindir ekseni Y"
+      "back_to_back/2 + wheel_w + 2*rod_gap + srod_t + mrod_t/2",
+      "Silindir ekseni Y = biyel düzleminin ortası (türetilmiş, 32.4); kroshed ve piston kolu bu düzlemde"
     ],
     "cyl_z": [
-      16.5,
-      "Silindir ekseni Z (kapak üstü platform üstüyle hizalı)"
+      14.0,
+      "Motor bojisindeki silindir ekseni Z (üstü platformdan 4 mm aşağıda)"
     ],
     "cyl_x0": [
-      68.0,
-      "Silindir arka ucu X"
+      85.0,
+      "Motor bojisi yerel koordinatında silindir arka ucu X"
     ],
     "cyl_len": [
-      34.0,
+      26.0,
       "Silindir boyu"
+    ],
+    "crank_r": [
+      9.0,
+      "Krank yarıçapı (tekerlek ekseninden krank pimine; strok 18)"
+    ],
+    "crank_boss_d": [
+      7.0,
+      "Tekerlek dış yüzündeki krank göbeği çapı (jant ile göbek arasındaki çukura oturur)"
+    ],
+    "crank_tap": [
+      1.6,
+      "Krank pimi vida deliği (M2 kılavuz)"
+    ],
+    "crank_tap_depth": [
+      6.0,
+      "Krank pimi vida deliği derinliği"
+    ],
+    "rod_gap": [
+      0.5,
+      "Tekerlek dış yüzü ile yan kol arası"
+    ],
+    "srod_t": [
+      2.5,
+      "Yan kol (tekerlekleri bağlayan) kalınlığı"
+    ],
+    "srod_w": [
+      4.5,
+      "Yan kol genişliği"
+    ],
+    "rod_eye_d": [
+      7.0,
+      "Kol uç gözü çapı"
+    ],
+    "rod_hole": [
+      2.3,
+      "Kol pim deliği (M2 geçiş, kol serbest döner)"
+    ],
+    "mrod_len": [
+      44.0,
+      "Biyel boyu: motor bojisinin ön krank pimi → kroshed pimi"
+    ],
+    "mrod_t": [
+      2.8,
+      "Biyel kalınlığı"
+    ],
+    "mrod_w": [
+      4.0,
+      "Biyel genişliği"
+    ],
+    "mrod_boss_t": [
+      2.5,
+      "Biyel arka gözünde iç pul çıkıntısı (yan kolun üstünden aşar)"
+    ],
+    "xh_len": [
+      8.0,
+      "Kroshed boyu (X)"
+    ],
+    "xh_h": [
+      6.0,
+      "Kroshed yüksekliği (Z)"
+    ],
+    "xh_w": [
+      6.0,
+      "Kroshed genişliği (Y), cyl_y ortalı"
+    ],
+    "xh_slot": [
+      3.4,
+      "Kroshed arka çatal yarığı (biyel girer)"
+    ],
+    "xh_pin": [
+      1.9,
+      "Kroshed pimi deliği (Ø2 çelik pim sıkı geçer; biyel rod_hole'da döner)"
+    ],
+    "prod_d": [
+      3.0,
+      "Piston kolu çapı"
+    ],
+    "prod_len": [
+      25.0,
+      "Piston kolu boyu, kroshed ön yüzünden"
+    ],
+    "prod_bore": [
+      3.5,
+      "Silindir arka kapağındaki piston kolu yuvası çapı"
+    ],
+    "prod_bore_depth": [
+      24.0,
+      "Piston kolu yuvası derinliği"
+    ],
+    "slide_t": [
+      2.2,
+      "Kızak (kroshed üstündeki tek kılavuz çubuğu) kalınlığı"
+    ],
+    "slide_x0": [
+      54.0,
+      "Motor bojisinde kızak arka ucu (askı bojinin taşıyıcısına bağlanır)"
+    ],
+    "crank_phase": [
+      -60.0,
+      "Montajda sol krank açısı (inceleme görünümü; sağ krank +90°)"
     ],
     "roof_t": [
       2.4,
@@ -720,19 +828,19 @@
       "Çeki yarığı genişliği (kolun yanal dönüşü için)"
     ],
     "fp_split_x": [
-      -84.0,
-      "Ön/arka platform modülü ayrım çizgisi (X); kabin ön vidasından 6.6 mm geride"
+      -100.0,
+      "Platform ayrımı; motor bojisi dönme yatağının arkasında (ön parça tamponlarla 250 mm)"
     ],
     "fp_open_x0": [
-      -50.0,
+      -58.0,
       "Platform açıklığı arka ucu X (motor, perde, kablolar)"
     ],
     "fp_open_x1": [
-      46.0,
-      "Platform açıklığı ön ucu X (sonsuz vida 43.3'e kadar)"
+      16.0,
+      "Motor açıklığı ön ucu X"
     ],
     "fp_open_w": [
-      40.0,
+      48.0,
       "Platform açıklığı genişliği (Y)"
     ],
     "sb_ring_w": [
@@ -1742,38 +1850,211 @@
       "Göbek alt ucu Z = servo mil/kol üstü (türetilmiş, ≈32.6)"
     ]
   },
+  "loco_bogies": {
+    "lb_x": [-32.0, "Motor bojisi aks ortasının gövdedeki X konumu"],
+    "lb_frame_l": [110.0, "Motor bojisi yan levha boyu"],
+    "lb_cross_x": [49.0, "Motor bojisi uç traversleri X ± (rulmanlardan uzakta)"],
+    "lb_bulk_w": [24.0, "Motor ön perdesi genişliği; M2.5 delikler korunur, boji dönünce kazan eteğine çarpmaz"],
+    "lb_pin_x": [-31.0, "Motorun hemen arkasındaki döner pim; arka aksın yalnız 5 mm arkasında, yük aktarımı için uzun konsol yok"],
+    "lb_yaw": [0.0, "Motor bojisi Z dönüşü (montaj gösterimi, derece)"],
+    "lt_yaw": [0.0, "Ön arabanın Z dönüşü (montaj gösterimi, derece)"],
+    "lb_stop_deg": [10.0, "Motor bojisi mekanik salınım sınırı ± derece"],
+    "lt_stop_deg": [10.0, "Ön araba mekanik salınım sınırı ± derece"],
+    "lb_stop_r": [14.0, "Motor bojisi dönüş sınırlayıcı piminin dönme merkezine uzaklığı"],
+    "lb_bearing_z": [25.5, "Motor bojisi baskı yatağı üstü Z; platforma 0.5 mm pul boşluğu"],
+    "lb_arm_z": [23.0, "Boji silindir taşıyıcılarının alt yüzü Z"],
+    "lb_arm_t": [2.5, "Boji silindir taşıyıcıları kalınlığı"],
+    "lb_arm_y": [24.0, "Boji taşıyıcı kollarının iç kenarı |Y|"],
+    "lb_arm_w": [12.0, "Boji taşıyıcı kol genişliği (silindir ve kızağı taşır)"],
+    "lt_pin_x": [100.0, "Ön arabanın gövdedeki Z dönme pimi X"],
+    "lt_axle_x": [112.0, "Ön küçük tekerlek aksı X (gövde koordinatı)"],
+    "lt_wheel_d": [28.0, "Ön araba yuvarlanma çapı; aksı tahrik aksından 7 mm aşağıda"],
+    "lt_frame_l": [26.0, "Ön tek akslı araba yan levha boyu"],
+    "lt_plate_top": [14.0, "Ön araba levhası üstü, kendi aksından Z"],
+    "lb_pivot_world": ["lb_x + lb_pin_x", "Motor bojisi pim ekseni gövde X (türetilmiş −63)"]
+  },
+  "reference_style": {
+    "car_axle_frame_l": [28.0, "250 vagon tek akslı döner taşıyıcı boyu; iki uçta birer aks, toplam dört tekerlek"],
+    "car_axle_stop_r": [9.0, "Tek akslı taşıyıcı dönüş sınırlayıcı pimi yarıçapı"],
+    "car_axle_swing": [10.0, "Tek akslı taşıyıcı nominal salınım sınırı ± derece"],
+    "tank_x0": [-71.2, "Yan su deposu kabin önündeki arka yüzü X; kabinden 0.8 mm ayrı"],
+    "tank_x1": [82.0, "Yan su deposu ön yüzü; duman kutusunun gerisinde"],
+    "tank_y0": [29.5, "Depo iç yüzü |Y|; Ø56 kazana en az 1.5 mm yanal boşluk"],
+    "tank_y1": [43.0, "Depo dış yüzü |Y|; kabin yanıyla hizalı"],
+    "tank_top": [80.0, "Su deposu üst yüzü aks referansı Z (kazan tepesi 94'ün altında)"],
+    "tank_wall": [2.4, "Dekoratif su deposu duvarı; alttan açık, gerçek sıvı tankı değil"],
+    "tank_hole_x0": [-55.0, "Depo arka M3 montaj deliği X"],
+    "tank_hole_x1": [50.0, "Depo ön M3 montaj deliği X"],
+    "tank_hole_y": [36.0, "Depo montaj delikleri |Y|"],
+    "tank_cap_x": [55.0, "Depo üstündeki dolum kapağı X"],
+    "cab_frame_w": [2.0, "Kabin pencere çerçevesi genişliği"],
+    "cab_frame_t": [1.0, "Kabin yanındaki kabartma pencere çerçevesi kalınlığı"],
+    "chimney_shortening": [13.0, "Önceki yüksek bacaya göre kısaltma; toplam baca üstü raydan 142 mm"]
+  },
+  "compatibility": {
+    "ka_stand_x": [4.5, "Dikme X: kiriş önünde vida başı ve pul için 1 mm boşluk; OEM standardı değildir"],
+    "ka_stand_t": [3.0, "Adaptör dikmesi X kalınlığı"],
+    "ka_stand_w": [28.0, "Adaptör dikmesi genişliği (iki M3 pulun yanında 2.5 mm kenar payı)"],
+    "ka_stand_h": [25.0, "Adaptör dikmesi üstü Z (araç aksı referansı)"],
+    "ka_plate_t": [3.0, "Sökülebilir kuplör kartuşu arka plakası kalınlığı"],
+    "ka_plate_h": [22.0, "Kartuş arka plakası yüksekliği"],
+    "ka_face_gap": [0.0, "Dikme ve kartuş sıkılan düz yüzlerde temas eder; bu yüzlerde boşluk veya gizli ara parça yok"],
+    "ka_bolt_pitch": [16.0, "İki yatay M3 merkezi arası; pullar kanca gövdesine değmez. Yalnız proje içi arayüz, LGB/PIKO ölçüsü değildir"],
+    "ka_bolt_l": [12.0, "Kartuş bağlantısında M3×12 cıvata boyu; iki plaka, iki pul ve somundan en az 1 mm taşmalı"],
+    "ka_height": [32.0, "Kuplör referans temas yüzeyi ray üstünden yüksekliği; mastardan okunur (standart varsayımı değil)"],
+    "ka_height_min": [26.0, "Adaptör mekanik ayar aralığı alt sınırı, ray üstünden"],
+    "ka_height_max": [38.0, "Adaptör mekanik ayar aralığı üst sınırı, ray üstünden"],
+    "kg_base_l": [24.0, "Kuplör mastarı ray üstüne oturan tabanının X boyu"],
+    "kg_base_w": [68.0, "Mastar taban genişliği; 45 mm açıklık ve ray başları üzerine köprü olur"],
+    "kg_base_t": [3.0, "Mastar taban kalınlığı (alt yüz ray üstü referansı)"],
+    "kg_mast_h": [48.0, "Mastar toplam yüksekliği, ray üstünden"],
+    "kg_min": [24.0, "Mastar okuma aralığı altı; karşı kuplörün aynı referans yüzeyi ölçülür"],
+    "kg_max": [42.0, "Mastar okuma aralığı üstü"],
+    "ka_face_x": ["ka_stand_x + ka_stand_t + ka_face_gap + ka_plate_t", "Kartuş ön yüzünün X konumu (türetilmiş)"],
+    "ka_z": ["ka_height - axle_h", "Kartuş temas yüzeyi araç aksı Z (ray üstü yüksekliğinden türetilmiş)"],
+    "ka_slot_z0": ["ka_height_min - axle_h", "Adaptör uzun delik alt merkez Z"],
+    "ka_slot_z1": ["ka_height_max - axle_h", "Adaptör uzun delik üst merkez Z"],
+    "ka_stop_x": ["ka_face_x + 0.5 mm", "Referans kancanın halka dayanağı X"],
+    "ka_tooth_x": ["ka_stop_x + 7 mm", "Referans kartuş kanca dişi X (7 mm halka cebi)"],
+    "ka_tip_x": ["ka_tooth_x + 10 mm", "Referans kartuş rampasının ucu X"],
+    "kg_reading": ["ka_height", "Mastar referans raf üstü, ray üstünden"]
+  },
   "coupler": {
-    "dbc_gap": [
+    "cpl_gap": [
       40.0,
-      "250 vagon kiriş dış yüzleri arası (R750'de tampon başı iç payı ≈ 11 mm, coupling_calc)"
+      "Araçlar arası kiriş dış yüzleri (250 vagon ve tender arkası; R750'de iç tampon başları ≈ 8 mm, coupling_calc)"
     ],
-    "dbc_pivot_in": [
-      38.0,
-      "250 vagon çeki kolu pivotu, kiriş dış yüzünden içeri (kol pivotta döner, vagonu çevirmez)"
+    "cpl_z": [
+      11.0,
+      "Kanca sapı üstü = halka alt yüzü Z, aks ekseninden (raydan ≈ 32; kiriş altı 15'in altında)"
     ],
-    "dbc_w": [
+    "cpl_hook_w": [
       8.0,
-      "250 vagon çeki kolu genişliği"
+      "Kanca genişliği (yandan düz basılır, bu ölçü baskıda yükseklik)"
     ],
-    "dbc_t": [
-      5.5,
-      "Çeki kolu kalınlığı"
+    "cpl_shank_t": [
+      4.0,
+      "Kanca sapı kalınlığı (cpl_z altında)"
     ],
-    "dbc_eye_d": [
-      10.0,
-      "Çeki kolu uç gözü çapı"
-    ],
-    "dbc_z": [
-      16.0,
-      "Çeki kolu alt yüzü Z, aks ekseninden (boji yan levhası üstü 12, tekerlekler |y| ≥ 20'de)"
-    ],
-    "dbc_boss_d": [
-      9.0,
-      "Platform altı çeki kolu pivot göbeği çapı"
-    ],
-    "dbc_swing": [
+    "cpl_tooth_u": [
       12.0,
-      "Kiriş altı kol çentiği salınım sınırı ± (derece); R750'de gereken ≈ 11.4"
+      "Kanca dişi arka yüzü, kiriş dış yüzünden dışarı (halka buna yaslanıp çeker)"
+    ],
+    "cpl_tooth_h": [
+      4.0,
+      "Kanca dişi yüksekliği, sap üstünden"
+    ],
+    "cpl_tooth_top": [
+      2.0,
+      "Diş tepesi düz boyu"
+    ],
+    "cpl_hook_tip": [
+      22.0,
+      "Kanca ucu, kiriş dış yüzünden (rampa uçtan diş tepesine yükselir)"
+    ],
+    "cpl_tip_drop": [
+      2.5,
+      "Kanca ucu halka alt yüzünün altında (gelen halka rampaya biner; sarkan halka ≈ 1.2 mm iner)"
+    ],
+    "cpl_collar_u": [
+      5.0,
+      "Kanca yakası dış yüzü (itmede halka buna dayanır). Diş ile arası 7 mm halka cebi: R750'de 22° çapraz duran 3 mm çubuk ≈ 6.4 mm ister"
+    ],
+    "cpl_collar_top": [
+      20.0,
+      "Yaka ve iç dudak üstü Z (kirişi önden ve arkadan kavrar)"
+    ],
+    "cpl_hook_in": [
+      15.0,
+      "Kanca sapı kiriş yüzünden içeri (vida tabanı)"
+    ],
+    "cpl_lip_t": [
+      2.7,
+      "Kanca iç dudağı kalınlığı (kiriş iç yüzü ile vida göbeği arası)"
+    ],
+    "cpl_screw_in": [
+      11.0,
+      "Kanca vidası (M3×12, alttan) kiriş dış yüzünden içeri"
+    ],
+    "cpl_boss_d": [
+      7.0,
+      "Platform altı kanca vida göbeği çapı (M3 kılavuz)"
+    ],
+    "cpl_fit": [
+      0.15,
+      "Kanca kiriş yuvası boşluğu (her yüzde)"
+    ],
+    "cpl_ring_t": [
+      3.0,
+      "Halka kalınlığı (düz basılır)"
+    ],
+    "cpl_ring_yi": [
+      15.0,
+      "Halka iç yarı genişliği (R750'de kanca halkanın içinde kalır, coupling_calc)"
+    ],
+    "cpl_ring_arm": [
+      3.0,
+      "Halka kol genişliği"
+    ],
+    "cpl_ring_bar": [
+      3.0,
+      "Halka uç çubuğu genişliği (çekmede diş arka yüzüne yaslanır)"
+    ],
+    "cpl_ring_ch": [
+      4.0,
+      "Halka dış köşe pahı"
+    ],
+    "cpl_tongue_w": [
+      7.0,
+      "Halka dili genişliği (kiriş altından mafsala gider)"
+    ],
+    "cpl_ring_neck": [
+      10.0,
+      "Halka boynu: dil burada halkaya genişler, kiriş yüzünden dışarı"
+    ],
+    "cpl_pivot_in": [
+      8.0,
+      "Halka mafsal ekseni kiriş dış yüzünden içeri"
+    ],
+    "cpl_tail_in": [
+      14.0,
+      "Halka kuyruğu (mafsal bloğu iç ucu) kiriş yüzünden içeri; üst köşesi yarık tavanına dayanıp halkayı yatay tutar"
+    ],
+    "cpl_block_h": [
+      6.0,
+      "Halka mafsal bloğu yüksekliği (cpl_z'den; pim ekseni ortasında)"
+    ],
+    "cpl_pin_d": [
+      2.2,
+      "Halka pimi deliği, kulaklarda (M2 vida veya Ø2 çelik pim)"
+    ],
+    "cpl_ring_hole": [
+      2.5,
+      "Halka göbeği deliği (pimde serbest döner)"
+    ],
+    "cpl_ear_t": [
+      3.0,
+      "Platform altı halka kulağı kalınlığı"
+    ],
+    "cpl_ear_bot": [
+      9.0,
+      "Halka kulakları alt yüzü Z"
+    ],
+    "cpl_ear_in": [
+      14.8,
+      "Halka kulakları kiriş yüzünden içeri (TrenBus kablo deliğinin önünde biter)"
+    ],
+    "cpl_slot_top": [
+      17.2,
+      "Mafsalın içinde kulaklar arası yarık tavanı Z (halka kuyruğu dayanır)"
+    ],
+    "cpl_notch_top": [
+      21.0,
+      "Arka kirişte halka dili çentiği üstü Z (halka elle kaldırılıp çözülür)"
+    ],
+    "cpl_ring_inner": [
+      "cpl_gap - cpl_tooth_u",
+      "Halka uç çubuğu iç yüzü, halkalı aracın kiriş yüzünden (türetilmiş, 28)"
     ],
     "bus_conn_w": [
       12.4,
@@ -1794,14 +2075,6 @@
     "bus_jumper_len": [
       80.0,
       "250 vagonlar arası ara kablo boyu (konnektör yüzleri arası, servis döngüsü dahil, VARSAYIM)"
-    ],
-    "dbc_L_car": [
-      "dbc_gap + 2*dbc_pivot_in",
-      "250-250 çeki kolu pim aralığı (türetilmiş, 116)"
-    ],
-    "dbc_L_tender": [
-      "dbc_gap + dbc_pivot_in + fork_pin_in",
-      "Tender-250 çeki kolu pim aralığı (tender çatal pimi → vagon pivotu, türetilmiş, 86)"
     ]
   }
 }

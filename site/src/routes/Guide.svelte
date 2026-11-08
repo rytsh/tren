@@ -13,7 +13,7 @@
     { n: 4, name: "GND", detail: "ortak toprak", tone: "gnd" },
   ];
   const roles = [
-    ["Besler", "BD 0-4-0, Tender 160, Enerji 250", "Pil paketi ideal diyot ve akım sınırıyla (öneri 2 A) BAT+ hattına bağlanır."],
+    ["Besler", "BD 2-4-0, Tender 160, Enerji 250", "Pil paketi ideal diyot ve akım sınırıyla (öneri 2 A) BAT+ hattına bağlanır."],
     ["Tüketir", "Yolcu, Radar, Ses, Gözlem 250", "Her araç girişinde PTC/eFuse (öneri 1 A) ve kendi 5 V / 3,3 V regülatörü."],
     ["Ayrı devre", "Şarj 250", "İstasyon şarjı kendi döner kollarından; şarj akımı TrenBus'tan geçmez."],
   ];
@@ -61,8 +61,8 @@
     <div class="diagram"><AnatomyFigure id="track-joint" title="Geçmeli rayın montajı" /></div>
     <div class="text-row"><h2>Bir dil, bir yuva</h2><p>200 mm modüller iki yönde takılabilir. Dil boynu 6 mm, ucu 9 mm; her yüzde 0,2 mm boşluk. Dil yukarıdan oturur; yandan zorlayarak geçirme. Ek yerinde raylar arasında 0,5 mm genleşme aralığı bırakılır.</p></div>
   {:else if section === "kuplor"}
-    <div class="diagram"><AnatomyFigure id="coupler" title="Vagon bağlantısı: çeki kolu ve ara kablo" /></div>
-    <div class="text-row"><h2>Kol çeker, kablo konuşur.</h2><p>Bağlantı iki ayrı iş: çekmeyi tek parça bir çeki kolu, güç ve veriyi elle takılan kısa bir kablo yapar. Her 250 vagonun ön pivotunda 116 mm'lik bir kol vardır; öndeki aracın arka pivot göbeğine alttan bir M3 pimle (pulla, sıkılmadan) bağlanır ve virajda döner. Lokomotif ile tender arasında 44 mm'lik eski kol, tender ile ilk 250 vagon arasında 86 mm'lik kol kullanılır. Güç ve CAN, alın duvarlarındaki 4 pinli yuvalara takılan 80 mm'lik ara kabloyla geçer; kablo kuvvet taşımaz, yuvanın arkasında kablo bağıyla tutulur.</p></div>
+    <div class="diagram"><AnatomyFigure id="coupler" title="Vagon bağlantısı: kanca, halka ve ara kablo" /></div>
+    <div class="text-row"><h2>Kanca çeker, kablo konuşur.</h2><p>Bağlantı iki ayrı iş: çekmeyi kısa bir kanca ile düşen halka, güç ve veriyi elle takılan kısa bir kablo yapar. Her 250 vagonun önünde kirişin altında sabit bir kanca, arkasında menteşeli bir halka vardır; tenderin arkasında da halka. Arkadaki aracı öndekine doğru it: halka kancanın rampasına biner ve dişin arkasına kendiliğinden düşer. Ayırmak için halkayı parmakla kaldır. Vagonlar kanca öne bakacak yönde dizilir. Lokomotif ile tender arasında 44 mm'lik eski çeki kolu kalır. Güç ve CAN, alın duvarlarındaki 4 pinli yuvalara takılan 80 mm'lik ara kabloyla geçer; kablo kuvvet taşımaz, yuvanın arkasında kablo bağıyla tutulur.</p></div>
     <div class="pins">
       <div class="plate pin-table">
         <span class="corner" data-at="tl">Pin sırası · yuva, kutuplama kanalı üstte</span>
@@ -75,7 +75,7 @@
     </div>
     <div class="notes">
       <article><h3>Her araçta</h3><ul><li>Araç düğümü: mikrodenetleyici (ör. ESP32-C3) + 3,3 V CAN alıcı-verici (ör. SN65HVD230).</li><li>Lokomotif periyodik durum (hız, yön, pil) yayınlar; araçlar kalp atışı ve kendi telemetrisini gönderir.</li><li>Sonlandırma: lokomotifte sabit 120 Ω, son araçta arka yuva boşsa düğümün açtığı 120 Ω.</li><li>Araç sırası kalp atışlarından çıkarılır; ışık, ses, radar komutla açılır.</li></ul></article>
-      <article><h3>Henüz doğrulanmadı</h3><ul><li>Konnektör tipi (JST-XH 4P varsayıldı), kablo kesiti ve akım değeri.</li><li>R750 ve S-virajda kol açısı (hesap ≈ 11°, çentik ±12°) ve tampon payı (≈ 11 mm).</li><li>Ara kablonun virajda gerilmeden ve raya sarkmadan kalması.</li><li>CAN hattının uzun trende ve motor gürültüsünde davranışı.</li></ul></article>
+      <article><h3>Henüz doğrulanmadı</h3><ul><li>Konnektör tipi (JST-XH 4P varsayıldı), kablo kesiti ve akım değeri.</li><li>Halkanın sarsıntıda dişten kalkmaması; R750 ve S-virajda kancanın halka içindeki payı (hesap tender–250'de ≈ 2 mm) ve tampon payı (≈ 8 mm).</li><li>Ara kablonun virajda gerilmeden ve raya sarkmadan kalması.</li><li>CAN hattının uzun trende ve motor gürültüsünde davranışı.</li></ul></article>
     </div>
     <p class="safety"><span class="label">Durum</span>Önceki T45 otomatik kuplörü (koni-huni, mıknatıs, pogo) bu ölçekte fazla parça ve hassas hizalama istediği için bırakıldı. Bağlantı bir tasarım önerisidir. Ölçüler <a class="link" href="https://github.com/rytsh/tren/blob/main/docs/standart.md">docs/standart.md</a> ve <code>cad/params.json</code> içinde; hiçbir parça basılıp denenmedi.</p>
   {:else if section === "elektrik"}

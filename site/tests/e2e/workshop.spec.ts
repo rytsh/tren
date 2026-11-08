@@ -82,7 +82,7 @@ test("GitHub Pages alt dizininde dosya yolları korunur", async ({page}) => {
   await page.goto("/tren/#/modeller");
   await expect(page.locator(".model-card")).toHaveCount(8);
   await page.getByRole("link",{name:"Modeli incele",exact:true}).first().click();
-  await expect(page.getByRole("heading",{name:"BD 0-4-0",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"BD 2-4-0",exact:true})).toBeVisible();
   expect(new URL(page.url()).pathname).toBe("/tren/");
   expect(broken).toEqual([]);
 });
@@ -90,7 +90,7 @@ test("GitHub Pages alt dizininde dosya yolları korunur", async ({page}) => {
 test("Anatomy gerçek mekanizma görünümünü açar", async ({page}) => {
   await page.goto("/#/");
   await page.getByRole("button",{name:"Anatomisi",exact:true}).click();
-  const frame=page.frameLocator('iframe[title="BD 0-4-0: mekanizma"]');
+  const frame=page.frameLocator('iframe[title="BD 2-4-0: mekanizma"]');
   await expect(frame.locator(".iso-plate")).toBeVisible();
   await expect(frame.locator(".iso-legend")).toBeHidden();
   await expect(page.locator(".drawing-caption strong")).toHaveText("Sonsuz vida tahriki");

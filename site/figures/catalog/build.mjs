@@ -125,19 +125,19 @@ const WHEEL_R = 21;
 const FLANGE_R = 23.5;
 const BACK = 20;
 const WIDTH = 7.5;
-function wheelset(Sc, x, { spokes = 10, nearOnly = false, prefix = "wheel" } = {}) {
+function wheelset(Sc, x, { spokes = 10, nearOnly = false, prefix = "wheel", radius = WHEEL_R, axleHeight = AXLE_H } = {}) {
   const { P, turned, disc, Ln, Dots, at } = Sc;
-  const flange = [[BACK, FLANGE_R - 0.7], [BACK + 0.5, FLANGE_R], [BACK + 1.2, FLANGE_R], [BACK + 1.8, WHEEL_R + 0.3]];
-  const tread = [[BACK + 1.8, WHEEL_R], [BACK + WIDTH, WHEEL_R - 0.3]];
+  const flange = [[BACK, radius + 2.5 - 0.7], [BACK + 0.5, radius + 2.5], [BACK + 1.2, radius + 2.5], [BACK + 1.8, radius + 0.3]];
+  const tread = [[BACK + 1.8, radius], [BACK + WIDTH, radius - 0.3]];
   const OUTER = BACK + WIDTH;
   for (const sign of nearOnly ? [1] : [-1, 1]) {
-    const F = alongY([x, 0, AXLE_H], sign);
+    const F = alongY([x, 0, axleHeight], sign);
     turned(`${prefix}.flange`, F, flange, { tone: "hi", className: "rt-red" });
     const face = sign > 0
-      ? `<g class="tc-red-face">${Ln(circleY(P, OUTER, x, AXLE_H, WHEEL_R - 3.6) + circleY(P, OUTER, x, AXLE_H, 6.2), { tone: "hi", className: "tc-red-line" })}${Ln(rtSpokes([x, 0, AXLE_H], OUTER, 6.2, WHEEL_R - 3.6, spokes, Math.PI / spokes, P), { tone: "hi", className: "tc-red-line" })}</g>`
+      ? `<g class="tc-red-face">${Ln(circleY(P, OUTER, x, axleHeight, radius - 3.6) + circleY(P, OUTER, x, axleHeight, 6.2), { tone: "hi", className: "tc-red-line" })}${Ln(rtSpokes([x, 0, axleHeight], OUTER, 6.2, radius - 3.6, spokes, Math.PI / spokes, P), { tone: "hi", className: "tc-red-line" })}</g>`
       : "";
     turned(`${prefix}.tread`, F, tread, { tone: "hi", className: "rt-red" }, { extra: face });
-    if (sign > 0) disc(`${prefix}.hub`, alongY([x, 0, AXLE_H]), OUTER, OUTER + 2, 4, { tone: "hi" }, { extra: Dots([at([x, OUTER + 2, AXLE_H])], { size: 0.8, tone: "hi" }) });
+    if (sign > 0) disc(`${prefix}.hub`, alongY([x, 0, axleHeight]), OUTER, OUTER + 2, 4, { tone: "hi" }, { extra: Dots([at([x, OUTER + 2, axleHeight])], { size: 0.8, tone: "hi" }) });
   }
 }
 function circleY(P, y, cx, cz, r, n = 56) {
@@ -179,20 +179,48 @@ function locomotive() {
   const { box, prism, turned, disc, Ln, Dots, at, put, record } = Sc;
   const FP = { z0: Z(26), z1: Z(29), half: 47.5, x0: -142, x1: 142 };
 
-  for (const x of [-35, 35]) wheelset(Sc, x, { spokes: 12 });
+  // 2-4-0: rear motor bogie (two Ø42 axles 52 mm apart), separate Ø28 leading truck.
+  const AX = [-58, -6];
+  for (const x of AX) wheelset(Sc, x, { spokes: 12 });
+  wheelset(Sc, 112, { spokes: 8, radius: 14, axleHeight: 14, prefix: "pilot.wheel" });
   // frame plates between the wheels, under the footplate
-  for (const y of [-19, 13]) box("frame", [-65, y, Z(-10)], [65, y + 6, FP.z0], { tone: "hi" }, { r: 1, extra: y > 0 ? Ln([-35, 35].map((x) => circleY(P, y + 6, x, AXLE_H, 4.5)).join(""), { tone: "mid" }) : "" });
-  // cylinders under the front of the footplate
-  for (const y of [-34, 34]) {
-    const F = alongX([0, y, Z(16.5)]);
-    turned("cylinder", F, [[68, 9.6], [69.5, 11], [100.5, 11], [102, 9.6]], { tone: "hi" }, {
-      inner: Ln(G.arcOf(F, 74, 11, P) + G.arcOf(F, 96, 11, P), { tone: "mid" }),
-      extra: y > 0 ? Dots([0, 1, 2, 3, 4, 5].map((i) => at([102, y + 7 * Math.cos(i), Z(16.5) + 7 * Math.sin(i)])), { size: 0.5, tone: "hi" }) : "",
+  for (const y of [-19, 13]) box("frame", [-87, y, Z(-10)], [23, y + 6, Z(12)], { tone: "hi" }, { r: 1, extra: y > 0 ? Ln(AX.map((x) => circleY(P, y + 6, x, AXLE_H, 4.5)).join(""), { tone: "mid" }) : "" });
+  for (const y of [-19, 13]) box("pilot.frame", [99, y, Z(-17)], [125, y + 6, Z(5)], { tone: "hi" }, { r: 0.6 });
+  disc("drive.pivot", alongZ([-63, 0, 0]), Z(12), Z(25.5), 7, { tone: "hi" });
+  disc("pilot.pivot", alongZ([100, 0, 0]), Z(5), Z(25.5), 7, { tone: "hi" });
+  // cylinders under the front of the footplate (axis y = 32.4, cad cyl_y)
+  for (const y of [-32.4, 32.4]) {
+    const F = alongX([0, y, Z(14)]);
+    turned("cylinder", F, [[53, 7], [54.5, 8], [77.5, 8], [79, 7]], { tone: "hi" }, {
+      inner: Ln(G.arcOf(F, 59, 8, P) + G.arcOf(F, 73, 8, P), { tone: "mid" }),
+      extra: y > 0 ? Dots([0, 1, 2, 3, 4, 5].map((i) => at([79, y + 5 * Math.cos(i), Z(14) + 5 * Math.sin(i)])), { size: 0.5, tone: "hi" }) : "",
     });
+  }
+  // near-side running gear at crank angle −60°: two driver crank pins, main rod from the front pin to
+  // the crosshead, piston rod into the cylinder, slide bar above the crosshead (cad loco_running_gear)
+  {
+    const r = 9, t = (-60 * Math.PI) / 180, zc = 14;
+    const pins = AX.map((x) => [x + r * Math.cos(t), r * Math.sin(t)]);
+    const xh = pins[1][0] + Math.sqrt(44 * 44 - (zc - pins[1][1]) ** 2);
+    const ySr = 28, yMr = 31;
+    for (const [px, pz] of pins) disc("crank.boss", alongY([px, 0, AXLE_H + pz]), 27.5, ySr, 3.5, { tone: "hi" });
+    const sideRod = [[pins[0][0], pins[0][1] - 2.25], [pins[1][0], pins[1][1] - 2.25], [pins[1][0], pins[1][1] + 2.25], [pins[0][0], pins[0][1] + 2.25]];
+    const FY = G.frameOf([0, ySr, AXLE_H], [0, 1, 0], [1, 0, 0], [0, 0, 1]);
+    prism("siderod", FY, sideRod, 0, 2.5, { tone: "hi" });
+    for (const [px, pz] of pins) disc("siderod.eye", alongY([px, 0, AXLE_H + pz]), ySr, ySr + 2.5, 3.5, { tone: "hi" }, { extra: Dots([at([px, ySr + 2.5, AXLE_H + pz])], { size: 0.7, tone: "lo" }) });
+    const ang = Math.atan2(zc - pins[1][1], xh - pins[1][0]);
+    const nx = -Math.sin(ang) * 2, nz = Math.cos(ang) * 2;
+    const mainRod = [[pins[1][0] - nx, pins[1][1] - nz], [xh - nx, zc - nz], [xh + nx, zc + nz], [pins[1][0] + nx, pins[1][1] + nz]];
+    const FM = G.frameOf([0, yMr, AXLE_H], [0, 1, 0], [1, 0, 0], [0, 0, 1]);
+    prism("mainrod", FM, mainRod, 0, 2.8, { tone: "hi" });
+    disc("mainrod.eye", alongY([pins[1][0], 0, AXLE_H + pins[1][1]]), yMr, yMr + 2.8, 3.5, { tone: "hi" }, { extra: Dots([at([pins[1][0], yMr + 2.8, AXLE_H + pins[1][1]])], { size: 0.8, tone: "lo" }) });
+    box("crosshead", [xh - 2, 29.4, Z(zc - 3)], [xh + 6, 35.4, Z(zc + 3)], { tone: "hi" }, { r: 0.6, steps: 2 });
+    disc("pistonrod", alongX([0, 32.4, Z(zc)]), xh + 6, 54, 1.5, { tone: "hi" });
+    box("slidebar", [22, 29.4, Z(zc + 3.4)], [54, 35.4, Z(zc + 5.6)], { tone: "hi" }, { r: 0.4, steps: 2 });
   }
   // footplate with valance
   const fpPlan = { x: FP.x0, y: -FP.half, w: FP.x1 - FP.x0, d: FP.half * 2, r: 1.5 };
-  box("valance", [FP.x0 + 4, FP.half - 2, FP.z0 - 6], [FP.x1 - 4, FP.half, FP.z0], { tone: "hi" }, { r: 0.4, steps: 2 });
+  for (const [x0, x1] of [[FP.x0 + 4, -12], [91, FP.x1 - 4]]) box("valance", [x0, FP.half - 2, FP.z0 - 6], [x1, FP.half, FP.z0], { tone: "hi" }, { r: 0.4, steps: 2 });
   box("footplate", [FP.x0, -FP.half, FP.z0], [FP.x1, FP.half, FP.z1], { tone: "hi" }, { r: 1.5, bevel: 0.5, extra: Dots(Array.from({ length: 13 }, (_, i) => at([FP.x0 + 14 + i * 22, FP.half - 1.6, FP.z1])), { size: 0.45, tone: "hi" }) });
   void fpPlan;
   beamEnd(Sc, 146, 1);
@@ -223,19 +251,26 @@ function locomotive() {
   // chimney, domes, safety valve (profiles from params: seat Ø27, Ø28, Ø22, Ø18)
   const top = Z(66) + 28;
   const sbTop = Z(66) + 31;
-  turned("chimney", alongZ([111.5, 0, 0]), [[sbTop - 3, 13.5], [sbTop + 1, 11.5, 1], [sbTop + 3, 8.4, 1], [148, 8], [148, 10.6], [151, 11], [155, 10.2]], { tone: "hi" }, {
-    inner: Ln(G.arcOf(alongZ([111.5, 0, 0]), 148, 10.6, P), { tone: "mid" }),
-    extra: `<path class="tc-hole" d="${k.ring(111.5, 0, 6.4, 155, P, 40)}"/>`,
+  turned("chimney", alongZ([111.5, 0, 0]), [[sbTop - 3, 13.5], [sbTop + 1, 11.5, 1], [sbTop + 3, 8.4, 1], [135, 8], [135, 10.6], [138, 11], [142, 10.2]], { tone: "hi" }, {
+    inner: Ln(G.arcOf(alongZ([111.5, 0, 0]), 135, 10.6, P), { tone: "mid" }),
+    extra: `<path class="tc-hole" d="${k.ring(111.5, 0, 6.4, 142, P, 40)}"/>`,
   });
   const domeProfile = (z0, r0, r, h) => [[z0 - 3, r0], [z0 + 2, r - 0.4, 1], [z0 + 3.5, r, 1], [z0 + h - r * 0.55, r, 1], [z0 + h - r * 0.2, r * 0.75, 1], [z0 + h, r * 0.2, 1]];
   turned("dome", alongZ([10, 0, 0]), domeProfile(top, 14, 11, 17), { tone: "hi" });
   turned("sanddome", alongZ([60, 0, 0]), domeProfile(top, 11, 8.5, 14), { tone: "hi" });
   const VF = alongZ([-46, 0, 0]);
   turned("valve", VF, [[top - 3, 9], [top + 3, 8, 1], [top + 5, 4.6], [top + 15, 4.6], [top + 15, 6.2], [top + 19, 6.2], [top + 23, 2.4]], { tone: "hi" });
-  // handrail along the boiler side: a rod on knobs
-  const RAILY = 31.5, RAILZ = Z(66) + 10;
-  for (const x of [-60, -20, 20, 60, 90]) box("rail.knob", [x - 0.8, 27.4 * Math.sin(Math.acos(10 / 28.2)) - 0.5, RAILZ - 0.8], [x + 0.8, RAILY, RAILZ + 0.8], { tone: "hi" }, { r: 0.3, steps: 1 });
-  put("handrail", [15, RAILY, RAILZ], Ln(k.pathOf([at([-64, RAILY, RAILZ]), at([94, RAILY, RAILZ])]), { tone: "hi" }) + Dots([at([-64, RAILY, RAILZ]), at([94, RAILY, RAILZ])], { size: 0.9, tone: "hi" }), [record(Sc.A.box([-64, RAILY - 0.5, RAILZ - 0.5], [94, RAILY + 0.5, RAILZ + 0.5], { name: "handrail" }))], { bias: 0.5 });
+  // Side tanks distinguish the compact tank-engine silhouette from the old bare boiler.
+  for (const s of [-1, 1]) {
+    const y0 = s>0 ? 29.5 : -43, y1 = s>0 ? 43 : -29.5;
+    const detail = s>0 ? Ln(k.lineOnTop([-69,43], [80,43], Z(75), P), {tone:"mid"}) +
+      Dots(Array.from({length:15},(_,i)=>at([-65+i*10,43,Z(33)])),{size:.4,tone:"hi"}) : "";
+    box("side.tank",[-71.2,y0,Z(29)],[82,y1,Z(80)],{tone:"hi"},{r:2,bevel:.5,extra:detail});
+    disc("tank.filler",alongZ([55,s*36.25,0]),Z(80),Z(82),4,{tone:"hi"},{bevel:.3});
+  }
+  const RAILY = 44.8, RAILZ = Z(66);
+  for (const x of [-61.2,5.4,72]) box("rail.knob",[x-.8,42.8,RAILZ-.8],[x+.8,RAILY,RAILZ+.8],{tone:"hi"},{r:.3,steps:1});
+  put("handrail", [5.4, RAILY, RAILZ], Ln(k.pathOf([at([-62.2, RAILY, RAILZ]), at([73, RAILY, RAILZ])]), { tone: "hi" }) + Dots([at([-62.2, RAILY, RAILZ]), at([73, RAILY, RAILZ])], { size: 0.8, tone: "hi" }), [record(Sc.A.box([-62.2, RAILY - 0.5, RAILZ - 0.5], [73, RAILY + 0.5, RAILZ + 0.5], { name: "handrail" }))], { bias: 0.5 });
 
   // cab: prism along x of the arched section (y, z)
   const CAB = { x0: -142, x1: -72, half: 43, z0: FP.z1, side: Z(117), crown: Z(127) };
@@ -256,7 +291,7 @@ function locomotive() {
   const [lx, ly] = at([147, 0, Z(78)]);
   const beam = `<g class="tc-glows"><circle class="tc-glow" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="34" fill="url(#loco-glow)"/></g>`;
   const body = [halo(P, { x: -150, y: -45, w: 300, d: 90, r: 20 }, -13), track(P, -175, 175), Sc.finish(), beam].join("");
-  return svgOf({ defs: `<radialGradient id="loco-glow"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset=".4" stop-color="#ffc84a" stop-opacity=".3"/><stop offset="1" stop-color="#ffc84a" stop-opacity="0"/></radialGradient>`, id: "loco", width: W, height: H, label: "Klasik Avrupa tipi 0-4-0 buharlı lokomotif: kazan, duman kutusu, baca, buhar ve kum domu, kemerli çatılı kabin, büyük kırmızı tekerlekler.", body, P, fade: [-175, 175] });
+  return svgOf({ defs: `<radialGradient id="loco-glow"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset=".4" stop-color="#ffc84a" stop-opacity=".3"/><stop offset="1" stop-color="#ffc84a" stop-opacity="0"/></radialGradient>`, id: "loco", width: W, height: H, label: "BD 2-4-0: arkada iki büyük akslı motor bojisi, onunla dönen yan kol ve küçük silindirler; önde küçük tek akslı dönen araba, üstte kazan ve kabin.", body, P, fade: [-175, 175] });
 }
 
 // ── tender ──

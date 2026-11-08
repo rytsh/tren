@@ -1,0 +1,31 @@
+{
+ "commands": [
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Cylinders"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "180 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Cylinders"
+    ],
+    "translate": [
+     "-77.0001 mm",
+     "-0.0001 mm",
+     "25.5000 mm"
+    ]
+   }
+  }
+ ]
+}

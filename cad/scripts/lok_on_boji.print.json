@@ -1,0 +1,31 @@
+{
+ "commands": [
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PilotFrame"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "-90 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PilotFrame"
+    ],
+    "translate": [
+     "-8.0000 mm",
+     "-13.5000 mm",
+     "19.0000 mm"
+    ]
+   }
+  }
+ ]
+}

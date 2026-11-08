@@ -79,7 +79,7 @@ components:
 
 ## Overview
 
-Site, Anatomy figürlerinin **çizim plakası** dilinden türetilmiştir: sıcak kum zemin, krem çizim kâğıdı, 1 px ince kontur, köşelerde mono büyük harf etiketler ("ŞEKİL 01 — BD 0-4-0", "AÇIKLAYICI ÇİZİM · ÖLÇEKSİZ"), keskin köşeler, kırmızı tekerlek ve **işaret sarısı** vurgu. Arayüz bir teknik dosya gibi okunur; büyük slogan, yuvarlak kart, gölge ve ikon kalabalığı kullanılmaz. Çizim (Anatomy SVG veya gerçek CAD 3MF) her sayfada ilk ve en büyük nesnedir.
+Site, Anatomy figürlerinin **çizim plakası** dilinden türetilmiştir: sıcak kum zemin, krem çizim kâğıdı, 1 px ince kontur, köşelerde mono büyük harf etiketler ("ŞEKİL 01 — BD 0-6-0", "AÇIKLAYICI ÇİZİM · ÖLÇEKSİZ"), keskin köşeler, kırmızı tekerlek ve **işaret sarısı** vurgu. Arayüz bir teknik dosya gibi okunur; büyük slogan, yuvarlak kart, gölge ve ikon kalabalığı kullanılmaz. Çizim (Anatomy SVG veya gerçek CAD 3MF) her sayfada ilk ve en büyük nesnedir.
 
 Revizyon geçmişi (kullanıcı kararları): turuncu afiş reddedildi → açık mavi-gri atölye onaylandı → "her şey çok büyük, çok ikon" geri bildirimiyle plaka diline geçildi → 5 Kasım 2026'da "maviye değil sarıya çalan bir renk" istendi; palet sıcak kum/krem + işaret sarısına çevrildi. Logo: Lucide `train-track`, ad **Tren**.
 

@@ -381,6 +381,15 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "loco_ax_p",
+    "expression": "26.0 mm",
+    "unit": "mm",
+    "comment": "2-4-0 motor bojisinde akslar ±p (52 mm aralık, dört flanşlı tahrik tekerleği)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "plate_t",
     "expression": "6.0 mm",
     "unit": "mm",
@@ -619,15 +628,6 @@
     "expression": "34.0 mm",
     "unit": "mm",
     "comment": "Perde üst kenarı (aks ekseninden)"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
-    "name": "saddle_x0",
-    "expression": "-14.0 mm",
-    "unit": "mm",
-    "comment": "Arka motor yatağı başlangıcı (X)"
    }
   },
   {
@@ -1228,7 +1228,7 @@
    "command": "parameters.add",
    "params": {
     "name": "cyl_d",
-    "expression": "22.0 mm",
+    "expression": "16.0 mm",
     "unit": "mm",
     "comment": "Silindir çapı"
    }
@@ -1236,37 +1236,253 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "cyl_y",
-    "expression": "34.0 mm",
-    "unit": "mm",
-    "comment": "Silindir ekseni Y"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
     "name": "cyl_z",
-    "expression": "16.5 mm",
+    "expression": "14.0 mm",
     "unit": "mm",
-    "comment": "Silindir ekseni Z (kapak üstü platform üstüyle hizalı)"
+    "comment": "Motor bojisindeki silindir ekseni Z (üstü platformdan 4 mm aşağıda)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "cyl_x0",
-    "expression": "68.0 mm",
+    "expression": "85.0 mm",
     "unit": "mm",
-    "comment": "Silindir arka ucu X"
+    "comment": "Motor bojisi yerel koordinatında silindir arka ucu X"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "cyl_len",
-    "expression": "34.0 mm",
+    "expression": "26.0 mm",
     "unit": "mm",
     "comment": "Silindir boyu"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "crank_r",
+    "expression": "9.0 mm",
+    "unit": "mm",
+    "comment": "Krank yarıçapı (tekerlek ekseninden krank pimine; strok 18)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "crank_boss_d",
+    "expression": "7.0 mm",
+    "unit": "mm",
+    "comment": "Tekerlek dış yüzündeki krank göbeği çapı (jant ile göbek arasındaki çukura oturur)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "crank_tap",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "Krank pimi vida deliği (M2 kılavuz)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "crank_tap_depth",
+    "expression": "6.0 mm",
+    "unit": "mm",
+    "comment": "Krank pimi vida deliği derinliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rod_gap",
+    "expression": "0.5 mm",
+    "unit": "mm",
+    "comment": "Tekerlek dış yüzü ile yan kol arası"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "srod_t",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "Yan kol (tekerlekleri bağlayan) kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "srod_w",
+    "expression": "4.5 mm",
+    "unit": "mm",
+    "comment": "Yan kol genişliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rod_eye_d",
+    "expression": "7.0 mm",
+    "unit": "mm",
+    "comment": "Kol uç gözü çapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rod_hole",
+    "expression": "2.3 mm",
+    "unit": "mm",
+    "comment": "Kol pim deliği (M2 geçiş, kol serbest döner)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mrod_len",
+    "expression": "44.0 mm",
+    "unit": "mm",
+    "comment": "Biyel boyu: motor bojisinin ön krank pimi → kroshed pimi"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mrod_t",
+    "expression": "2.8 mm",
+    "unit": "mm",
+    "comment": "Biyel kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mrod_w",
+    "expression": "4.0 mm",
+    "unit": "mm",
+    "comment": "Biyel genişliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mrod_boss_t",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "Biyel arka gözünde iç pul çıkıntısı (yan kolun üstünden aşar)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "xh_len",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "Kroshed boyu (X)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "xh_h",
+    "expression": "6.0 mm",
+    "unit": "mm",
+    "comment": "Kroshed yüksekliği (Z)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "xh_w",
+    "expression": "6.0 mm",
+    "unit": "mm",
+    "comment": "Kroshed genişliği (Y), cyl_y ortalı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "xh_slot",
+    "expression": "3.4 mm",
+    "unit": "mm",
+    "comment": "Kroshed arka çatal yarığı (biyel girer)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "xh_pin",
+    "expression": "1.9 mm",
+    "unit": "mm",
+    "comment": "Kroshed pimi deliği (Ø2 çelik pim sıkı geçer; biyel rod_hole'da döner)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "prod_d",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "Piston kolu çapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "prod_len",
+    "expression": "25.0 mm",
+    "unit": "mm",
+    "comment": "Piston kolu boyu, kroshed ön yüzünden"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "prod_bore",
+    "expression": "3.5 mm",
+    "unit": "mm",
+    "comment": "Silindir arka kapağındaki piston kolu yuvası çapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "prod_bore_depth",
+    "expression": "24.0 mm",
+    "unit": "mm",
+    "comment": "Piston kolu yuvası derinliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "slide_t",
+    "expression": "2.2 mm",
+    "unit": "mm",
+    "comment": "Kızak (kroshed üstündeki tek kılavuz çubuğu) kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "slide_x0",
+    "expression": "54.0 mm",
+    "unit": "mm",
+    "comment": "Motor bojisinde kızak arka ucu (askı bojinin taşıyıcısına bağlanır)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "crank_phase",
+    "expression": "-60.0 deg",
+    "unit": "deg",
+    "comment": "Montajda sol krank açısı (inceleme görünümü; sağ krank +90°)"
    }
   },
   {
@@ -1498,16 +1714,16 @@
    "command": "parameters.add",
    "params": {
     "name": "fp_split_x",
-    "expression": "-84.0 mm",
+    "expression": "-100.0 mm",
     "unit": "mm",
-    "comment": "Ön/arka platform modülü ayrım çizgisi (X); kabin ön vidasından 6.6 mm geride"
+    "comment": "Platform ayrımı; motor bojisi dönme yatağının arkasında (ön parça tamponlarla 250 mm)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "fp_open_x0",
-    "expression": "-50.0 mm",
+    "expression": "-58.0 mm",
     "unit": "mm",
     "comment": "Platform açıklığı arka ucu X (motor, perde, kablolar)"
    }
@@ -1516,16 +1732,16 @@
    "command": "parameters.add",
    "params": {
     "name": "fp_open_x1",
-    "expression": "46.0 mm",
+    "expression": "16.0 mm",
     "unit": "mm",
-    "comment": "Platform açıklığı ön ucu X (sonsuz vida 43.3'e kadar)"
+    "comment": "Motor açıklığı ön ucu X"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "fp_open_w",
-    "expression": "40.0 mm",
+    "expression": "48.0 mm",
     "unit": "mm",
     "comment": "Platform açıklığı genişliği (Y)"
    }
@@ -1869,7 +2085,16 @@
     "name": "cable_d",
     "expression": "8.0 mm",
     "unit": "mm",
-    "comment": "Kablo deliği çapı"
+    "comment": "Ana güç kablosu deliği (pil → lokomotif, depo ön yüzü, z = platform+12). Aksesuar hattı konnektöründen ayrı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cable_y",
+    "expression": "20.0 mm",
+    "unit": "mm",
+    "comment": "Ana güç kablosu deliği Y (TrenBus yuvasının yanında)"
    }
   },
   {
@@ -2235,10 +2460,2179 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "motor_face_x",
-    "expression": "wheelbase/2 - worm_len/2 - worm_hub_len - bulk_t - 0.5 mm",
+    "name": "car_len",
+    "expression": "250.0 mm",
     "unit": "mm",
-    "comment": "Motor ön yüzü X (türetilmiş: vida aksın üstünde ortalanır)"
+    "comment": "Standart vagon şasisi boyu (kiriş yüzleri arası)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_w",
+    "expression": "90.0 mm",
+    "unit": "mm",
+    "comment": "Standart vagon şasisi genişliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_beam_bot",
+    "expression": "15.0 mm",
+    "unit": "mm",
+    "comment": "250 vagon kiriş alt kenarı Z (R750'de dönen boji tekerleği x ≤ 119; kol yuvası alttan açık çentik)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_bogie_x",
+    "expression": "75.0 mm",
+    "unit": "mm",
+    "comment": "Boji pivotları ± (docs/standart.md: 150 mm aralık)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_body_l",
+    "expression": "232.0 mm",
+    "unit": "mm",
+    "comment": "Gövde kabuğu boyu (detaylar dahil ≤ 236)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_body_w",
+    "expression": "80.0 mm",
+    "unit": "mm",
+    "comment": "Gövde kabuğu genişliği (tutamak/çerçeve dahil ≤ 86)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_buf_y",
+    "expression": "38.0 mm",
+    "unit": "mm",
+    "comment": "250 vagon tampon Y"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_step_x",
+    "expression": "102.0 mm",
+    "unit": "mm",
+    "comment": "Basamaklar X ± (platform eteğinde, kapıların altında)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_bus_x",
+    "expression": "106.0 mm",
+    "unit": "mm",
+    "comment": "TrenBus kablo geçişi X ± (platformda, gövde alın duvarı yuvasının arkasında)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_bus_y",
+    "expression": "0.0 mm",
+    "unit": "mm",
+    "comment": "TrenBus kablo geçişi Y"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_bus_d",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "TrenBus kablo geçişi çapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_aux_x",
+    "expression": "45.4 mm",
+    "unit": "mm",
+    "comment": "Aksesuar vida delikleri X ± (radar kabini ön duvarı / kaidesi; Y = car_hole_y)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rivet_d",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "Perçin çapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rivet_h",
+    "expression": "1.2 mm",
+    "unit": "mm",
+    "comment": "Perçin çıkıntısı (en az 1.2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "band_ledge",
+    "expression": "1.2 mm",
+    "unit": "mm",
+    "comment": "Pencere bandı oluğu dış duvar kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_lb_z",
+    "expression": "46.0 mm",
+    "unit": "mm",
+    "comment": "Işık çubuğu yarığı merkezi Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_lb_h",
+    "expression": "4.2 mm",
+    "unit": "mm",
+    "comment": "Işık çubuğu yarığı yüksekliği (4.0 ışık borusu + 0.2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_buf_z",
+    "expression": "20.0 mm",
+    "unit": "mm",
+    "comment": "250 vagon tampon ekseni Z (kiriş z 15..29 içinde)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbuf_hole_d",
+    "expression": "5.3 mm",
+    "unit": "mm",
+    "comment": "250 vagon kirişinde ayrı tampon pimi deliği (tampon ayrı basılır; şasi 250 mm tablaya sığsın diye)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbuf_spig_d",
+    "expression": "5.0 mm",
+    "unit": "mm",
+    "comment": "Ayrı tampon pimi çapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "step_x_half",
+    "expression": "7.0 mm",
+    "unit": "mm",
+    "comment": "Basamak X yarı boy"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "step_z",
+    "expression": "10.0 mm",
+    "unit": "mm",
+    "comment": "Basamak alt yüzü Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbuf_stock_d",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "Ayrı tampon gövdesi çapı (250 vagon, lokomotif arka)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbuf_head_d",
+    "expression": "12.0 mm",
+    "unit": "mm",
+    "comment": "Ayrı tampon başı çapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbuf_len",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "Tampon çıkıntısı (kiriş yüzünden)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_lb_x0",
+    "expression": "26.0 mm",
+    "unit": "mm",
+    "comment": "Şarj vagonu ışık çubuğu yarığı başı X (kol cebinin önünde)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_lb_x1",
+    "expression": "104.0 mm",
+    "unit": "mm",
+    "comment": "Işık çubuğu yarığı sonu X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_wall_top",
+    "expression": "97.0 mm",
+    "unit": "mm",
+    "comment": "Yolcu 250 yan duvar üstü Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_crown",
+    "expression": "107.0 mm",
+    "unit": "mm",
+    "comment": "Yolcu 250 çatı yayı tepesi Z (çatı + havalandırma ray üstü ≤ 135)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_win_w",
+    "expression": "18.0 mm",
+    "unit": "mm",
+    "comment": "Yolcu pencere genişliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_win_z0",
+    "expression": "58.0 mm",
+    "unit": "mm",
+    "comment": "Yolcu pencere alt kenarı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_win_z1",
+    "expression": "84.0 mm",
+    "unit": "mm",
+    "comment": "Yolcu pencere üst kenarı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_win_pitch",
+    "expression": "22.5 mm",
+    "unit": "mm",
+    "comment": "Yolcu pencere aralığı (8 pencere)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_door_x",
+    "expression": "99.0 mm",
+    "unit": "mm",
+    "comment": "Yolcu yan kapı merkezi X ±"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_door_w",
+    "expression": "14.0 mm",
+    "unit": "mm",
+    "comment": "Yolcu yan kapı genişliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_groove_z",
+    "expression": "53.0 mm",
+    "unit": "mm",
+    "comment": "Pencere bandı oluğu alt kenarı Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_band_xh",
+    "expression": "88.5 mm",
+    "unit": "mm",
+    "comment": "Yolcu pencere bandı X ± yarı boy"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "band_t",
+    "expression": "1.0 mm",
+    "unit": "mm",
+    "comment": "Şeffaf pencere bandı kalınlığı (şeffaf PETG)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "band_gap",
+    "expression": "0.2 mm",
+    "unit": "mm",
+    "comment": "Band-oluk boşluğu (her yan)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_wall_top",
+    "expression": "98.0 mm",
+    "unit": "mm",
+    "comment": "Enerji 250 yan duvar üstü"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_crown",
+    "expression": "104.0 mm",
+    "unit": "mm",
+    "comment": "Enerji 250 çatı tepesi"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_wall_top",
+    "expression": "90.0 mm",
+    "unit": "mm",
+    "comment": "Radar 250 kabin duvar üstü"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_crown",
+    "expression": "98.0 mm",
+    "unit": "mm",
+    "comment": "Radar 250 kabin çatı tepesi"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_cab_x1",
+    "expression": "-40.0 mm",
+    "unit": "mm",
+    "comment": "Radar kabini ön duvarı X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_x",
+    "expression": "50.0 mm",
+    "unit": "mm",
+    "comment": "Radar tablası ekseni X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_tab_d",
+    "expression": "60.0 mm",
+    "unit": "mm",
+    "comment": "Dönen tabla çapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_plate_top",
+    "expression": "62.0 mm",
+    "unit": "mm",
+    "comment": "Radar kaidesi üst yüzü Z (plaka 2.4; N20 altında asılı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_cd",
+    "expression": "33.15 mm",
+    "unit": "mm",
+    "comment": "Tabla dişlisi (m1 z56) - pinyon (m1 z10) eksen mesafesi (+0.15 boşluk); motor 45° köşegende"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_wall_top",
+    "expression": "70.0 mm",
+    "unit": "mm",
+    "comment": "Şarj 250 alçak kasa duvar üstü Z (cep ve iki kol sığsın diye 60'tan yükseltildi; çatı dili cep tavanının üstünde kalır)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_crown",
+    "expression": "76.0 mm",
+    "unit": "mm",
+    "comment": "Şarj 250 çatı tepesi Z (ray üstü ≈ 97)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ss_wall_top",
+    "expression": "96.0 mm",
+    "unit": "mm",
+    "comment": "Ses 250 yan duvar üstü"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ss_crown",
+    "expression": "105.0 mm",
+    "unit": "mm",
+    "comment": "Ses 250 çatı tepesi (düdük dahil ray üstü ≤ 135)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ss_spk_z",
+    "expression": "62.0 mm",
+    "unit": "mm",
+    "comment": "40 mm hoparlör ekseni Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_wall_top",
+    "expression": "90.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem 250 yan duvar üstü"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_crown",
+    "expression": "98.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem 250 çatı tepesi"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_x0",
+    "expression": "-94.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem kapalı gövde başı X (arkası -116..-94 balkon)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_dome_x",
+    "expression": "10.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem kubbesi merkezi X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_dome_top",
+    "expression": "113.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem kubbesi tepesi Z (ray üstü ≤ 135)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_groove_z",
+    "expression": "48.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem pencere bandı oluğu alt kenarı Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_band_x0",
+    "expression": "-80.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem pencere bandı başı X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_band_x1",
+    "expression": "102.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem pencere bandı sonu X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "band_lip",
+    "expression": "3.5 mm",
+    "unit": "mm",
+    "comment": "Pencere bandı alt oluk dudağı yüksekliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_k_x",
+    "expression": "36.0 mm",
+    "unit": "mm",
+    "comment": "Radar kaidesi X yarı boy"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_k_y",
+    "expression": "38.0 mm",
+    "unit": "mm",
+    "comment": "Radar kaidesi Y yarı genişlik (vida kaburgaları y = ±34.6 içinde)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_z_gear",
+    "expression": "56",
+    "unit": "",
+    "comment": "Tabla dişlisi diş sayısı (m1, Ø58 dış; tabla diski Ø60 üstünde)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_z_pin",
+    "expression": "10",
+    "unit": "",
+    "comment": "Pinyon diş sayısı (m1)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "n20_w",
+    "expression": "12.0 mm",
+    "unit": "mm",
+    "comment": "N20 motor/redüktör genişliği (VARSAYIM, ölç)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "n20_h",
+    "expression": "10.0 mm",
+    "unit": "mm",
+    "comment": "N20 kalınlığı (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "n20_len",
+    "expression": "25.5 mm",
+    "unit": "mm",
+    "comment": "N20 redüktör + motor boyu, mil hariç (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "n20_shaft",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "N20 D mil çapı (2.5 düz yüz, VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "n20_screw_s",
+    "expression": "9.0 mm",
+    "unit": "mm",
+    "comment": "N20 redüktör ön yüzü M1.6 vida aralığı (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ss_card_w",
+    "expression": "32.0 mm",
+    "unit": "mm",
+    "comment": "Amfi kartı genişliği (VARSAYIM: MAX98357/PAM8403 sınıfı, 1.6 mm PCB)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ss_spk_d",
+    "expression": "40.0 mm",
+    "unit": "mm",
+    "comment": "Hoparlör çapı (40 mm, VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_dome_l",
+    "expression": "26.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem kubbesi X yarı boy"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_dome_w",
+    "expression": "24.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem kubbesi Y yarı genişlik"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_dome_side",
+    "expression": "108.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem kubbesi yan duvar üstü Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_win_w",
+    "expression": "28.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem geniş pencere genişliği (5 pencere/yan)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_win_pitch",
+    "expression": "37.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem pencere aralığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_win_xc",
+    "expression": "11.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem pencere dizisi merkezi X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_win_z0",
+    "expression": "52.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem pencere alt kenarı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_win_z1",
+    "expression": "78.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem pencere üst kenarı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_rail_x",
+    "expression": "-118.0 mm",
+    "unit": "mm",
+    "comment": "Gözlem balkon korkuluğu dış yüzü X (gövde parçası 234 boy)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_rail_h",
+    "expression": "28.0 mm",
+    "unit": "mm",
+    "comment": "Balkon korkuluğu yüksekliği (platform üstünden)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_bore",
+    "expression": "5.4 mm",
+    "unit": "mm",
+    "comment": "Tabla/anten merkez kablo kanalı (Ø5 kablo)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_gear_w",
+    "expression": "6.0 mm",
+    "unit": "mm",
+    "comment": "Tabla dişlisi genişliği (kaide üstünden 0.5 yukarıda başlar)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_disc_t",
+    "expression": "2.0 mm",
+    "unit": "mm",
+    "comment": "Tabla diski kalınlığı (dişlinin üstünde, Ø60)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_pin_w",
+    "expression": "5.0 mm",
+    "unit": "mm",
+    "comment": "Pinyon genişliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_spig_d",
+    "expression": "10.0 mm",
+    "unit": "mm",
+    "comment": "Kaide üstündeki sabit göbek (tabla bunun üstünde döner)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_tab_bore",
+    "expression": "10.4 mm",
+    "unit": "mm",
+    "comment": "Tabla merkez deliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "n20_shaft_l",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "N20 mil boyu (VARSAYIM; pinyon üstü tabla diskinin altında kalmalı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_pin_bore",
+    "expression": "2.9 mm",
+    "unit": "mm",
+    "comment": "Pinyon mil deliği (N20 D mili Ø3, sıkı; D düzlüğü modellenmedi)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_dish_pin_z",
+    "expression": "101.5 mm",
+    "unit": "mm",
+    "comment": "Çanak anten eğim pimi ekseni Z (tabla merkezinin üstünde)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_lamp_x",
+    "expression": "-78.0 mm",
+    "unit": "mm",
+    "comment": "Radar kabini çatı uyarı lambası X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_dish_d",
+    "expression": "44.0 mm",
+    "unit": "mm",
+    "comment": "Çanak anten ağız çapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_dish_sag",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "Çanak derinliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_dish_t",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "Çanak et kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_tilt",
+    "expression": "-10.0 deg",
+    "unit": "deg",
+    "comment": "Montajda çanak yukarı eğimi (Y ekseni, derece; yalnız görsel)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_pk_x0",
+    "expression": "-18.0 mm",
+    "unit": "mm",
+    "comment": "Kol cebi arka ucu X (+y yan duvarında; kapalı kolun yay ucuna 4 mm pay)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_pk_x1",
+    "expression": "17.0 mm",
+    "unit": "mm",
+    "comment": "Kol cebi ön ucu X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_pk_y",
+    "expression": "30.0 mm",
+    "unit": "mm",
+    "comment": "Kol cebi dip yüzü Y (dış yüz car_body_w/2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_pk_z0",
+    "expression": "33.0 mm",
+    "unit": "mm",
+    "comment": "Kol cebi tabanı Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_pk_z1",
+    "expression": "60.0 mm",
+    "unit": "mm",
+    "comment": "Kol cebi tavanı Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_px",
+    "expression": "12.0 mm",
+    "unit": "mm",
+    "comment": "Kol mili ekseni X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_py",
+    "expression": "35.0 mm",
+    "unit": "mm",
+    "comment": "Kol mili ekseni Y (kapalı kol gövde dış yüzünün içinde kalır)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_hub_d",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "Kol göbeği (dikey boru) çapı; iki kol ve göbek tek baskı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_hub_bore",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "Göbek içi kablo kanalı (iki pabuç teli aşağı iner)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_hub_z1",
+    "expression": "62.0 mm",
+    "unit": "mm",
+    "comment": "Göbek üst ucu Z (cep tavanındaki U yuvasında döner)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_slot_w",
+    "expression": "8.4 mm",
+    "unit": "mm",
+    "comment": "Cep tavanındaki göbek yuvası genişliği (göbek dışarıdan yana kaydırılarak takılır)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_arm_len",
+    "expression": "22.0 mm",
+    "unit": "mm",
+    "comment": "Mil ekseninden kol ucuna (pabuç yuvası ucu)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_arm_w",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "Kol genişliği (göbek çapına eşit; yan yatırılıp desteksiz basılır)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_arm_t",
+    "expression": "4.0 mm",
+    "unit": "mm",
+    "comment": "Kol kalınlığı (Z)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_lo_z",
+    "expression": "36.0 mm",
+    "unit": "mm",
+    "comment": "Alt kol (−) alt yüzü Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_up_z",
+    "expression": "54.0 mm",
+    "unit": "mm",
+    "comment": "Üst kol (+) alt yüzü Z (tutucu üstü cep tavanının 1 mm altı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_hold_l",
+    "expression": "5.0 mm",
+    "unit": "mm",
+    "comment": "Kol ucundaki pabuç tutucu boyu"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_hold_w",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "Pabuç tutucu genişliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_hold_h",
+    "expression": "6.0 mm",
+    "unit": "mm",
+    "comment": "Pabuç tutucu yüksekliği (kolun ±1 mm üstü/altı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_strip_w",
+    "expression": "5.0 mm",
+    "unit": "mm",
+    "comment": "Pirinç/fosfor bronz yaprak yay şerit genişliği (VARSAYIM 5×0.3 mm)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_strip_slot",
+    "expression": "0.8 mm",
+    "unit": "mm",
+    "comment": "Şerit yuvası genişliği (0.3 mm şerit + yapıştırıcı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_strip_in",
+    "expression": "4.0 mm",
+    "unit": "mm",
+    "comment": "Şerit yuvası derinliği (tutucuya)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_shoe_out",
+    "expression": "4.0 mm",
+    "unit": "mm",
+    "comment": "Kıvrılmış şeridin kol ucundan dışarı çıkıntısı (serbest)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_travel",
+    "expression": "1.5 mm",
+    "unit": "mm",
+    "comment": "Şerit yay stroku: istasyon rayı bu kadar bastırır"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_groove",
+    "expression": "1.2 mm",
+    "unit": "mm",
+    "comment": "Kol üstü tel kanalı genişliği ve derinliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_swing",
+    "expression": "90.0 mm",
+    "unit": "mm",
+    "comment": "Servo dönüşü: kapalı (−X) → açık (+Y), derece"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_len",
+    "expression": "22.8 mm",
+    "unit": "mm",
+    "comment": "Mikro servo gövde boyu (MG90S/SG90 sınıfı, VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_w",
+    "expression": "12.2 mm",
+    "unit": "mm",
+    "comment": "Servo gövde genişliği (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_h",
+    "expression": "22.5 mm",
+    "unit": "mm",
+    "comment": "Servo gövde yüksekliği, mil hariç (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_hole_s",
+    "expression": "27.8 mm",
+    "unit": "mm",
+    "comment": "Servo kulak delikleri arası (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_tab_z",
+    "expression": "15.9 mm",
+    "unit": "mm",
+    "comment": "Servo kulak alt yüzü, gövde altından (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_tab_t",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "Servo kulak kalınlığı (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_tab_span",
+    "expression": "32.5 mm",
+    "unit": "mm",
+    "comment": "Servo kulaklar dahil boy (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_shaft_off",
+    "expression": "5.9 mm",
+    "unit": "mm",
+    "comment": "Servo mili, gövdenin bir ucundan (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_shaft_top",
+    "expression": "26.5 mm",
+    "unit": "mm",
+    "comment": "Servo mil ucu (kol oturma yüzü), gövde altından (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "m2_tap",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "M2 vida (plastiğe) pilot deliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_len",
+    "expression": "90.0 mm",
+    "unit": "mm",
+    "comment": "İstasyon kontak rayı boyu (vagon ±40 mm kayık dursa da temas)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_bar_h",
+    "expression": "10.0 mm",
+    "unit": "mm",
+    "comment": "İstasyon ray taşıyıcısı yüksekliği (Z)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_bar_t",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "Ray taşıyıcısı kalınlığı (Y; arka yüz baskıda yatağa oturur)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_strip_w",
+    "expression": "6.0 mm",
+    "unit": "mm",
+    "comment": "İstasyon pirinç lama genişliği (VARSAYIM 6×1 mm)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_strip_t",
+    "expression": "1.0 mm",
+    "unit": "mm",
+    "comment": "Pirinç lama kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_proud",
+    "expression": "0.5 mm",
+    "unit": "mm",
+    "comment": "Lama yüzünün plastik yüzden öne çıkıntısı (pabuç plastiğe değmez)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_post_w",
+    "expression": "6.0 mm",
+    "unit": "mm",
+    "comment": "İstasyon direği X genişliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_base_t",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "İstasyon taban plakası kalınlığı (traverslerle aynı zemine oturur)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_base_y0",
+    "expression": "40.0 mm",
+    "unit": "mm",
+    "comment": "Taban plakası iç kenarı Y (travers ucu tie_len/2 = 33)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_horn_r",
+    "expression": "6.5 mm",
+    "unit": "mm",
+    "comment": "Servo kolu (kısa tek kol) dönüş yarıçapı; cep tabanında bu kadar yer açılır (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_horn_w",
+    "expression": "4.2 mm",
+    "unit": "mm",
+    "comment": "Göbek altındaki servo kolu yuvası genişliği (kol yapıştırılır, VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_horn_t",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "Servo kolu yuvası derinliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_drop",
+    "expression": "1.5 mm",
+    "unit": "mm",
+    "comment": "Servo kulakları platform altından bu kadar aşağıda (iki ped); servo üstü platform üstünü geçmez"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sv_pad_d",
+    "expression": "4.4 mm",
+    "unit": "mm",
+    "comment": "Servo kulak pedi çapı (M2 pilot delikli)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_x",
+    "expression": "-32.0 mm",
+    "unit": "mm",
+    "comment": "Motor bojisi aks ortasının gövdedeki X konumu"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_frame_l",
+    "expression": "110.0 mm",
+    "unit": "mm",
+    "comment": "Motor bojisi yan levha boyu"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_cross_x",
+    "expression": "49.0 mm",
+    "unit": "mm",
+    "comment": "Motor bojisi uç traversleri X ± (rulmanlardan uzakta)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_bulk_w",
+    "expression": "24.0 mm",
+    "unit": "mm",
+    "comment": "Motor ön perdesi genişliği; M2.5 delikler korunur, boji dönünce kazan eteğine çarpmaz"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_pin_x",
+    "expression": "-31.0 mm",
+    "unit": "mm",
+    "comment": "Motorun hemen arkasındaki döner pim; arka aksın yalnız 5 mm arkasında, yük aktarımı için uzun konsol yok"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_yaw",
+    "expression": "0.0 deg",
+    "unit": "deg",
+    "comment": "Motor bojisi Z dönüşü (montaj gösterimi, derece)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lt_yaw",
+    "expression": "0.0 deg",
+    "unit": "deg",
+    "comment": "Ön arabanın Z dönüşü (montaj gösterimi, derece)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_stop_deg",
+    "expression": "10.0 deg",
+    "unit": "deg",
+    "comment": "Motor bojisi mekanik salınım sınırı ± derece"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lt_stop_deg",
+    "expression": "10.0 deg",
+    "unit": "deg",
+    "comment": "Ön araba mekanik salınım sınırı ± derece"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_stop_r",
+    "expression": "14.0 mm",
+    "unit": "mm",
+    "comment": "Motor bojisi dönüş sınırlayıcı piminin dönme merkezine uzaklığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_bearing_z",
+    "expression": "25.5 mm",
+    "unit": "mm",
+    "comment": "Motor bojisi baskı yatağı üstü Z; platforma 0.5 mm pul boşluğu"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_arm_z",
+    "expression": "23.0 mm",
+    "unit": "mm",
+    "comment": "Boji silindir taşıyıcılarının alt yüzü Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_arm_t",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "Boji silindir taşıyıcıları kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_arm_y",
+    "expression": "24.0 mm",
+    "unit": "mm",
+    "comment": "Boji taşıyıcı kollarının iç kenarı |Y|"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_arm_w",
+    "expression": "12.0 mm",
+    "unit": "mm",
+    "comment": "Boji taşıyıcı kol genişliği (silindir ve kızağı taşır)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lt_pin_x",
+    "expression": "100.0 mm",
+    "unit": "mm",
+    "comment": "Ön arabanın gövdedeki Z dönme pimi X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lt_axle_x",
+    "expression": "112.0 mm",
+    "unit": "mm",
+    "comment": "Ön küçük tekerlek aksı X (gövde koordinatı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lt_wheel_d",
+    "expression": "28.0 mm",
+    "unit": "mm",
+    "comment": "Ön araba yuvarlanma çapı; aksı tahrik aksından 7 mm aşağıda"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lt_frame_l",
+    "expression": "26.0 mm",
+    "unit": "mm",
+    "comment": "Ön tek akslı araba yan levha boyu"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lt_plate_top",
+    "expression": "14.0 mm",
+    "unit": "mm",
+    "comment": "Ön araba levhası üstü, kendi aksından Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_axle_frame_l",
+    "expression": "28.0 mm",
+    "unit": "mm",
+    "comment": "250 vagon tek akslı döner taşıyıcı boyu; iki uçta birer aks, toplam dört tekerlek"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_axle_stop_r",
+    "expression": "9.0 mm",
+    "unit": "mm",
+    "comment": "Tek akslı taşıyıcı dönüş sınırlayıcı pimi yarıçapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_axle_swing",
+    "expression": "10.0 deg",
+    "unit": "deg",
+    "comment": "Tek akslı taşıyıcı nominal salınım sınırı ± derece"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tank_x0",
+    "expression": "-71.2 mm",
+    "unit": "mm",
+    "comment": "Yan su deposu kabin önündeki arka yüzü X; kabinden 0.8 mm ayrı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tank_x1",
+    "expression": "82.0 mm",
+    "unit": "mm",
+    "comment": "Yan su deposu ön yüzü; duman kutusunun gerisinde"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tank_y0",
+    "expression": "29.5 mm",
+    "unit": "mm",
+    "comment": "Depo iç yüzü |Y|; Ø56 kazana en az 1.5 mm yanal boşluk"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tank_y1",
+    "expression": "43.0 mm",
+    "unit": "mm",
+    "comment": "Depo dış yüzü |Y|; kabin yanıyla hizalı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tank_top",
+    "expression": "80.0 mm",
+    "unit": "mm",
+    "comment": "Su deposu üst yüzü aks referansı Z (kazan tepesi 94'ün altında)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tank_wall",
+    "expression": "2.4 mm",
+    "unit": "mm",
+    "comment": "Dekoratif su deposu duvarı; alttan açık, gerçek sıvı tankı değil"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tank_hole_x0",
+    "expression": "-55.0 mm",
+    "unit": "mm",
+    "comment": "Depo arka M3 montaj deliği X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tank_hole_x1",
+    "expression": "50.0 mm",
+    "unit": "mm",
+    "comment": "Depo ön M3 montaj deliği X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tank_hole_y",
+    "expression": "36.0 mm",
+    "unit": "mm",
+    "comment": "Depo montaj delikleri |Y|"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tank_cap_x",
+    "expression": "55.0 mm",
+    "unit": "mm",
+    "comment": "Depo üstündeki dolum kapağı X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cab_frame_w",
+    "expression": "2.0 mm",
+    "unit": "mm",
+    "comment": "Kabin pencere çerçevesi genişliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cab_frame_t",
+    "expression": "1.0 mm",
+    "unit": "mm",
+    "comment": "Kabin yanındaki kabartma pencere çerçevesi kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "chimney_shortening",
+    "expression": "13.0 mm",
+    "unit": "mm",
+    "comment": "Önceki yüksek bacaya göre kısaltma; toplam baca üstü raydan 142 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_stand_x",
+    "expression": "4.5 mm",
+    "unit": "mm",
+    "comment": "Dikme X: kiriş önünde vida başı ve pul için 1 mm boşluk; OEM standardı değildir"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_stand_t",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "Adaptör dikmesi X kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_stand_w",
+    "expression": "28.0 mm",
+    "unit": "mm",
+    "comment": "Adaptör dikmesi genişliği (iki M3 pulun yanında 2.5 mm kenar payı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_stand_h",
+    "expression": "25.0 mm",
+    "unit": "mm",
+    "comment": "Adaptör dikmesi üstü Z (araç aksı referansı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_plate_t",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "Sökülebilir kuplör kartuşu arka plakası kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_plate_h",
+    "expression": "22.0 mm",
+    "unit": "mm",
+    "comment": "Kartuş arka plakası yüksekliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_face_gap",
+    "expression": "0.0 mm",
+    "unit": "mm",
+    "comment": "Dikme ve kartuş sıkılan düz yüzlerde temas eder; bu yüzlerde boşluk veya gizli ara parça yok"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_bolt_pitch",
+    "expression": "16.0 mm",
+    "unit": "mm",
+    "comment": "İki yatay M3 merkezi arası; pullar kanca gövdesine değmez. Yalnız proje içi arayüz, LGB/PIKO ölçüsü değildir"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_bolt_l",
+    "expression": "12.0 mm",
+    "unit": "mm",
+    "comment": "Kartuş bağlantısında M3×12 cıvata boyu; iki plaka, iki pul ve somundan en az 1 mm taşmalı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_height",
+    "expression": "32.0 mm",
+    "unit": "mm",
+    "comment": "Kuplör referans temas yüzeyi ray üstünden yüksekliği; mastardan okunur (standart varsayımı değil)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_height_min",
+    "expression": "26.0 mm",
+    "unit": "mm",
+    "comment": "Adaptör mekanik ayar aralığı alt sınırı, ray üstünden"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_height_max",
+    "expression": "38.0 mm",
+    "unit": "mm",
+    "comment": "Adaptör mekanik ayar aralığı üst sınırı, ray üstünden"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kg_base_l",
+    "expression": "24.0 mm",
+    "unit": "mm",
+    "comment": "Kuplör mastarı ray üstüne oturan tabanının X boyu"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kg_base_w",
+    "expression": "68.0 mm",
+    "unit": "mm",
+    "comment": "Mastar taban genişliği; 45 mm açıklık ve ray başları üzerine köprü olur"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kg_base_t",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "Mastar taban kalınlığı (alt yüz ray üstü referansı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kg_mast_h",
+    "expression": "48.0 mm",
+    "unit": "mm",
+    "comment": "Mastar toplam yüksekliği, ray üstünden"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kg_min",
+    "expression": "24.0 mm",
+    "unit": "mm",
+    "comment": "Mastar okuma aralığı altı; karşı kuplörün aynı referans yüzeyi ölçülür"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kg_max",
+    "expression": "42.0 mm",
+    "unit": "mm",
+    "comment": "Mastar okuma aralığı üstü"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_gap",
+    "expression": "40.0 mm",
+    "unit": "mm",
+    "comment": "Araçlar arası kiriş dış yüzleri (250 vagon ve tender arkası; R750'de iç tampon başları ≈ 8 mm, coupling_calc)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_z",
+    "expression": "11.0 mm",
+    "unit": "mm",
+    "comment": "Kanca sapı üstü = halka alt yüzü Z, aks ekseninden (raydan ≈ 32; kiriş altı 15'in altında)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_hook_w",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "Kanca genişliği (yandan düz basılır, bu ölçü baskıda yükseklik)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_shank_t",
+    "expression": "4.0 mm",
+    "unit": "mm",
+    "comment": "Kanca sapı kalınlığı (cpl_z altında)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_tooth_u",
+    "expression": "12.0 mm",
+    "unit": "mm",
+    "comment": "Kanca dişi arka yüzü, kiriş dış yüzünden dışarı (halka buna yaslanıp çeker)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_tooth_h",
+    "expression": "4.0 mm",
+    "unit": "mm",
+    "comment": "Kanca dişi yüksekliği, sap üstünden"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_tooth_top",
+    "expression": "2.0 mm",
+    "unit": "mm",
+    "comment": "Diş tepesi düz boyu"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_hook_tip",
+    "expression": "22.0 mm",
+    "unit": "mm",
+    "comment": "Kanca ucu, kiriş dış yüzünden (rampa uçtan diş tepesine yükselir)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_tip_drop",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "Kanca ucu halka alt yüzünün altında (gelen halka rampaya biner; sarkan halka ≈ 1.2 mm iner)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_collar_u",
+    "expression": "5.0 mm",
+    "unit": "mm",
+    "comment": "Kanca yakası dış yüzü (itmede halka buna dayanır). Diş ile arası 7 mm halka cebi: R750'de 22° çapraz duran 3 mm çubuk ≈ 6.4 mm ister"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_collar_top",
+    "expression": "20.0 mm",
+    "unit": "mm",
+    "comment": "Yaka ve iç dudak üstü Z (kirişi önden ve arkadan kavrar)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_hook_in",
+    "expression": "15.0 mm",
+    "unit": "mm",
+    "comment": "Kanca sapı kiriş yüzünden içeri (vida tabanı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_lip_t",
+    "expression": "2.7 mm",
+    "unit": "mm",
+    "comment": "Kanca iç dudağı kalınlığı (kiriş iç yüzü ile vida göbeği arası)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_screw_in",
+    "expression": "11.0 mm",
+    "unit": "mm",
+    "comment": "Kanca vidası (M3×12, alttan) kiriş dış yüzünden içeri"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_boss_d",
+    "expression": "7.0 mm",
+    "unit": "mm",
+    "comment": "Platform altı kanca vida göbeği çapı (M3 kılavuz)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_fit",
+    "expression": "0.15 mm",
+    "unit": "mm",
+    "comment": "Kanca kiriş yuvası boşluğu (her yüzde)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ring_t",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "Halka kalınlığı (düz basılır)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ring_yi",
+    "expression": "15.0 mm",
+    "unit": "mm",
+    "comment": "Halka iç yarı genişliği (R750'de kanca halkanın içinde kalır, coupling_calc)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ring_arm",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "Halka kol genişliği"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ring_bar",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "Halka uç çubuğu genişliği (çekmede diş arka yüzüne yaslanır)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ring_ch",
+    "expression": "4.0 mm",
+    "unit": "mm",
+    "comment": "Halka dış köşe pahı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_tongue_w",
+    "expression": "7.0 mm",
+    "unit": "mm",
+    "comment": "Halka dili genişliği (kiriş altından mafsala gider)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ring_neck",
+    "expression": "10.0 mm",
+    "unit": "mm",
+    "comment": "Halka boynu: dil burada halkaya genişler, kiriş yüzünden dışarı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_pivot_in",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "Halka mafsal ekseni kiriş dış yüzünden içeri"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_tail_in",
+    "expression": "14.0 mm",
+    "unit": "mm",
+    "comment": "Halka kuyruğu (mafsal bloğu iç ucu) kiriş yüzünden içeri; üst köşesi yarık tavanına dayanıp halkayı yatay tutar"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_block_h",
+    "expression": "6.0 mm",
+    "unit": "mm",
+    "comment": "Halka mafsal bloğu yüksekliği (cpl_z'den; pim ekseni ortasında)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_pin_d",
+    "expression": "2.2 mm",
+    "unit": "mm",
+    "comment": "Halka pimi deliği, kulaklarda (M2 vida veya Ø2 çelik pim)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ring_hole",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "Halka göbeği deliği (pimde serbest döner)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ear_t",
+    "expression": "3.0 mm",
+    "unit": "mm",
+    "comment": "Platform altı halka kulağı kalınlığı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ear_bot",
+    "expression": "9.0 mm",
+    "unit": "mm",
+    "comment": "Halka kulakları alt yüzü Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ear_in",
+    "expression": "14.8 mm",
+    "unit": "mm",
+    "comment": "Halka kulakları kiriş yüzünden içeri (TrenBus kablo deliğinin önünde biter)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_slot_top",
+    "expression": "17.2 mm",
+    "unit": "mm",
+    "comment": "Mafsalın içinde kulaklar arası yarık tavanı Z (halka kuyruğu dayanır)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_notch_top",
+    "expression": "21.0 mm",
+    "unit": "mm",
+    "comment": "Arka kirişte halka dili çentiği üstü Z (halka elle kaldırılıp çözülür)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bus_conn_w",
+    "expression": "12.4 mm",
+    "unit": "mm",
+    "comment": "250 vagon TrenBus konnektör yuvası genişliği (4-pin JST-XH sınıfı 4P, VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bus_conn_h",
+    "expression": "6.2 mm",
+    "unit": "mm",
+    "comment": "TrenBus konnektör yuvası yüksekliği (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bus_conn_d",
+    "expression": "8.0 mm",
+    "unit": "mm",
+    "comment": "TrenBus konnektör yuvası derinliği (VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bus_conn_z",
+    "expression": "42.0 mm",
+    "unit": "mm",
+    "comment": "TrenBus konnektör ekseni Z, aks ekseninden (gövde alın duvarında; yuva tutucusu platform üstünden ≥ 2 mm ve 45° destekli)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bus_jumper_len",
+    "expression": "80.0 mm",
+    "unit": "mm",
+    "comment": "250 vagonlar arası ara kablo boyu (konnektör yüzleri arası, servis döngüsü dahil, VARSAYIM)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "motor_face_x",
+    "expression": "loco_ax_p - worm_len/2 - worm_hub_len - bulk_t - 0.5 mm",
+    "unit": "mm",
+    "comment": "Motor ön yüzü, motor bojisi koordinatında; sonsuz vida ön tahrik aksında"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "saddle_x0",
+    "expression": "motor_face_x - motor_len + 1 mm",
+    "unit": "mm",
+    "comment": "Arka motor yatağı başlangıcı X (türetilmiş: motor gövdesinin arka ucunun altında, arka aksın üstü)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "saddle_z0",
+    "expression": "bearing_od/2 + 1 mm",
+    "unit": "mm",
+    "comment": "Arka motor yatağı alt yüzü Z (arka aksın ve rulman yuvasının üstünden geçer)"
    }
   },
   {
@@ -2275,6 +4669,15 @@
     "expression": "(cab_w*cab_w/4 + (cab_crown - cab_side_top)*(cab_crown - cab_side_top)) / (2*(cab_crown - cab_side_top))",
     "unit": "mm",
     "comment": "Kabin çatı yayı yarıçapı (türetilmiş)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cyl_y",
+    "expression": "back_to_back/2 + wheel_w + 2*rod_gap + srod_t + mrod_t/2",
+    "unit": "mm",
+    "comment": "Silindir ekseni Y = biyel düzleminin ortası (türetilmiş, 32.4); kroshed ve piston kolu bu düzlemde"
    }
   },
   {
@@ -2401,6 +4804,231 @@
     "expression": "cab_x0",
     "unit": "mm",
     "comment": "Lokomotif arka konnektör yüzü X (MODELLENMEDİ; hesap için kabin arka yüzü varsayıldı)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_hole_x",
+    "expression": "car_body_l/2 - wall_t - cab_rib_w/2",
+    "unit": "mm",
+    "comment": "Gövde vidası X ±"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_hole_y",
+    "expression": "car_body_w/2 - wall_t - cab_rib_w/2",
+    "unit": "mm",
+    "comment": "Gövde vidası Y ±"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_aux2_x",
+    "expression": "-gz_x0 - wall_t - cab_rib_w/2",
+    "unit": "mm",
+    "comment": "Gözlem gövdesi balkon ucu vidaları X ± (Y = car_hole_y)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_R",
+    "expression": "((car_body_w/2)*(car_body_w/2) + (y5_crown - y5_wall_top)*(y5_crown - y5_wall_top)) / (2*(y5_crown - y5_wall_top))",
+    "unit": "mm",
+    "comment": "y5 çatı yayı yarıçapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_R",
+    "expression": "((car_body_w/2)*(car_body_w/2) + (en_crown - en_wall_top)*(en_crown - en_wall_top)) / (2*(en_crown - en_wall_top))",
+    "unit": "mm",
+    "comment": "en çatı yayı yarıçapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd_R",
+    "expression": "((car_body_w/2)*(car_body_w/2) + (rd_crown - rd_wall_top)*(rd_crown - rd_wall_top)) / (2*(rd_crown - rd_wall_top))",
+    "unit": "mm",
+    "comment": "rd çatı yayı yarıçapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_R",
+    "expression": "((car_body_w/2)*(car_body_w/2) + (sj_crown - sj_wall_top)*(sj_crown - sj_wall_top)) / (2*(sj_crown - sj_wall_top))",
+    "unit": "mm",
+    "comment": "sj çatı yayı yarıçapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ss_R",
+    "expression": "((car_body_w/2)*(car_body_w/2) + (ss_crown - ss_wall_top)*(ss_crown - ss_wall_top)) / (2*(ss_crown - ss_wall_top))",
+    "unit": "mm",
+    "comment": "ss çatı yayı yarıçapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_R",
+    "expression": "((car_body_w/2)*(car_body_w/2) + (gz_crown - gz_wall_top)*(gz_crown - gz_wall_top)) / (2*(gz_crown - gz_wall_top))",
+    "unit": "mm",
+    "comment": "gz çatı yayı yarıçapı"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "y5_band_z1",
+    "expression": "y5_crown - y5_R + sqrt(y5_R*y5_R - (car_body_w/2 - wall_t)*(car_body_w/2 - wall_t)) - roof_tab_h - 0.5 mm",
+    "unit": "mm",
+    "comment": "Yolcu pencere bandı üst kenarı Z (çatı dillerinin 0.5 altında; band üstten oluğa indirilir, çatı tutar)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gz_band_z1",
+    "expression": "gz_crown - gz_R + sqrt(gz_R*gz_R - (car_body_w/2 - wall_t)*(car_body_w/2 - wall_t)) - roof_tab_h - 0.5 mm",
+    "unit": "mm",
+    "comment": "Gözlem pencere bandı üst kenarı Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_face",
+    "expression": "sj_py + sj_arm_len + sj_shoe_out - sj_travel",
+    "unit": "mm",
+    "comment": "İstasyon lama yüzü Y, ray ekseninden (türetilmiş, ≈59.5)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_z_lo",
+    "expression": "tie_t + rail_h + axle_h + sj_lo_z + sj_arm_t/2",
+    "unit": "mm",
+    "comment": "Alt (−) lama ekseni Z, zeminden (türetilmiş; ray üstünden ≈59)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_st_z_up",
+    "expression": "tie_t + rail_h + axle_h + sj_up_z + sj_arm_t/2",
+    "unit": "mm",
+    "comment": "Üst (+) lama ekseni Z, zeminden (türetilmiş; ray üstünden ≈78)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sj_hub_z0",
+    "expression": "fp_z - sv_drop - sv_tab_t - sv_tab_z + sv_shaft_top",
+    "unit": "mm",
+    "comment": "Göbek alt ucu Z = servo mil/kol üstü (türetilmiş, ≈32.6)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lb_pivot_world",
+    "expression": "lb_x + lb_pin_x",
+    "unit": "mm",
+    "comment": "Motor bojisi pim ekseni gövde X (türetilmiş −63)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_face_x",
+    "expression": "ka_stand_x + ka_stand_t + ka_face_gap + ka_plate_t",
+    "unit": "mm",
+    "comment": "Kartuş ön yüzünün X konumu (türetilmiş)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_z",
+    "expression": "ka_height - axle_h",
+    "unit": "mm",
+    "comment": "Kartuş temas yüzeyi araç aksı Z (ray üstü yüksekliğinden türetilmiş)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_slot_z0",
+    "expression": "ka_height_min - axle_h",
+    "unit": "mm",
+    "comment": "Adaptör uzun delik alt merkez Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_slot_z1",
+    "expression": "ka_height_max - axle_h",
+    "unit": "mm",
+    "comment": "Adaptör uzun delik üst merkez Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_stop_x",
+    "expression": "ka_face_x + 0.5 mm",
+    "unit": "mm",
+    "comment": "Referans kancanın halka dayanağı X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_tooth_x",
+    "expression": "ka_stop_x + 7 mm",
+    "unit": "mm",
+    "comment": "Referans kartuş kanca dişi X (7 mm halka cebi)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ka_tip_x",
+    "expression": "ka_tooth_x + 10 mm",
+    "unit": "mm",
+    "comment": "Referans kartuş rampasının ucu X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kg_reading",
+    "expression": "ka_height",
+    "unit": "mm",
+    "comment": "Mastar referans raf üstü, ray üstünden"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cpl_ring_inner",
+    "expression": "cpl_gap - cpl_tooth_u",
+    "unit": "mm",
+    "comment": "Halka uç çubuğu iç yüzü, halkalı aracın kiriş yüzünden (türetilmiş, 28)"
    }
   },
   {
@@ -2961,13 +5589,57 @@
    }
   },
   {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Track"
+    ],
+    "copy": true
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Track (2)"
+    ],
+    "translate": [
+     "1 * track_len",
+     "0 mm",
+     "0 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Track"
+    ],
+    "copy": true
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Track (3)"
+    ],
+    "translate": [
+     "-1 * track_len",
+     "0 mm",
+     "0 mm"
+    ]
+   }
+  },
+  {
    "command": "solid.box",
    "params": {
-    "length": "plate_len",
+    "length": "lb_frame_l",
     "width": "plate_t",
     "height": "plate_above + plate_below",
     "corner": [
-     "-plate_len/2",
+     "-lb_frame_l/2",
      "((back_to_back/2 - spacer_t) - plate_t)",
      "-plate_below"
     ],
@@ -2979,11 +5651,11 @@
   {
    "command": "solid.box",
    "params": {
-    "length": "plate_len",
+    "length": "lb_frame_l",
     "width": "plate_t",
     "height": "plate_above + plate_below",
     "corner": [
-     "-plate_len/2",
+     "-lb_frame_l/2",
      "-(back_to_back/2 - spacer_t)",
      "-plate_below"
     ],
@@ -3001,7 +5673,7 @@
     "width": "2 * ((back_to_back/2 - spacer_t) - plate_t) + 2 mm",
     "height": "xm_size",
     "corner": [
-     "1 * xm_x - xm_size/2",
+     "lb_cross_x - xm_size/2",
      "-((back_to_back/2 - spacer_t) - plate_t) - 1 mm",
      "plate_above - xm_size"
     ],
@@ -3018,7 +5690,7 @@
     "diameter": "m3_tap",
     "height": "xm_size",
     "base": [
-     "1 * xm_x",
+     "lb_cross_x",
      "0 mm",
      "plate_above - xm_size"
     ],
@@ -3037,7 +5709,7 @@
     "width": "2 * ((back_to_back/2 - spacer_t) - plate_t) + 2 mm",
     "height": "xm_size",
     "corner": [
-     "-1 * xm_x - xm_size/2",
+     "-lb_cross_x - xm_size/2",
      "-((back_to_back/2 - spacer_t) - plate_t) - 1 mm",
      "plate_above - xm_size"
     ],
@@ -3054,7 +5726,7 @@
     "diameter": "m3_tap",
     "height": "xm_size",
     "base": [
-     "-1 * xm_x",
+     "-lb_cross_x",
      "0 mm",
      "plate_above - xm_size"
     ],
@@ -3072,7 +5744,7 @@
     "diameter": "6.5 mm",
     "height": "2 * (back_to_back/2 - spacer_t) + 2 mm",
     "base": [
-     "1 * wheelbase/2",
+     "loco_ax_p",
      "-(back_to_back/2 - spacer_t) - 1 mm",
      "0 mm"
     ],
@@ -3090,7 +5762,7 @@
     "diameter": "bearing_od + bearing_clear",
     "height": "bearing_w + 0.01 mm",
     "base": [
-     "1 * wheelbase/2",
+     "loco_ax_p",
      "(back_to_back/2 - spacer_t) - bearing_w",
      "0 mm"
     ],
@@ -3108,7 +5780,7 @@
     "diameter": "bearing_od + bearing_clear",
     "height": "bearing_w + 0.01 mm",
     "base": [
-     "1 * wheelbase/2",
+     "loco_ax_p",
      "-(back_to_back/2 - spacer_t) - 0.01 mm",
      "0 mm"
     ],
@@ -3126,7 +5798,7 @@
     "diameter": "6.5 mm",
     "height": "2 * (back_to_back/2 - spacer_t) + 2 mm",
     "base": [
-     "-1 * wheelbase/2",
+     "-loco_ax_p",
      "-(back_to_back/2 - spacer_t) - 1 mm",
      "0 mm"
     ],
@@ -3144,7 +5816,7 @@
     "diameter": "bearing_od + bearing_clear",
     "height": "bearing_w + 0.01 mm",
     "base": [
-     "-1 * wheelbase/2",
+     "-loco_ax_p",
      "(back_to_back/2 - spacer_t) - bearing_w",
      "0 mm"
     ],
@@ -3162,7 +5834,7 @@
     "diameter": "bearing_od + bearing_clear",
     "height": "bearing_w + 0.01 mm",
     "base": [
-     "-1 * wheelbase/2",
+     "-loco_ax_p",
      "-(back_to_back/2 - spacer_t) - 0.01 mm",
      "0 mm"
     ],
@@ -3179,11 +5851,29 @@
    "params": {
     "length": "bulk_t",
     "width": "2 * (back_to_back/2 - spacer_t)",
-    "height": "bulk_top - bulk_bottom",
+    "height": "fp_z - 0.5 mm - bulk_bottom",
     "corner": [
      "motor_face_x",
      "-(back_to_back/2 - spacer_t)",
      "bulk_bottom"
+    ],
+    "operation": "join",
+    "targets": [
+     "Frame"
+    ],
+    "name": "BulkheadBase"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "bulk_t",
+    "width": "lb_bulk_w",
+    "height": "bulk_top - fp_z + 1 mm",
+    "corner": [
+     "motor_face_x",
+     "-lb_bulk_w/2",
+     "fp_z - 1 mm"
     ],
     "operation": "join",
     "targets": [
@@ -3233,11 +5923,11 @@
    "params": {
     "length": "saddle_len",
     "width": "2 * ((back_to_back/2 - spacer_t) - plate_t) + 1 mm",
-    "height": "plate_above",
+    "height": "plate_above - saddle_z0",
     "corner": [
      "saddle_x0",
      "-((back_to_back/2 - spacer_t) - plate_t) - 0.5 mm",
-     "0 mm"
+     "saddle_z0"
     ],
     "operation": "join",
     "targets": [
@@ -3316,6 +6006,204 @@
      "Frame"
     ],
     "name": "MotorScrewR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(lb_pin_x + 8 mm) - (lb_pin_x - 8 mm)",
+    "width": "(((back_to_back/2 - spacer_t) - plate_t) + 0.5 mm) - (-((back_to_back/2 - spacer_t) - plate_t) - 0.5 mm)",
+    "height": "(plate_above + 1 mm) - (plate_above - 2 mm)",
+    "corner": [
+     "lb_pin_x - 8 mm",
+     "-((back_to_back/2 - spacer_t) - plate_t) - 0.5 mm",
+     "plate_above - 2 mm"
+    ],
+    "operation": "join",
+    "name": "BogiePivotBridge",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "14 mm",
+    "height": "(lb_bearing_z) - (plate_above)",
+    "base": [
+     "lb_pin_x",
+     "0 mm",
+     "plate_above"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "BogiePivotTower",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(lb_pin_x + 8 mm) - (lb_pin_x - lb_stop_r - 4 mm)",
+    "width": "(12 mm) - (-12 mm)",
+    "height": "(lb_bearing_z) - (lb_bearing_z - 2.5 mm)",
+    "corner": [
+     "lb_pin_x - lb_stop_r - 4 mm",
+     "-12 mm",
+     "lb_bearing_z - 2.5 mm"
+    ],
+    "operation": "join",
+    "name": "BogieThrustPlate",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "(lb_bearing_z + 1 mm) - (plate_above - 3 mm)",
+    "base": [
+     "lb_pin_x",
+     "0 mm",
+     "plate_above - 3 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "BogiePivotHole",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3 mm",
+    "height": "((fp_z + fp_t) + 1 mm) - (lb_bearing_z - 0.5 mm)",
+    "base": [
+     "lb_pin_x - lb_stop_r",
+     "0 mm",
+     "lb_bearing_z - 0.5 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "BogieStopPin",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(lb_cross_x + 6 mm) - (lb_cross_x - 6 mm)",
+    "width": "(1 * ((back_to_back/2 - spacer_t) - plate_t/2) + plate_t/2) - (1 * ((back_to_back/2 - spacer_t) - plate_t/2) - plate_t/2)",
+    "height": "(lb_arm_z) - (plate_above - 0.5 mm)",
+    "corner": [
+     "lb_cross_x - 6 mm",
+     "1 * ((back_to_back/2 - spacer_t) - plate_t/2) - plate_t/2",
+     "plate_above - 0.5 mm"
+    ],
+    "operation": "join",
+    "name": "CarrierPadL",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_tap",
+    "height": "(lb_arm_z + 1 mm) - (plate_above)",
+    "base": [
+     "lb_cross_x + -3.2 mm",
+     "1 * ((back_to_back/2 - spacer_t) - plate_t/2)",
+     "plate_above"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "CarrierTapLA",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_tap",
+    "height": "(lb_arm_z + 1 mm) - (plate_above)",
+    "base": [
+     "lb_cross_x + 3.2 mm",
+     "1 * ((back_to_back/2 - spacer_t) - plate_t/2)",
+     "plate_above"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "CarrierTapLB",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(lb_cross_x + 6 mm) - (lb_cross_x - 6 mm)",
+    "width": "(-1 * ((back_to_back/2 - spacer_t) - plate_t/2) + plate_t/2) - (-1 * ((back_to_back/2 - spacer_t) - plate_t/2) - plate_t/2)",
+    "height": "(lb_arm_z) - (plate_above - 0.5 mm)",
+    "corner": [
+     "lb_cross_x - 6 mm",
+     "-1 * ((back_to_back/2 - spacer_t) - plate_t/2) - plate_t/2",
+     "plate_above - 0.5 mm"
+    ],
+    "operation": "join",
+    "name": "CarrierPadR",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_tap",
+    "height": "(lb_arm_z + 1 mm) - (plate_above)",
+    "base": [
+     "lb_cross_x + -3.2 mm",
+     "-1 * ((back_to_back/2 - spacer_t) - plate_t/2)",
+     "plate_above"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "CarrierTapRA",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_tap",
+    "height": "(lb_arm_z + 1 mm) - (plate_above)",
+    "base": [
+     "lb_cross_x + 3.2 mm",
+     "-1 * ((back_to_back/2 - spacer_t) - plate_t/2)",
+     "plate_above"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "CarrierTapRB",
+    "targets": [
+     "Frame"
+    ]
    }
   },
   {
@@ -5560,7 +8448,7 @@
      "WormWheel"
     ],
     "translate": [
-     "wheelbase/2",
+     "loco_ax_p",
      "0 mm",
      "0 mm"
     ]
@@ -5589,7 +8477,7 @@
      "WormThread"
     ],
     "translate": [
-     "wheelbase/2 - worm_len/2 - worm_hub_len",
+     "loco_ax_p - worm_len/2 - worm_hub_len",
      "0 mm",
      "motor_z"
     ]
@@ -5599,7 +8487,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "YZ",
-    "name": "WheelProfile"
+    "name": "WheelFProfile"
    }
   },
   {
@@ -5667,25 +8555,43 @@
    "params": {
     "axis": "Z",
     "operation": "new",
-    "body_name": "Wheel",
-    "name": "WheelRevolve"
+    "body_name": "WheelF",
+    "name": "WheelFRevolve"
    }
   },
   {
-   "command": "solid.move",
+   "command": "solid.cylinder",
    "params": {
-    "bodies": [
-     "Frame",
-     "WormWheel",
-     "Worm",
-     "WormThread",
-     "Motor",
-     "MotorShaft"
-    ],
-    "translate": [
-     "track_len/2",
+    "diameter": "crank_boss_d",
+    "height": "(wheel_w) - (web_t - 0.2 mm)",
+    "base": [
+     "crank_r",
      "0 mm",
-     "(tie_t + rail_h + (wheel_d/2 - ((track_gauge/2 + rail_top_ch - back_to_back/2) - flange_t - root_ch) * tread_taper) + 0.05 mm)"
+     "web_t - 0.2 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "WheelFCrankBoss",
+    "targets": [
+     "WheelF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "crank_tap",
+    "height": "(wheel_w + 1 mm) - (wheel_w - crank_tap_depth)",
+    "base": [
+     "crank_r",
+     "0 mm",
+     "wheel_w - crank_tap_depth"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "WheelFCrankTap",
+    "targets": [
+     "WheelF"
     ]
    }
   },
@@ -5693,7 +8599,128 @@
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Wheel"
+     "WheelF"
+    ],
+    "copy": true
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "WheelBProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "wheel_bore/2",
+      "0 mm"
+     ],
+     [
+      "((wheel_d/2) + flange_h) - 0.4 mm",
+      "0 mm"
+     ],
+     [
+      "((wheel_d/2) + flange_h)",
+      "0.4 mm"
+     ],
+     [
+      "((wheel_d/2) + flange_h)",
+      "0.4 mm + flange_tip_w"
+     ],
+     [
+      "(wheel_d/2) + root_ch",
+      "flange_t"
+     ],
+     [
+      "(wheel_d/2)",
+      "flange_t + root_ch"
+     ],
+     [
+      "(wheel_d/2) - (wheel_w - flange_t - root_ch) * tread_taper",
+      "wheel_w"
+     ],
+     [
+      "(wheel_d/2) - rim_t",
+      "wheel_w"
+     ],
+     [
+      "(wheel_d/2) - rim_t",
+      "web_t"
+     ],
+     [
+      "boss_d/2",
+      "web_t"
+     ],
+     [
+      "boss_d/2",
+      "wheel_w"
+     ],
+     [
+      "wheel_bore/2",
+      "wheel_w"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "WheelB",
+    "name": "WheelBRevolve"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "crank_boss_d",
+    "height": "(wheel_w) - (web_t - 0.2 mm)",
+    "base": [
+     "crank_r",
+     "0 mm",
+     "web_t - 0.2 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "WheelBCrankBoss",
+    "targets": [
+     "WheelB"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "crank_tap",
+    "height": "(wheel_w + 1 mm) - (wheel_w - crank_tap_depth)",
+    "base": [
+     "crank_r",
+     "0 mm",
+     "wheel_w - crank_tap_depth"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "WheelBCrankTap",
+    "targets": [
+     "WheelB"
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "WheelB"
     ],
     "copy": true
    }
@@ -5702,25 +8729,7 @@
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Wheel"
-    ],
-    "copy": true
-   }
-  },
-  {
-   "command": "solid.move",
-   "params": {
-    "bodies": [
-     "Wheel"
-    ],
-    "copy": true
-   }
-  },
-  {
-   "command": "solid.move",
-   "params": {
-    "bodies": [
-     "Wheel"
+     "WheelF"
     ],
     "axis": [
      1,
@@ -5734,12 +8743,26 @@
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Wheel"
+     "WheelF"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "60.0000 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "WheelF"
     ],
     "translate": [
-     "track_len/2 + 1 * wheelbase/2",
+     "loco_ax_p",
      "1 * back_to_back/2",
-     "(tie_t + rail_h + (wheel_d/2 - ((track_gauge/2 + rail_top_ch - back_to_back/2) - flange_t - root_ch) * tread_taper) + 0.05 mm)"
+     "0 mm"
     ]
    }
   },
@@ -5747,7 +8770,7 @@
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Wheel (2)"
+     "WheelF (2)"
     ],
     "axis": [
      1,
@@ -5761,12 +8784,26 @@
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Wheel (2)"
+     "WheelF (2)"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "150.0000 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "WheelF (2)"
     ],
     "translate": [
-     "track_len/2 + 1 * wheelbase/2",
+     "loco_ax_p",
      "-1 * back_to_back/2",
-     "(tie_t + rail_h + (wheel_d/2 - ((track_gauge/2 + rail_top_ch - back_to_back/2) - flange_t - root_ch) * tread_taper) + 0.05 mm)"
+     "0 mm"
     ]
    }
   },
@@ -5774,7 +8811,7 @@
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Wheel (3)"
+     "WheelB"
     ],
     "axis": [
      1,
@@ -5788,12 +8825,26 @@
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Wheel (3)"
+     "WheelB"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "60.0000 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "WheelB"
     ],
     "translate": [
-     "track_len/2 + -1 * wheelbase/2",
+     "-loco_ax_p",
      "1 * back_to_back/2",
-     "(tie_t + rail_h + (wheel_d/2 - ((track_gauge/2 + rail_top_ch - back_to_back/2) - flange_t - root_ch) * tread_taper) + 0.05 mm)"
+     "0 mm"
     ]
    }
   },
@@ -5801,7 +8852,7 @@
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Wheel (4)"
+     "WheelB (2)"
     ],
     "axis": [
      1,
@@ -5815,12 +8866,26 @@
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Wheel (4)"
+     "WheelB (2)"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "150.0000 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "WheelB (2)"
     ],
     "translate": [
-     "track_len/2 + -1 * wheelbase/2",
+     "-loco_ax_p",
      "-1 * back_to_back/2",
-     "(tie_t + rail_h + (wheel_d/2 - ((track_gauge/2 + rail_top_ch - back_to_back/2) - flange_t - root_ch) * tread_taper) + 0.05 mm)"
+     "0 mm"
     ]
    }
   },
@@ -5830,9 +8895,9 @@
     "diameter": "axle_d",
     "height": "back_to_back + 2*wheel_w",
     "base": [
-     "track_len/2 + 1 * wheelbase/2",
+     "loco_ax_p",
      "-back_to_back/2 - wheel_w",
-     "(tie_t + rail_h + (wheel_d/2 - ((track_gauge/2 + rail_top_ch - back_to_back/2) - flange_t - root_ch) * tread_taper) + 0.05 mm)"
+     "0 mm"
     ],
     "axis": "Y",
     "operation": "new",
@@ -5846,9 +8911,9 @@
     "diameter": "axle_d",
     "height": "back_to_back + 2*wheel_w",
     "base": [
-     "track_len/2 + -1 * wheelbase/2",
+     "-loco_ax_p",
      "-back_to_back/2 - wheel_w",
-     "(tie_t + rail_h + (wheel_d/2 - ((track_gauge/2 + rail_top_ch - back_to_back/2) - flange_t - root_ch) * tread_taper) + 0.05 mm)"
+     "0 mm"
     ],
     "axis": "Y",
     "operation": "new",
@@ -5905,7 +8970,7 @@
    "command": "appearance.assign",
    "params": {
     "bodies": [
-     "Wheel"
+     "WheelF"
     ],
     "color": "#c0201a"
    }
@@ -5914,7 +8979,7 @@
    "command": "appearance.assign",
    "params": {
     "bodies": [
-     "Wheel (2)"
+     "WheelF (2)"
     ],
     "color": "#c0201a"
    }
@@ -5923,7 +8988,7 @@
    "command": "appearance.assign",
    "params": {
     "bodies": [
-     "Wheel (3)"
+     "WheelB"
     ],
     "color": "#c0201a"
    }
@@ -5932,28 +8997,1162 @@
    "command": "appearance.assign",
    "params": {
     "bodies": [
-     "Wheel (4)"
+     "WheelB (2)"
     ],
     "color": "#c0201a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(lb_cross_x + 6 mm) - (lb_cross_x - 6 mm)",
+    "width": "(lb_arm_y + lb_arm_w) - (-lb_arm_y - lb_arm_w)",
+    "height": "(lb_arm_z + lb_arm_t) - (lb_arm_z)",
+    "corner": [
+     "lb_cross_x - 6 mm",
+     "-lb_arm_y - lb_arm_w",
+     "lb_arm_z"
+    ],
+    "operation": "new",
+    "name": "CylinderCrossbar",
+    "body_name": "Cylinders"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(cyl_x0 + cyl_len) - (lb_cross_x - 5 mm)",
+    "width": "(lb_arm_y + lb_arm_w) - (lb_arm_y)",
+    "height": "(lb_arm_z + lb_arm_t) - (lb_arm_z)",
+    "corner": [
+     "lb_cross_x - 5 mm",
+     "lb_arm_y",
+     "lb_arm_z"
+    ],
+    "operation": "join",
+    "name": "CylinderArmL",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(cyl_x0 + cyl_len) - (cyl_x0)",
+    "width": "(1 * cyl_y + cyl_d/2 - 2 mm) - (1 * cyl_y - cyl_d/2 + 2 mm)",
+    "height": "(lb_arm_z + 1 mm) - (cyl_z + cyl_d/2 - 2 mm)",
+    "corner": [
+     "cyl_x0",
+     "1 * cyl_y - cyl_d/2 + 2 mm",
+     "cyl_z + cyl_d/2 - 2 mm"
+    ],
+    "operation": "join",
+    "name": "CylinderSaddleL",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cyl_d",
+    "height": "(cyl_x0 + cyl_len) - (cyl_x0)",
+    "base": [
+     "cyl_x0",
+     "1 * cyl_y",
+     "cyl_z"
+    ],
+    "axis": "X",
+    "operation": "join",
+    "name": "CylinderL",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(cyl_x0 + 1 mm) - (slide_x0)",
+    "width": "(1 * cyl_y + xh_w/2) - (1 * cyl_y - xh_w/2)",
+    "height": "(cyl_z + xh_h/2 + 0.4 mm + slide_t) - (cyl_z + xh_h/2 + 0.4 mm)",
+    "corner": [
+     "slide_x0",
+     "1 * cyl_y - xh_w/2",
+     "cyl_z + xh_h/2 + 0.4 mm"
+    ],
+    "operation": "join",
+    "name": "CrossheadSlideL",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(slide_x0 + 3 mm) - (slide_x0)",
+    "width": "(1 * cyl_y + xh_w/2) - (1 * cyl_y - xh_w/2)",
+    "height": "(lb_arm_z + 0.5 mm) - (cyl_z + xh_h/2 + 0.4 mm)",
+    "corner": [
+     "slide_x0",
+     "1 * cyl_y - xh_w/2",
+     "cyl_z + xh_h/2 + 0.4 mm"
+    ],
+    "operation": "join",
+    "name": "SlideHangerL",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "prod_bore",
+    "height": "(cyl_x0 + prod_bore_depth) - (cyl_x0 - 1 mm)",
+    "base": [
+     "cyl_x0 - 1 mm",
+     "1 * cyl_y",
+     "cyl_z"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "PistonGuideL",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "(lb_arm_z + lb_arm_t + 1 mm) - (lb_arm_z - 1 mm)",
+    "base": [
+     "lb_cross_x + -3.2 mm",
+     "1 * ((back_to_back/2 - spacer_t) - plate_t/2)",
+     "lb_arm_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "CarrierHoleLA",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "(lb_arm_z + lb_arm_t + 1 mm) - (lb_arm_z - 1 mm)",
+    "base": [
+     "lb_cross_x + 3.2 mm",
+     "1 * ((back_to_back/2 - spacer_t) - plate_t/2)",
+     "lb_arm_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "CarrierHoleLB",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(cyl_x0 + cyl_len) - (lb_cross_x - 5 mm)",
+    "width": "(-lb_arm_y) - (-lb_arm_y - lb_arm_w)",
+    "height": "(lb_arm_z + lb_arm_t) - (lb_arm_z)",
+    "corner": [
+     "lb_cross_x - 5 mm",
+     "-lb_arm_y - lb_arm_w",
+     "lb_arm_z"
+    ],
+    "operation": "join",
+    "name": "CylinderArmR",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(cyl_x0 + cyl_len) - (cyl_x0)",
+    "width": "(-1 * cyl_y + cyl_d/2 - 2 mm) - (-1 * cyl_y - cyl_d/2 + 2 mm)",
+    "height": "(lb_arm_z + 1 mm) - (cyl_z + cyl_d/2 - 2 mm)",
+    "corner": [
+     "cyl_x0",
+     "-1 * cyl_y - cyl_d/2 + 2 mm",
+     "cyl_z + cyl_d/2 - 2 mm"
+    ],
+    "operation": "join",
+    "name": "CylinderSaddleR",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cyl_d",
+    "height": "(cyl_x0 + cyl_len) - (cyl_x0)",
+    "base": [
+     "cyl_x0",
+     "-1 * cyl_y",
+     "cyl_z"
+    ],
+    "axis": "X",
+    "operation": "join",
+    "name": "CylinderR",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(cyl_x0 + 1 mm) - (slide_x0)",
+    "width": "(-1 * cyl_y + xh_w/2) - (-1 * cyl_y - xh_w/2)",
+    "height": "(cyl_z + xh_h/2 + 0.4 mm + slide_t) - (cyl_z + xh_h/2 + 0.4 mm)",
+    "corner": [
+     "slide_x0",
+     "-1 * cyl_y - xh_w/2",
+     "cyl_z + xh_h/2 + 0.4 mm"
+    ],
+    "operation": "join",
+    "name": "CrossheadSlideR",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(slide_x0 + 3 mm) - (slide_x0)",
+    "width": "(-1 * cyl_y + xh_w/2) - (-1 * cyl_y - xh_w/2)",
+    "height": "(lb_arm_z + 0.5 mm) - (cyl_z + xh_h/2 + 0.4 mm)",
+    "corner": [
+     "slide_x0",
+     "-1 * cyl_y - xh_w/2",
+     "cyl_z + xh_h/2 + 0.4 mm"
+    ],
+    "operation": "join",
+    "name": "SlideHangerR",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "prod_bore",
+    "height": "(cyl_x0 + prod_bore_depth) - (cyl_x0 - 1 mm)",
+    "base": [
+     "cyl_x0 - 1 mm",
+     "-1 * cyl_y",
+     "cyl_z"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "PistonGuideR",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "(lb_arm_z + lb_arm_t + 1 mm) - (lb_arm_z - 1 mm)",
+    "base": [
+     "lb_cross_x + -3.2 mm",
+     "-1 * ((back_to_back/2 - spacer_t) - plate_t/2)",
+     "lb_arm_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "CarrierHoleRA",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "(lb_arm_z + lb_arm_t + 1 mm) - (lb_arm_z - 1 mm)",
+    "base": [
+     "lb_cross_x + 3.2 mm",
+     "-1 * ((back_to_back/2 - spacer_t) - plate_t/2)",
+     "lb_arm_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "CarrierHoleRB",
+    "targets": [
+     "Cylinders"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(2 * loco_ax_p) - (0 mm)",
+    "width": "(srod_w/2) - (-srod_w/2)",
+    "height": "(srod_t) - (0 mm)",
+    "corner": [
+     "0 mm",
+     "-srod_w/2",
+     "0 mm"
+    ],
+    "operation": "new",
+    "name": "SideRodLBar",
+    "body_name": "SideRodL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_eye_d",
+    "height": "(srod_t) - (0 mm)",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "SideRodLEye0",
+    "targets": [
+     "SideRodL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole",
+    "height": "(srod_t + 1 mm) - (-1 mm)",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "-1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "SideRodLHole0",
+    "targets": [
+     "SideRodL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_eye_d",
+    "height": "(srod_t) - (0 mm)",
+    "base": [
+     "2 * loco_ax_p",
+     "0 mm",
+     "0 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "SideRodLEye1",
+    "targets": [
+     "SideRodL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole",
+    "height": "(srod_t + 1 mm) - (-1 mm)",
+    "base": [
+     "2 * loco_ax_p",
+     "0 mm",
+     "-1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "SideRodLHole1",
+    "targets": [
+     "SideRodL"
+    ]
    }
   },
   {
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Track"
+     "SideRodL"
     ],
-    "copy": true
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "-90 deg"
    }
   },
   {
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Track (2)"
+     "SideRodL"
     ],
     "translate": [
-     "1 * track_len",
+     "-21.5000 mm",
+     "28.0000 mm",
+     "-7.7942 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(mrod_len) - (0 mm)",
+    "width": "(mrod_w/2) - (-mrod_w/2)",
+    "height": "(mrod_t) - (0 mm)",
+    "corner": [
+     "0 mm",
+     "-mrod_w/2",
+     "0 mm"
+    ],
+    "operation": "new",
+    "name": "MainRodLBar",
+    "body_name": "MainRodL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_eye_d",
+    "height": "(mrod_t) - (0 mm)",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "MainRodLEyeA",
+    "targets": [
+     "MainRodL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_eye_d - 1.5 mm",
+    "height": "(mrod_t) - (0 mm)",
+    "base": [
+     "mrod_len",
+     "0 mm",
+     "0 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "MainRodLEyeB",
+    "targets": [
+     "MainRodL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole",
+    "height": "(mrod_t + 1 mm) - (-1 mm)",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "-1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "MainRodLHoleA",
+    "targets": [
+     "MainRodL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole - 0.3 mm",
+    "height": "(mrod_t + 1 mm) - (-1 mm)",
+    "base": [
+     "mrod_len",
+     "0 mm",
+     "-1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "MainRodLHoleB",
+    "targets": [
+     "MainRodL"
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "MainRodL"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "-90 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "MainRodL"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "-29.6911 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "MainRodL"
+    ],
+    "translate": [
+     "30.5000 mm",
+     "31.0000 mm",
+     "-7.7942 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(xh_len/2) - (-xh_len/2)",
+    "width": "(xh_w/2) - (-xh_w/2)",
+    "height": "(xh_h/2) - (-xh_h/2)",
+    "corner": [
+     "-xh_len/2",
+     "-xh_w/2",
+     "-xh_h/2"
+    ],
+    "operation": "new",
+    "name": "CrossheadLBlock",
+    "body_name": "CrossheadL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "prod_d",
+    "height": "(xh_len/2 + prod_len) - (xh_len/2 - 0.5 mm)",
+    "base": [
+     "xh_len/2 - 0.5 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "axis": "X",
+    "operation": "join",
+    "name": "CrossheadLRod",
+    "targets": [
+     "CrossheadL"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-xh_len/4 + rod_eye_d/2) - (-xh_len/2 - 1 mm)",
+    "width": "(xh_slot/2) - (-xh_slot/2)",
+    "height": "(xh_h/2 + 1 mm) - (-xh_h/2 - 1 mm)",
+    "corner": [
+     "-xh_len/2 - 1 mm",
+     "-xh_slot/2",
+     "-xh_h/2 - 1 mm"
+    ],
+    "operation": "cut",
+    "name": "CrossheadLSlot",
+    "targets": [
+     "CrossheadL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "xh_pin",
+    "height": "xh_w + 2 mm",
+    "base": [
+     "-xh_len/4",
+     "-xh_w/2 - 1 mm",
+     "0 mm"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "CrossheadL"
+    ],
+    "name": "CrossheadLPin"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "CrossheadL"
+    ],
+    "translate": [
+     "68.7232 mm + xh_len/4",
+     "1 * cyl_y",
+     "cyl_z"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole - 0.3 mm",
+    "height": "((((back_to_back/2 + wheel_w) + rod_gap) + srod_t) - (back_to_back/2 + wheel_w))",
+    "base": [
+     "-21.5000 mm",
+     "(back_to_back/2 + wheel_w)",
+     "-7.7942 mm"
+    ],
+    "axis": "Y",
+    "operation": "new",
+    "body_name": "CrankPinL0",
+    "name": "CrankPinL0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.6 mm",
+    "height": "0.8 mm",
+    "base": [
+     "-21.5000 mm",
+     "(((back_to_back/2 + wheel_w) + rod_gap) + srod_t)",
+     "-7.7942 mm"
+    ],
+    "axis": "Y",
+    "operation": "join",
+    "targets": [
+     "CrankPinL0"
+    ],
+    "name": "CrankPinL0Head"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole - 0.3 mm",
+    "height": "(((((back_to_back/2 + wheel_w) + rod_gap) + srod_t + rod_gap) + mrod_t) - (back_to_back/2 + wheel_w))",
+    "base": [
+     "30.5000 mm",
+     "(back_to_back/2 + wheel_w)",
+     "-7.7942 mm"
+    ],
+    "axis": "Y",
+    "operation": "new",
+    "body_name": "CrankPinL1",
+    "name": "CrankPinL1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.6 mm",
+    "height": "0.8 mm",
+    "base": [
+     "30.5000 mm",
+     "((((back_to_back/2 + wheel_w) + rod_gap) + srod_t + rod_gap) + mrod_t)",
+     "-7.7942 mm"
+    ],
+    "axis": "Y",
+    "operation": "join",
+    "targets": [
+     "CrankPinL1"
+    ],
+    "name": "CrankPinL1Head"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(2 * loco_ax_p) - (0 mm)",
+    "width": "(srod_w/2) - (-srod_w/2)",
+    "height": "(srod_t) - (0 mm)",
+    "corner": [
+     "0 mm",
+     "-srod_w/2",
+     "0 mm"
+    ],
+    "operation": "new",
+    "name": "SideRodRBar",
+    "body_name": "SideRodR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_eye_d",
+    "height": "(srod_t) - (0 mm)",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "SideRodREye0",
+    "targets": [
+     "SideRodR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole",
+    "height": "(srod_t + 1 mm) - (-1 mm)",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "-1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "SideRodRHole0",
+    "targets": [
+     "SideRodR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_eye_d",
+    "height": "(srod_t) - (0 mm)",
+    "base": [
+     "2 * loco_ax_p",
+     "0 mm",
+     "0 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "SideRodREye1",
+    "targets": [
+     "SideRodR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole",
+    "height": "(srod_t + 1 mm) - (-1 mm)",
+    "base": [
+     "2 * loco_ax_p",
+     "0 mm",
+     "-1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "SideRodRHole1",
+    "targets": [
+     "SideRodR"
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SideRodR"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "90 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SideRodR"
+    ],
+    "translate": [
+     "-33.7942 mm",
+     "-28.0000 mm",
+     "-4.5000 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(mrod_len) - (0 mm)",
+    "width": "(mrod_w/2) - (-mrod_w/2)",
+    "height": "(mrod_t) - (0 mm)",
+    "corner": [
+     "0 mm",
+     "-mrod_w/2",
+     "0 mm"
+    ],
+    "operation": "new",
+    "name": "MainRodRBar",
+    "body_name": "MainRodR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_eye_d",
+    "height": "(mrod_t) - (0 mm)",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "MainRodREyeA",
+    "targets": [
+     "MainRodR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_eye_d - 1.5 mm",
+    "height": "(mrod_t) - (0 mm)",
+    "base": [
+     "mrod_len",
+     "0 mm",
+     "0 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "MainRodREyeB",
+    "targets": [
+     "MainRodR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole",
+    "height": "(mrod_t + 1 mm) - (-1 mm)",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "-1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "MainRodRHoleA",
+    "targets": [
+     "MainRodR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole - 0.3 mm",
+    "height": "(mrod_t + 1 mm) - (-1 mm)",
+    "base": [
+     "mrod_len",
+     "0 mm",
+     "-1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "MainRodRHoleB",
+    "targets": [
+     "MainRodR"
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "MainRodR"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "90 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "MainRodR"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "-24.8633 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "MainRodR"
+    ],
+    "translate": [
+     "18.2058 mm",
+     "-31.0000 mm",
+     "-4.5000 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(xh_len/2) - (-xh_len/2)",
+    "width": "(xh_w/2) - (-xh_w/2)",
+    "height": "(xh_h/2) - (-xh_h/2)",
+    "corner": [
+     "-xh_len/2",
+     "-xh_w/2",
+     "-xh_h/2"
+    ],
+    "operation": "new",
+    "name": "CrossheadRBlock",
+    "body_name": "CrossheadR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "prod_d",
+    "height": "(xh_len/2 + prod_len) - (xh_len/2 - 0.5 mm)",
+    "base": [
+     "xh_len/2 - 0.5 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "axis": "X",
+    "operation": "join",
+    "name": "CrossheadRRod",
+    "targets": [
+     "CrossheadR"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-xh_len/4 + rod_eye_d/2) - (-xh_len/2 - 1 mm)",
+    "width": "(xh_slot/2) - (-xh_slot/2)",
+    "height": "(xh_h/2 + 1 mm) - (-xh_h/2 - 1 mm)",
+    "corner": [
+     "-xh_len/2 - 1 mm",
+     "-xh_slot/2",
+     "-xh_h/2 - 1 mm"
+    ],
+    "operation": "cut",
+    "name": "CrossheadRSlot",
+    "targets": [
+     "CrossheadR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "xh_pin",
+    "height": "xh_w + 2 mm",
+    "base": [
+     "-xh_len/4",
+     "-xh_w/2 - 1 mm",
+     "0 mm"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "CrossheadR"
+    ],
+    "name": "CrossheadRPin"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "CrossheadR"
+    ],
+    "translate": [
+     "58.1276 mm + xh_len/4",
+     "-1 * cyl_y",
+     "cyl_z"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole - 0.3 mm",
+    "height": "((((back_to_back/2 + wheel_w) + rod_gap) + srod_t) - (back_to_back/2 + wheel_w))",
+    "base": [
+     "-33.7942 mm",
+     "-(((back_to_back/2 + wheel_w) + rod_gap) + srod_t)",
+     "-4.5000 mm"
+    ],
+    "axis": "Y",
+    "operation": "new",
+    "body_name": "CrankPinR0",
+    "name": "CrankPinR0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.6 mm",
+    "height": "0.8 mm",
+    "base": [
+     "-33.7942 mm",
+     "-((((back_to_back/2 + wheel_w) + rod_gap) + srod_t) + 0.8 mm)",
+     "-4.5000 mm"
+    ],
+    "axis": "Y",
+    "operation": "join",
+    "targets": [
+     "CrankPinR0"
+    ],
+    "name": "CrankPinR0Head"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rod_hole - 0.3 mm",
+    "height": "(((((back_to_back/2 + wheel_w) + rod_gap) + srod_t + rod_gap) + mrod_t) - (back_to_back/2 + wheel_w))",
+    "base": [
+     "18.2058 mm",
+     "-((((back_to_back/2 + wheel_w) + rod_gap) + srod_t + rod_gap) + mrod_t)",
+     "-4.5000 mm"
+    ],
+    "axis": "Y",
+    "operation": "new",
+    "body_name": "CrankPinR1",
+    "name": "CrankPinR1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.6 mm",
+    "height": "0.8 mm",
+    "base": [
+     "18.2058 mm",
+     "-(((((back_to_back/2 + wheel_w) + rod_gap) + srod_t + rod_gap) + mrod_t) + 0.8 mm)",
+     "-4.5000 mm"
+    ],
+    "axis": "Y",
+    "operation": "join",
+    "targets": [
+     "CrankPinR1"
+    ],
+    "name": "CrankPinR1Head"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CrankPinL0",
+     "CrankPinL1",
+     "SideRodL",
+     "MainRodL",
+     "CrossheadL",
+     "CrankPinR0",
+     "CrankPinR1",
+     "SideRodR",
+     "MainRodR",
+     "CrossheadR"
+    ],
+    "color": "#9aa3ab"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cylinders"
+    ],
+    "color": "#1b1b1b"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Frame",
+     "WormWheel",
+     "Worm",
+     "WormThread",
+     "Motor",
+     "MotorShaft",
+     "AxleF",
+     "AxleB",
+     "WheelF",
+     "WheelF (2)",
+     "WheelB",
+     "WheelB (2)",
+     "Cylinders",
+     "CrankPinL0",
+     "CrankPinL1",
+     "SideRodL",
+     "MainRodL",
+     "CrossheadL",
+     "CrankPinR0",
+     "CrankPinR1",
+     "SideRodR",
+     "MainRodR",
+     "CrossheadR"
+    ],
+    "translate": [
+     "-lb_pin_x",
      "0 mm",
      "0 mm"
     ]
@@ -5963,21 +10162,580 @@
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Track"
+     "Frame",
+     "WormWheel",
+     "Worm",
+     "WormThread",
+     "Motor",
+     "MotorShaft",
+     "AxleF",
+     "AxleB",
+     "WheelF",
+     "WheelF (2)",
+     "WheelB",
+     "WheelB (2)",
+     "Cylinders",
+     "CrankPinL0",
+     "CrankPinL1",
+     "SideRodL",
+     "MainRodL",
+     "CrossheadL",
+     "CrankPinR0",
+     "CrankPinR1",
+     "SideRodR",
+     "MainRodR",
+     "CrossheadR"
     ],
-    "copy": true
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "angle": "lb_yaw"
    }
   },
   {
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Track (3)"
+     "Frame",
+     "WormWheel",
+     "Worm",
+     "WormThread",
+     "Motor",
+     "MotorShaft",
+     "AxleF",
+     "AxleB",
+     "WheelF",
+     "WheelF (2)",
+     "WheelB",
+     "WheelB (2)",
+     "Cylinders",
+     "CrankPinL0",
+     "CrankPinL1",
+     "SideRodL",
+     "MainRodL",
+     "CrossheadL",
+     "CrankPinR0",
+     "CrankPinR1",
+     "SideRodR",
+     "MainRodR",
+     "CrossheadR"
     ],
     "translate": [
-     "-1 * track_len",
+     "track_len/2 + lb_pivot_world",
+     "0 mm",
+     "(tie_t + rail_h + (wheel_d/2 - ((track_gauge/2 + rail_top_ch - back_to_back/2) - flange_t - root_ch) * tread_taper) + 0.05 mm)"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "lt_frame_l",
+    "width": "plate_t",
+    "height": "plate_above + plate_below",
+    "corner": [
+     "-lt_frame_l/2",
+     "((back_to_back/2 - spacer_t) - plate_t)",
+     "-plate_below"
+    ],
+    "operation": "new",
+    "body_name": "PilotFrame",
+    "name": "PlateL"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "lt_frame_l",
+    "width": "plate_t",
+    "height": "plate_above + plate_below",
+    "corner": [
+     "-lt_frame_l/2",
+     "-(back_to_back/2 - spacer_t)",
+     "-plate_below"
+    ],
+    "operation": "join",
+    "targets": [
+     "PilotFrame"
+    ],
+    "name": "PlateR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "xm_size",
+    "width": "2 * ((back_to_back/2 - spacer_t) - plate_t) + 2 mm",
+    "height": "xm_size",
+    "corner": [
+     "0 mm - xm_size/2",
+     "-((back_to_back/2 - spacer_t) - plate_t) - 1 mm",
+     "plate_above - xm_size"
+    ],
+    "operation": "join",
+    "targets": [
+     "PilotFrame"
+    ],
+    "name": "CrossP"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_tap",
+    "height": "xm_size",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "plate_above - xm_size"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "PilotFrame"
+    ],
+    "name": "DeckHoleP"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "6.5 mm",
+    "height": "2 * (back_to_back/2 - spacer_t) + 2 mm",
+    "base": [
+     "0 mm",
+     "-(back_to_back/2 - spacer_t) - 1 mm",
+     "0 mm"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "PilotFrame"
+    ],
+    "name": "AxleBoreP"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "bearing_od + bearing_clear",
+    "height": "bearing_w + 0.01 mm",
+    "base": [
+     "0 mm",
+     "(back_to_back/2 - spacer_t) - bearing_w",
+     "0 mm"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "PilotFrame"
+    ],
+    "name": "BearingPL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "bearing_od + bearing_clear",
+    "height": "bearing_w + 0.01 mm",
+    "base": [
+     "0 mm",
+     "-(back_to_back/2 - spacer_t) - 0.01 mm",
+     "0 mm"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "PilotFrame"
+    ],
+    "name": "BearingPR"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PilotFrame"
+    ],
+    "translate": [
+     "lt_axle_x - lt_pin_x",
      "0 mm",
      "0 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(lt_axle_x - lt_pin_x + 6 mm) - (-7 mm)",
+    "width": "(10 mm) - (-10 mm)",
+    "height": "(plate_above + 3 mm) - (plate_above)",
+    "corner": [
+     "-7 mm",
+     "-10 mm",
+     "plate_above"
+    ],
+    "operation": "join",
+    "name": "PilotPivotBridge",
+    "targets": [
+     "PilotFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "14 mm",
+    "height": "(lb_bearing_z + (wheel_d - lt_wheel_d)/2) - (plate_above)",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "plate_above"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "PilotPivotTower",
+    "targets": [
+     "PilotFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(14 mm) - (-9 mm)",
+    "width": "(10 mm) - (-10 mm)",
+    "height": "(lb_bearing_z + (wheel_d - lt_wheel_d)/2) - (lb_bearing_z + (wheel_d - lt_wheel_d)/2 - 2.5 mm)",
+    "corner": [
+     "-9 mm",
+     "-10 mm",
+     "lb_bearing_z + (wheel_d - lt_wheel_d)/2 - 2.5 mm"
+    ],
+    "operation": "join",
+    "name": "PilotThrustPlate",
+    "targets": [
+     "PilotFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "(lb_bearing_z + (wheel_d - lt_wheel_d)/2 + 1 mm) - (plate_above - 1 mm)",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "plate_above - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "PilotPivotHole",
+    "targets": [
+     "PilotFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3 mm",
+    "height": "((fp_z + fp_t) + (wheel_d - lt_wheel_d)/2 + 1 mm) - (lb_bearing_z + (wheel_d - lt_wheel_d)/2 - 0.5 mm)",
+    "base": [
+     "10 mm",
+     "0 mm",
+     "lb_bearing_z + (wheel_d - lt_wheel_d)/2 - 0.5 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "PilotStopPin",
+    "targets": [
+     "PilotFrame"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "PilotWheelLProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "wheel_bore/2",
+      "0 mm"
+     ],
+     [
+      "((lt_wheel_d/2) + flange_h) - 0.4 mm",
+      "0 mm"
+     ],
+     [
+      "((lt_wheel_d/2) + flange_h)",
+      "0.4 mm"
+     ],
+     [
+      "((lt_wheel_d/2) + flange_h)",
+      "0.4 mm + flange_tip_w"
+     ],
+     [
+      "(lt_wheel_d/2) + root_ch",
+      "flange_t"
+     ],
+     [
+      "(lt_wheel_d/2)",
+      "flange_t + root_ch"
+     ],
+     [
+      "(lt_wheel_d/2) - (wheel_w - flange_t - root_ch) * tread_taper",
+      "wheel_w"
+     ],
+     [
+      "(lt_wheel_d/2) - rim_t",
+      "wheel_w"
+     ],
+     [
+      "(lt_wheel_d/2) - rim_t",
+      "web_t"
+     ],
+     [
+      "boss_d/2",
+      "web_t"
+     ],
+     [
+      "boss_d/2",
+      "wheel_w"
+     ],
+     [
+      "wheel_bore/2",
+      "wheel_w"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "PilotWheelL",
+    "name": "PilotWheelLRevolve"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "PilotWheelRProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "wheel_bore/2",
+      "0 mm"
+     ],
+     [
+      "((lt_wheel_d/2) + flange_h) - 0.4 mm",
+      "0 mm"
+     ],
+     [
+      "((lt_wheel_d/2) + flange_h)",
+      "0.4 mm"
+     ],
+     [
+      "((lt_wheel_d/2) + flange_h)",
+      "0.4 mm + flange_tip_w"
+     ],
+     [
+      "(lt_wheel_d/2) + root_ch",
+      "flange_t"
+     ],
+     [
+      "(lt_wheel_d/2)",
+      "flange_t + root_ch"
+     ],
+     [
+      "(lt_wheel_d/2) - (wheel_w - flange_t - root_ch) * tread_taper",
+      "wheel_w"
+     ],
+     [
+      "(lt_wheel_d/2) - rim_t",
+      "wheel_w"
+     ],
+     [
+      "(lt_wheel_d/2) - rim_t",
+      "web_t"
+     ],
+     [
+      "boss_d/2",
+      "web_t"
+     ],
+     [
+      "boss_d/2",
+      "wheel_w"
+     ],
+     [
+      "wheel_bore/2",
+      "wheel_w"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "PilotWheelR",
+    "name": "PilotWheelRRevolve"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PilotWheelL"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "-90 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PilotWheelL"
+    ],
+    "translate": [
+     "lt_axle_x - lt_pin_x",
+     "1 * back_to_back/2",
+     "0 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PilotWheelR"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "90 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PilotWheelR"
+    ],
+    "translate": [
+     "lt_axle_x - lt_pin_x",
+     "-1 * back_to_back/2",
+     "0 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "axle_d",
+    "height": "back_to_back + 2*wheel_w",
+    "base": [
+     "lt_axle_x - lt_pin_x",
+     "-back_to_back/2 - wheel_w",
+     "0 mm"
+    ],
+    "axis": "Y",
+    "operation": "new",
+    "body_name": "PilotAxle",
+    "name": "PilotAxle"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PilotWheelL",
+     "PilotWheelR"
+    ],
+    "color": "#c0201a"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PilotFrame"
+    ],
+    "color": "#1b1b1b"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PilotAxle"
+    ],
+    "color": "#9aa3ab"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PilotFrame",
+     "PilotWheelL",
+     "PilotWheelR",
+     "PilotAxle"
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "angle": "lt_yaw"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PilotFrame",
+     "PilotWheelL",
+     "PilotWheelR",
+     "PilotAxle"
+    ],
+    "translate": [
+     "track_len/2 + lt_pin_x",
+     "0 mm",
+     "(tie_t + rail_h + (wheel_d/2 - ((track_gauge/2 + rail_top_ch - back_to_back/2) - flange_t - root_ch) * tread_taper) + 0.05 mm) - (wheel_d - lt_wheel_d)/2"
     ]
    }
   },
@@ -6142,78 +10900,6 @@
    }
   },
   {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "cyl_d",
-    "height": "(cyl_x0 + cyl_len) - (cyl_x0)",
-    "base": [
-     "cyl_x0",
-     "1 * cyl_y",
-     "cyl_z"
-    ],
-    "axis": "X",
-    "operation": "join",
-    "name": "FFCylL",
-    "targets": [
-     "FootplateF"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "cyl_d",
-    "height": "(cyl_x0 + cyl_len) - (cyl_x0)",
-    "base": [
-     "cyl_x0",
-     "-1 * cyl_y",
-     "cyl_z"
-    ],
-    "axis": "X",
-    "operation": "join",
-    "name": "FFCylR",
-    "targets": [
-     "FootplateF"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "mount_boss_d",
-    "height": "(fp_z + 0.5 mm) - (plate_above)",
-    "base": [
-     "1 * xm_x",
-     "0 mm",
-     "plate_above"
-    ],
-    "axis": "Z",
-    "operation": "join",
-    "name": "FFBossF",
-    "targets": [
-     "FootplateF"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "mount_boss_d",
-    "height": "(fp_z + 0.5 mm) - (plate_above)",
-    "base": [
-     "-1 * xm_x",
-     "0 mm",
-     "plate_above"
-    ],
-    "axis": "Z",
-    "operation": "join",
-    "name": "FFBossB",
-    "targets": [
-     "FootplateF"
-    ]
-   }
-  },
-  {
    "command": "solid.box",
    "params": {
     "length": "(fp_split_x + jflange_t) - (fp_split_x)",
@@ -6289,15 +10975,321 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": "m3_clear",
-    "height": "((fp_z + fp_t) + 1 mm) - (plate_above - 1 mm)",
+    "height": "((fp_z + fp_t) + 1 mm) - (fp_z - 1 mm)",
     "base": [
-     "1 * xm_x",
+     "lb_pivot_world",
      "0 mm",
-     "plate_above - 1 mm"
+     "fp_z - 1 mm"
     ],
     "axis": "Z",
     "operation": "cut",
-    "name": "FFMountF",
+    "name": "FFDrivePivot",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * -8/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * -8/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot0",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * -7/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * -7/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot1",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * -6/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * -6/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot2",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * -5/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * -5/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot3",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * -4/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * -4/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot4",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * -3/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * -3/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot5",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * -2/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * -2/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot6",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * -1/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * -1/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot7",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * 0/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * 0/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot8",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * 1/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * 1/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot9",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * 2/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * 2/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot10",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * 3/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * 3/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot11",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * 4/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * 4/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot12",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * 5/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * 5/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot13",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * 6/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * 6/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot14",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * 7/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * 7/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot15",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lb_pivot_world + -(lb_stop_r) * cos(lb_stop_deg * 8/8)",
+     "-(lb_stop_r) * sin(lb_stop_deg * 8/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFDriveStopSlot16",
     "targets": [
      "FootplateF"
     ]
@@ -6307,15 +11299,357 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": "m3_clear",
-    "height": "((fp_z + fp_t) + 1 mm) - (plate_above - 1 mm)",
+    "height": "((fp_z + fp_t) + 1 mm) - (fp_z - 1 mm)",
     "base": [
-     "-1 * xm_x",
+     "lt_pin_x",
      "0 mm",
-     "plate_above - 1 mm"
+     "fp_z - 1 mm"
     ],
     "axis": "Z",
     "operation": "cut",
-    "name": "FFMountB",
+    "name": "FFPilotPivot",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * -8/8)",
+     "10 mm * sin(lt_stop_deg * -8/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot0",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * -7/8)",
+     "10 mm * sin(lt_stop_deg * -7/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot1",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * -6/8)",
+     "10 mm * sin(lt_stop_deg * -6/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot2",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * -5/8)",
+     "10 mm * sin(lt_stop_deg * -5/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot3",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * -4/8)",
+     "10 mm * sin(lt_stop_deg * -4/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot4",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * -3/8)",
+     "10 mm * sin(lt_stop_deg * -3/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot5",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * -2/8)",
+     "10 mm * sin(lt_stop_deg * -2/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot6",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * -1/8)",
+     "10 mm * sin(lt_stop_deg * -1/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot7",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * 0/8)",
+     "10 mm * sin(lt_stop_deg * 0/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot8",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * 1/8)",
+     "10 mm * sin(lt_stop_deg * 1/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot9",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * 2/8)",
+     "10 mm * sin(lt_stop_deg * 2/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot10",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * 3/8)",
+     "10 mm * sin(lt_stop_deg * 3/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot11",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * 4/8)",
+     "10 mm * sin(lt_stop_deg * 4/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot12",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * 5/8)",
+     "10 mm * sin(lt_stop_deg * 5/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot13",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * 6/8)",
+     "10 mm * sin(lt_stop_deg * 6/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot14",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * 7/8)",
+     "10 mm * sin(lt_stop_deg * 7/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot15",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4 mm",
+    "height": "((fp_z + fp_t) + 2 mm) - (fp_z - 1 mm)",
+    "base": [
+     "lt_pin_x + 10 mm * cos(lt_stop_deg * 8/8)",
+     "10 mm * sin(lt_stop_deg * 8/8)",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "FFPilotStopSlot16",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(lb_x + cyl_x0 + cyl_len + 12 mm) - (lb_x + 20 mm)",
+    "width": "(loco_w/2 + 1 mm) - (loco_w/2 - valance_t - 1 mm)",
+    "height": "(fp_z) - (fp_z - valance_h - 1 mm)",
+    "corner": [
+     "lb_x + 20 mm",
+     "loco_w/2 - valance_t - 1 mm",
+     "fp_z - valance_h - 1 mm"
+    ],
+    "operation": "cut",
+    "name": "FFCylinderArchL",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(lb_x + cyl_x0 + cyl_len + 12 mm) - (lb_x + 20 mm)",
+    "width": "(-loco_w/2 + valance_t + 1 mm) - (-loco_w/2 - 1 mm)",
+    "height": "(fp_z) - (fp_z - valance_h - 1 mm)",
+    "corner": [
+     "lb_x + 20 mm",
+     "-loco_w/2 - 1 mm",
+     "fp_z - valance_h - 1 mm"
+    ],
+    "operation": "cut",
+    "name": "FFCylinderArchR",
     "targets": [
      "FootplateF"
     ]
@@ -6424,6 +11758,78 @@
     "axis": "Z",
     "operation": "cut",
     "name": "FFHole5",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "((fp_z + fp_t) + 1 mm) - (fp_z - 1 mm)",
+    "base": [
+     "tank_hole_x0",
+     "1 * tank_hole_y",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "TankMounttank_hole_x01",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "((fp_z + fp_t) + 1 mm) - (fp_z - 1 mm)",
+    "base": [
+     "tank_hole_x0",
+     "-1 * tank_hole_y",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "TankMounttank_hole_x0-1",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "((fp_z + fp_t) + 1 mm) - (fp_z - 1 mm)",
+    "base": [
+     "tank_hole_x1",
+     "1 * tank_hole_y",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "TankMounttank_hole_x11",
+    "targets": [
+     "FootplateF"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "((fp_z + fp_t) + 1 mm) - (fp_z - 1 mm)",
+    "base": [
+     "tank_hole_x1",
+     "-1 * tank_hole_y",
+     "fp_z - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "TankMounttank_hole_x1-1",
     "targets": [
      "FootplateF"
     ]
@@ -7078,11 +12484,11 @@
    "params": {
     "length": "(boil_hole_xf + 4 mm) - (boil_hole_xf - 3.5 mm)",
     "width": "(skirt_w/2 - wall_t + 0.5 mm) - (boil_hole_y - rib_w/2)",
-    "height": "((fp_z + fp_t) + rib_h) - ((fp_z + fp_t))",
+    "height": "((fp_z + fp_t) + rib_h) - ((fp_z + fp_t) + 0.02 mm)",
     "corner": [
      "boil_hole_xf - 3.5 mm",
      "boil_hole_y - rib_w/2",
-     "(fp_z + fp_t)"
+     "(fp_z + fp_t) + 0.02 mm"
     ],
     "operation": "join",
     "name": "Ribboil_hole_xfL",
@@ -7114,11 +12520,11 @@
    "params": {
     "length": "(boil_hole_xf + 4 mm) - (boil_hole_xf - 3.5 mm)",
     "width": "(-(boil_hole_y - rib_w/2)) - (-(skirt_w/2 - wall_t + 0.5 mm))",
-    "height": "((fp_z + fp_t) + rib_h) - ((fp_z + fp_t))",
+    "height": "((fp_z + fp_t) + rib_h) - ((fp_z + fp_t) + 0.02 mm)",
     "corner": [
      "boil_hole_xf - 3.5 mm",
      "-(skirt_w/2 - wall_t + 0.5 mm)",
-     "(fp_z + fp_t)"
+     "(fp_z + fp_t) + 0.02 mm"
     ],
     "operation": "join",
     "name": "Ribboil_hole_xfR",
@@ -7150,11 +12556,11 @@
    "params": {
     "length": "(boil_hole_xr + 4 mm) - (boil_hole_xr - 3.5 mm)",
     "width": "(skirt_w/2 - wall_t + 0.5 mm) - (boil_hole_y - rib_w/2)",
-    "height": "((fp_z + fp_t) + rib_h) - ((fp_z + fp_t))",
+    "height": "((fp_z + fp_t) + rib_h) - ((fp_z + fp_t) + 0.02 mm)",
     "corner": [
      "boil_hole_xr - 3.5 mm",
      "boil_hole_y - rib_w/2",
-     "(fp_z + fp_t)"
+     "(fp_z + fp_t) + 0.02 mm"
     ],
     "operation": "join",
     "name": "Ribboil_hole_xrL",
@@ -7186,11 +12592,11 @@
    "params": {
     "length": "(boil_hole_xr + 4 mm) - (boil_hole_xr - 3.5 mm)",
     "width": "(-(boil_hole_y - rib_w/2)) - (-(skirt_w/2 - wall_t + 0.5 mm))",
-    "height": "((fp_z + fp_t) + rib_h) - ((fp_z + fp_t))",
+    "height": "((fp_z + fp_t) + rib_h) - ((fp_z + fp_t) + 0.02 mm)",
     "corner": [
      "boil_hole_xr - 3.5 mm",
      "-(skirt_w/2 - wall_t + 0.5 mm)",
-     "(fp_z + fp_t)"
+     "(fp_z + fp_t) + 0.02 mm"
     ],
     "operation": "join",
     "name": "Ribboil_hole_xrR",
@@ -7609,6 +13015,150 @@
    }
   },
   {
+   "command": "solid.box",
+   "params": {
+    "length": "(side_win_x0) - (side_win_x0 - cab_frame_w)",
+    "width": "(cab_w/2 + cab_frame_t) - (cab_w/2 - 0.2 mm)",
+    "height": "(side_win_z1 + cab_frame_w) - (side_win_z0 - cab_frame_w)",
+    "corner": [
+     "side_win_x0 - cab_frame_w",
+     "cab_w/2 - 0.2 mm",
+     "side_win_z0 - cab_frame_w"
+    ],
+    "operation": "join",
+    "name": "CabFrameLRear",
+    "targets": [
+     "Cab"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(side_win_x1 + cab_frame_w) - (side_win_x1)",
+    "width": "(cab_w/2 + cab_frame_t) - (cab_w/2 - 0.2 mm)",
+    "height": "(side_win_z1 + cab_frame_w) - (side_win_z0 - cab_frame_w)",
+    "corner": [
+     "side_win_x1",
+     "cab_w/2 - 0.2 mm",
+     "side_win_z0 - cab_frame_w"
+    ],
+    "operation": "join",
+    "name": "CabFrameLFront",
+    "targets": [
+     "Cab"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(side_win_x1) - (side_win_x0)",
+    "width": "(cab_w/2 + cab_frame_t) - (cab_w/2 - 0.2 mm)",
+    "height": "(side_win_z0) - (side_win_z0 - cab_frame_w)",
+    "corner": [
+     "side_win_x0",
+     "cab_w/2 - 0.2 mm",
+     "side_win_z0 - cab_frame_w"
+    ],
+    "operation": "join",
+    "name": "CabFrameLSill",
+    "targets": [
+     "Cab"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(side_win_x1) - (side_win_x0)",
+    "width": "(cab_w/2 + cab_frame_t) - (cab_w/2 - 0.2 mm)",
+    "height": "(side_win_z1 + cab_frame_w) - (side_win_z1)",
+    "corner": [
+     "side_win_x0",
+     "cab_w/2 - 0.2 mm",
+     "side_win_z1"
+    ],
+    "operation": "join",
+    "name": "CabFrameLTop",
+    "targets": [
+     "Cab"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(side_win_x0) - (side_win_x0 - cab_frame_w)",
+    "width": "(-cab_w/2 + 0.2 mm) - (-cab_w/2 - cab_frame_t)",
+    "height": "(side_win_z1 + cab_frame_w) - (side_win_z0 - cab_frame_w)",
+    "corner": [
+     "side_win_x0 - cab_frame_w",
+     "-cab_w/2 - cab_frame_t",
+     "side_win_z0 - cab_frame_w"
+    ],
+    "operation": "join",
+    "name": "CabFrameRRear",
+    "targets": [
+     "Cab"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(side_win_x1 + cab_frame_w) - (side_win_x1)",
+    "width": "(-cab_w/2 + 0.2 mm) - (-cab_w/2 - cab_frame_t)",
+    "height": "(side_win_z1 + cab_frame_w) - (side_win_z0 - cab_frame_w)",
+    "corner": [
+     "side_win_x1",
+     "-cab_w/2 - cab_frame_t",
+     "side_win_z0 - cab_frame_w"
+    ],
+    "operation": "join",
+    "name": "CabFrameRFront",
+    "targets": [
+     "Cab"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(side_win_x1) - (side_win_x0)",
+    "width": "(-cab_w/2 + 0.2 mm) - (-cab_w/2 - cab_frame_t)",
+    "height": "(side_win_z0) - (side_win_z0 - cab_frame_w)",
+    "corner": [
+     "side_win_x0",
+     "-cab_w/2 - cab_frame_t",
+     "side_win_z0 - cab_frame_w"
+    ],
+    "operation": "join",
+    "name": "CabFrameRSill",
+    "targets": [
+     "Cab"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(side_win_x1) - (side_win_x0)",
+    "width": "(-cab_w/2 + 0.2 mm) - (-cab_w/2 - cab_frame_t)",
+    "height": "(side_win_z1 + cab_frame_w) - (side_win_z1)",
+    "corner": [
+     "side_win_x0",
+     "-cab_w/2 - cab_frame_t",
+     "side_win_z1"
+    ],
+    "operation": "join",
+    "name": "CabFrameRTop",
+    "targets": [
+     "Cab"
+    ]
+   }
+  },
+  {
    "command": "sketch.create",
    "params": {
     "plane": "YZ",
@@ -7758,27 +13308,27 @@
      ],
      [
       "8 mm",
-      "(loco_h - axle_h) - 9 mm"
+      "(loco_h - axle_h - chimney_shortening) - 9 mm"
      ],
      [
       "10.5 mm",
-      "(loco_h - axle_h) - 3 mm"
+      "(loco_h - axle_h - chimney_shortening) - 3 mm"
      ],
      [
       "10.5 mm",
-      "(loco_h - axle_h)"
+      "(loco_h - axle_h - chimney_shortening)"
      ],
      [
       "chim_bore/2",
-      "(loco_h - axle_h)"
+      "(loco_h - axle_h - chimney_shortening)"
      ],
      [
       "chim_bore/2",
-      "(loco_h - axle_h) - 15 mm"
+      "(loco_h - axle_h - chimney_shortening) - 15 mm"
      ],
      [
       "0 mm",
-      "(loco_h - axle_h) - 15 mm"
+      "(loco_h - axle_h - chimney_shortening) - 15 mm"
      ]
     ],
     "closed": true
@@ -8150,6 +13700,558 @@
    }
   },
   {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x1) - (tank_x0)",
+    "width": "(tank_y1) - (tank_y0)",
+    "height": "(tank_top) - ((fp_z + fp_t))",
+    "corner": [
+     "tank_x0",
+     "tank_y0",
+     "(fp_z + fp_t)"
+    ],
+    "operation": "new",
+    "name": "TankLBlank",
+    "body_name": "TankL"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "TankL",
+    "edges": [
+     [
+      -71.2,
+      29.5,
+      54.5
+     ],
+     [
+      -71.2,
+      43.0,
+      54.5
+     ],
+     [
+      82.0,
+      29.5,
+      54.5
+     ],
+     [
+      82.0,
+      43.0,
+      54.5
+     ]
+    ],
+    "radius": "2 mm",
+    "name": "TankLCorners"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "body": "TankL",
+    "faces": [
+     [
+      5.399999999999999,
+      36.25,
+      29.0
+     ]
+    ],
+    "thickness": "tank_wall"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_hole_x0 + 4 mm) - (tank_hole_x0 - 4 mm)",
+    "width": "(tank_y1 - tank_wall + 0.5 mm) - (tank_hole_y - 4 mm)",
+    "height": "((fp_z + fp_t) + 8 mm) - ((fp_z + fp_t))",
+    "corner": [
+     "tank_hole_x0 - 4 mm",
+     "tank_hole_y - 4 mm",
+     "(fp_z + fp_t)"
+    ],
+    "operation": "join",
+    "name": "TankLMount0",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_tap",
+    "height": "((fp_z + fp_t) + 7 mm) - ((fp_z + fp_t) - 1 mm)",
+    "base": [
+     "tank_hole_x0",
+     "1 * tank_hole_y",
+     "(fp_z + fp_t) - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "TankLMountTap0",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_hole_x1 + 4 mm) - (tank_hole_x1 - 4 mm)",
+    "width": "(tank_y1 - tank_wall + 0.5 mm) - (tank_hole_y - 4 mm)",
+    "height": "((fp_z + fp_t) + 8 mm) - ((fp_z + fp_t))",
+    "corner": [
+     "tank_hole_x1 - 4 mm",
+     "tank_hole_y - 4 mm",
+     "(fp_z + fp_t)"
+    ],
+    "operation": "join",
+    "name": "TankLMount1",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_tap",
+    "height": "((fp_z + fp_t) + 7 mm) - ((fp_z + fp_t) - 1 mm)",
+    "base": [
+     "tank_hole_x1",
+     "1 * tank_hole_y",
+     "(fp_z + fp_t) - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "TankLMountTap1",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8 mm",
+    "height": "(tank_top + 1.5 mm) - (tank_top - 0.5 mm)",
+    "base": [
+     "tank_cap_x",
+     "1 * (tank_y0 + tank_y1)/2",
+     "tank_top - 0.5 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "TankLFiller",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "6 mm",
+    "height": "(tank_top + 2 mm) - (tank_top + 1 mm)",
+    "base": [
+     "tank_cap_x",
+     "1 * (tank_y0 + tank_y1)/2",
+     "tank_top + 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "TankLFillerLid",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x1 - 2 mm) - (tank_x0 + 2 mm)",
+    "width": "(tank_y1 + 0.6 mm) - (tank_y1 - 0.2 mm)",
+    "height": "(((fp_z + fp_t) + 3 mm) + 1 mm) - ((fp_z + fp_t) + 3 mm)",
+    "corner": [
+     "tank_x0 + 2 mm",
+     "tank_y1 - 0.2 mm",
+     "(fp_z + fp_t) + 3 mm"
+    ],
+    "operation": "join",
+    "name": "TankLLowerBand",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x1 - 2 mm) - (tank_x0 + 2 mm)",
+    "width": "(tank_y1 + 0.6 mm) - (tank_y1 - 0.2 mm)",
+    "height": "((tank_top - 5 mm) + 1 mm) - (tank_top - 5 mm)",
+    "corner": [
+     "tank_x0 + 2 mm",
+     "tank_y1 - 0.2 mm",
+     "tank_top - 5 mm"
+    ],
+    "operation": "join",
+    "name": "TankLUpperBand",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x0 + 10 mm + 1.2 mm) - (tank_x0 + 10 mm - 1.2 mm)",
+    "width": "(tank_y1 + 2.3 mm) - (tank_y1 - 0.5 mm)",
+    "height": "(tank_top - 12.8 mm) - (tank_top - 15.2 mm)",
+    "corner": [
+     "tank_x0 + 10 mm - 1.2 mm",
+     "tank_y1 - 0.5 mm",
+     "tank_top - 15.2 mm"
+    ],
+    "operation": "join",
+    "name": "TankLRailFoot0",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((tank_x0 + tank_x1)/2 + 1.2 mm) - ((tank_x0 + tank_x1)/2 - 1.2 mm)",
+    "width": "(tank_y1 + 2.3 mm) - (tank_y1 - 0.5 mm)",
+    "height": "(tank_top - 12.8 mm) - (tank_top - 15.2 mm)",
+    "corner": [
+     "(tank_x0 + tank_x1)/2 - 1.2 mm",
+     "tank_y1 - 0.5 mm",
+     "tank_top - 15.2 mm"
+    ],
+    "operation": "join",
+    "name": "TankLRailFoot1",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x1 - 10 mm + 1.2 mm) - (tank_x1 - 10 mm - 1.2 mm)",
+    "width": "(tank_y1 + 2.3 mm) - (tank_y1 - 0.5 mm)",
+    "height": "(tank_top - 12.8 mm) - (tank_top - 15.2 mm)",
+    "corner": [
+     "tank_x1 - 10 mm - 1.2 mm",
+     "tank_y1 - 0.5 mm",
+     "tank_top - 15.2 mm"
+    ],
+    "operation": "join",
+    "name": "TankLRailFoot2",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x1 - 9 mm) - (tank_x0 + 9 mm)",
+    "width": "(tank_y1 + 2.6 mm) - (tank_y1 + 1 mm)",
+    "height": "(tank_top - 13.2 mm) - (tank_top - 14.8 mm)",
+    "corner": [
+     "tank_x0 + 9 mm",
+     "tank_y1 + 1 mm",
+     "tank_top - 14.8 mm"
+    ],
+    "operation": "join",
+    "name": "TankLHandrail",
+    "targets": [
+     "TankL"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x1) - (tank_x0)",
+    "width": "(-tank_y0) - (-tank_y1)",
+    "height": "(tank_top) - ((fp_z + fp_t))",
+    "corner": [
+     "tank_x0",
+     "-tank_y1",
+     "(fp_z + fp_t)"
+    ],
+    "operation": "new",
+    "name": "TankRBlank",
+    "body_name": "TankR"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "TankR",
+    "edges": [
+     [
+      -71.2,
+      -29.5,
+      54.5
+     ],
+     [
+      -71.2,
+      -43.0,
+      54.5
+     ],
+     [
+      82.0,
+      -29.5,
+      54.5
+     ],
+     [
+      82.0,
+      -43.0,
+      54.5
+     ]
+    ],
+    "radius": "2 mm",
+    "name": "TankRCorners"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "body": "TankR",
+    "faces": [
+     [
+      5.399999999999999,
+      -36.25,
+      29.0
+     ]
+    ],
+    "thickness": "tank_wall"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_hole_x0 + 4 mm) - (tank_hole_x0 - 4 mm)",
+    "width": "(-tank_hole_y + 4 mm) - (-tank_y1 + tank_wall - 0.5 mm)",
+    "height": "((fp_z + fp_t) + 8 mm) - ((fp_z + fp_t))",
+    "corner": [
+     "tank_hole_x0 - 4 mm",
+     "-tank_y1 + tank_wall - 0.5 mm",
+     "(fp_z + fp_t)"
+    ],
+    "operation": "join",
+    "name": "TankRMount0",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_tap",
+    "height": "((fp_z + fp_t) + 7 mm) - ((fp_z + fp_t) - 1 mm)",
+    "base": [
+     "tank_hole_x0",
+     "-1 * tank_hole_y",
+     "(fp_z + fp_t) - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "TankRMountTap0",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_hole_x1 + 4 mm) - (tank_hole_x1 - 4 mm)",
+    "width": "(-tank_hole_y + 4 mm) - (-tank_y1 + tank_wall - 0.5 mm)",
+    "height": "((fp_z + fp_t) + 8 mm) - ((fp_z + fp_t))",
+    "corner": [
+     "tank_hole_x1 - 4 mm",
+     "-tank_y1 + tank_wall - 0.5 mm",
+     "(fp_z + fp_t)"
+    ],
+    "operation": "join",
+    "name": "TankRMount1",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_tap",
+    "height": "((fp_z + fp_t) + 7 mm) - ((fp_z + fp_t) - 1 mm)",
+    "base": [
+     "tank_hole_x1",
+     "-1 * tank_hole_y",
+     "(fp_z + fp_t) - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "TankRMountTap1",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8 mm",
+    "height": "(tank_top + 1.5 mm) - (tank_top - 0.5 mm)",
+    "base": [
+     "tank_cap_x",
+     "-1 * (tank_y0 + tank_y1)/2",
+     "tank_top - 0.5 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "TankRFiller",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "6 mm",
+    "height": "(tank_top + 2 mm) - (tank_top + 1 mm)",
+    "base": [
+     "tank_cap_x",
+     "-1 * (tank_y0 + tank_y1)/2",
+     "tank_top + 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "TankRFillerLid",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x1 - 2 mm) - (tank_x0 + 2 mm)",
+    "width": "(-tank_y1 + 0.2 mm) - (-tank_y1 - 0.6 mm)",
+    "height": "(((fp_z + fp_t) + 3 mm) + 1 mm) - ((fp_z + fp_t) + 3 mm)",
+    "corner": [
+     "tank_x0 + 2 mm",
+     "-tank_y1 - 0.6 mm",
+     "(fp_z + fp_t) + 3 mm"
+    ],
+    "operation": "join",
+    "name": "TankRLowerBand",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x1 - 2 mm) - (tank_x0 + 2 mm)",
+    "width": "(-tank_y1 + 0.2 mm) - (-tank_y1 - 0.6 mm)",
+    "height": "((tank_top - 5 mm) + 1 mm) - (tank_top - 5 mm)",
+    "corner": [
+     "tank_x0 + 2 mm",
+     "-tank_y1 - 0.6 mm",
+     "tank_top - 5 mm"
+    ],
+    "operation": "join",
+    "name": "TankRUpperBand",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x0 + 10 mm + 1.2 mm) - (tank_x0 + 10 mm - 1.2 mm)",
+    "width": "(-tank_y1 + 0.5 mm) - (-tank_y1 - 2.3 mm)",
+    "height": "(tank_top - 12.8 mm) - (tank_top - 15.2 mm)",
+    "corner": [
+     "tank_x0 + 10 mm - 1.2 mm",
+     "-tank_y1 - 2.3 mm",
+     "tank_top - 15.2 mm"
+    ],
+    "operation": "join",
+    "name": "TankRRailFoot0",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((tank_x0 + tank_x1)/2 + 1.2 mm) - ((tank_x0 + tank_x1)/2 - 1.2 mm)",
+    "width": "(-tank_y1 + 0.5 mm) - (-tank_y1 - 2.3 mm)",
+    "height": "(tank_top - 12.8 mm) - (tank_top - 15.2 mm)",
+    "corner": [
+     "(tank_x0 + tank_x1)/2 - 1.2 mm",
+     "-tank_y1 - 2.3 mm",
+     "tank_top - 15.2 mm"
+    ],
+    "operation": "join",
+    "name": "TankRRailFoot1",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x1 - 10 mm + 1.2 mm) - (tank_x1 - 10 mm - 1.2 mm)",
+    "width": "(-tank_y1 + 0.5 mm) - (-tank_y1 - 2.3 mm)",
+    "height": "(tank_top - 12.8 mm) - (tank_top - 15.2 mm)",
+    "corner": [
+     "tank_x1 - 10 mm - 1.2 mm",
+     "-tank_y1 - 2.3 mm",
+     "tank_top - 15.2 mm"
+    ],
+    "operation": "join",
+    "name": "TankRRailFoot2",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(tank_x1 - 9 mm) - (tank_x0 + 9 mm)",
+    "width": "(-tank_y1 - 1 mm) - (-tank_y1 - 2.6 mm)",
+    "height": "(tank_top - 13.2 mm) - (tank_top - 14.8 mm)",
+    "corner": [
+     "tank_x0 + 9 mm",
+     "-tank_y1 - 2.6 mm",
+     "tank_top - 14.8 mm"
+    ],
+    "operation": "join",
+    "name": "TankRHandrail",
+    "targets": [
+     "TankR"
+    ]
+   }
+  },
+  {
    "command": "solid.move",
    "params": {
     "bodies": [
@@ -8161,7 +14263,9 @@
      "Chimney",
      "SteamDome",
      "SandDome",
-     "SafetyValve"
+     "SafetyValve",
+     "TankL",
+     "TankR"
     ],
     "translate": [
      "track_len/2",
@@ -8176,7 +14280,7 @@
     "bodies": [
      "FootplateF"
     ],
-    "color": "#1b1b1b"
+    "color": "#c0201a"
    }
   },
   {
@@ -8185,7 +14289,7 @@
     "bodies": [
      "FootplateR"
     ],
-    "color": "#1b1b1b"
+    "color": "#c0201a"
    }
   },
   {
@@ -8212,7 +14316,7 @@
     "bodies": [
      "CabRoof"
     ],
-    "color": "#1b1b1b"
+    "color": "#292d30"
    }
   },
   {
@@ -8230,7 +14334,7 @@
     "bodies": [
      "SteamDome"
     ],
-    "color": "#b8892c"
+    "color": "#1b1b1b"
    }
   },
   {
@@ -8254,10 +14358,37 @@
   {
    "command": "appearance.assign",
    "params": {
+    "bodies": [
+     "TankL"
+    ],
+    "color": "#1b1b1b"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "TankR"
+    ],
+    "color": "#1b1b1b"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Frame"
+    ],
+    "color": "#c0201a"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
     "faces": [
      [
       242.0,
-      0,
+      20,
       46.015
      ]
     ],
@@ -8271,7 +14402,7 @@
     "faces": [
      [
       -42.0,
-      0,
+      20,
       46.015
      ]
     ],

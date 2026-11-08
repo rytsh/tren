@@ -1,5 +1,11 @@
 # Faz 1 CAD — Ray, tekerlek ve test şasisi
 
+> **Güncel lokomotif: BD 2-4-0 (8 Kasım 2026).** Arkada motor, iki tahrik aksı ve silindirleri birlikte dönen bir motor bojisi; önde küçük tek akslı döner araba var. Aşağıdaki Faz 1–4f bölümleri geliştirme geçmişidir; eski sabit şasi / 0-6-0 ölçüleri güncel baskı talimatı değildir. Güncel yerleşim ve test komutları en alttaki **Faz 4g** bölümünde.
+
+> **Görünüm ve vagon güncellemesi:** Fotoğraftaki kısa tank lokomotifinden esinlenen yan depolar/çerçeveler eklendi. Bütün 250 vagonlar artık iki tek akslı döner taşıyıcı üzerinde (4 tekerlek, 2 aks); aşağıdaki eski 8 tekerlekli boji adetleri tarihçedir. Güncel bölüm: **Faz 4h**.
+
+Opsiyonel hazır-vagon hazırlığı: `kuplor_ayar_ayagi`, `kuplor_referans_kartus`, `kuplor_yukseklik_mastari`; `kuplor_adapter_montaj` inceleme içindir. Mevcut trene otomatik eklenmez. Montaj ve uyumluluk sınırları [../docs/uyumluluk.md](../docs/uyumluluk.md), kontrol `python3 cad/verify_compatibility.py --cad`.
+
 Tüm ölçüler `params.json` içinde. `build.py` bunları SolidCraft kullanıcı parametrelerine çevirir,
 her parça için komut scripti (`scripts/*.json`) yazar ve `solidcraft-cli run` ile derler.
 
@@ -140,6 +146,10 @@ yüzündeki Ø8 delikten lokomotif kabin ön duvarındaki 40 × 50 geçişe gide
 | `lok_baca` | Ø27 × 41 | Tepesi yatakta | Altında Ø11 pim; kazandaki deliğe yapıştırılır |
 | `lok_buhar_domu` / `lok_kum_domu` / `lok_emniyet_ventili` | Ø28×17 / Ø22×14 / Ø18×23 | Tepesi yatakta | Pirinç renk (dom, ventil) önerilir |
 | `ceki_kolu` | 54 × 10 × 5.5 | Düz | Her bağlantıya 1 |
+| `tekerlek_lok_d42` | Ø47 × 7.5 | Arka yüz yatakta | Lokomotifte 4; dış yüzde krank göbeği (Ø7, aks ekseninden 9) ve M2 kılavuzu. Bir aksın iki tekerleği 90° kaydırılarak takılır |
+| `lok_yan_kol` | 77 × 7 × 2.5 | Düz | Ön ve arka krank pimini bağlar (70 mm). Taraf başına 1 |
+| `lok_biyel` | 88 × 7 × 2.8 | Düz | Arka krank pimi → kroshed (82 mm); arka pimde yan kolun dışında. Taraf başına 1 |
+| `lok_kroshed` | 40 × 6 × 6 | Yan yatırılıp | Kroshed + Ø3 piston kolu tek parça; arka yarıda biyel yarığı, Ø2 pim. Taraf başına 1 |
 | `tender_sasi` | 104 × 38 × 22 | Yan levha yatakta | Motorsuz; travers delikleri M3 geçiş |
 | `tender_platform` | 160 × 90 × 19 | Ters | İki uçta tampon + çeki çatalı |
 | `tender_depo` | 140 × 86 × 63 | Ters | İçi boş, kömür/pil açıklığı |
@@ -310,16 +320,18 @@ ray üstü z = 13).
 
 ---
 
-# Faz 4 — 250 vagon ortak şasisi, çeki kolu ve Şarj 250
+# Faz 4 — 250 vagon ortak şasisi, kanca + halka ve Şarj 250
 
 Kaynak: `docs/standart.md` §1–2 (ölçü, bağlantı) ve §5 (döner şarj kolları).
 
 **Faz 4b (6 Kasım 2026):** İlk denenen T45 otomatik kuplörü (`kuplor_kafa`, `kuplor_kolu`: koni–huni, iki mıknatıs, iki pogo modülü, kilit kulağı) kaldırıldı; bu ölçekte fazla parça, ince duvar ve hassas hizalama istiyordu. Yerine tek parça çeki kolu (`ceki_kolu_250`, `ceki_kolu_tender_250`) ve gövde alın duvarlarında 4 pinli TrenBus yuvası geldi; elektrik elle takılan ara kabloyla geçer.
 
+**Faz 4d (7 Kasım 2026):** 116 mm'lik uzun çeki kolu (araçlar arasında göze batan uzun çubuk) kaldırıldı. Yerine LGB tarzı **kanca + düşen halka** geldi: her 250 vagonun önünde kirişin altında kısa sabit kanca (`kanca_250`), arkasında menteşeli halka (`halka_250`); tenderin arka çatalı da halka kulaklarına çevrildi. Arkadaki aracı it: halka kancanın rampasına biner ve dişin arkasına düşer. Ayırmak için halkayı parmakla kaldır. Lokomotif–tender arasında 44 mm'lik eski kol kalır.
+
 Parametreler `params.json` → `car`, `coupler`, `car_family` (`sj_*`, `sv_*`). Bütün ölçüler **VARSAYIM**; hiçbir parça basılmadı.
 
 ```bash
-python3 cad/build.py vagon_platform_250 tampon_250 ceki_kolu_250 ceki_kolu_tender_250 \
+python3 cad/build.py vagon_platform_250 tampon_250 kanca_250 halka_250 tender_platform \
   sarj_platform sarj_govde sarj_cati sarj_kol sarj_istasyon sarj250_montaj sasi250_montaj
 python3 cad/coupling_calc.py
 python3 cad/parts_manifest.py
@@ -331,10 +343,10 @@ python3 cad/parts_manifest.py
 
 | Dosya | Ölçü (mm) | Not |
 |---|---|---|
-| `vagon_platform_250` | 250 × 90 × 17 | Ortak 250 platformu (Şarj hariç bütün 250 vagonlar). Boji pivot göbekleri ±75, iki uçta çeki kolu pivot göbeği (Ø9, M3 kılavuz; kiriş yüzünden 38 içeride) ve kiriş altı kol çentiği (±12°), tampon pim delikleri, Ø8 TrenBus geçişleri |
+| `vagon_platform_250` | 250 × 90 × 20 | Ortak 250 platformu (Şarj hariç bütün 250 vagonlar). Boji pivot göbekleri ±75, önde kanca vida göbeği (Ø7, M3 kılavuz; kiriş yüzünden 11 içeride), arkada iki halka kulağı (Ø2.2 pim deliği, kiriş yüzünden 8 içeride), kuyruk dayanağı ve kirişte halka dili çentiği, tampon pim delikleri, Ø8 TrenBus geçişleri |
 | `tampon_250` | 12 × 12 × 12 | Ayrı basılır (platform 250 tablaya sığsın diye); pim kirişe yapıştırılır, araç başına 4 |
-| `ceki_kolu_250` | 126 × 10 × 5.5 | 250–250 çeki kolu: iki göz, M3 delikleri, pim aralığı 116 (kirişler arası 40 + 2 × 38). Vagon başına 1, ön pivotta |
-| `ceki_kolu_tender_250` | 96 × 10 × 5.5 | Tender arka çatalı → ilk 250 vagonun ön pivotu, pim aralığı 86; trende 1 |
+| `kanca_250` | 37 × 8 × 13 | Kirişten 22 dışarı; rampalı uç, 4 mm diş, 7 mm halka cebi, kirişi önden saran yaka (itmede halka buna dayanır) ve arkadan dudak. Alttan M3×12. Yan yatırılıp desteksiz basılır. Vagon başına 1 |
+| `halka_250` | 45 × 36 × 6 | Düz halka (3 mm kalın, iç 30 × 15), kiriş çentiğinden geçen dil, iç ucta Ø2.5 delikli mafsal bloğu (kuyruk yukarı dayanır, halka yatay kalır). Ø2 × 16 pimle kulaklara. 250 vagon ve tender başına 1 |
 | `sarj_platform` | 250 × 90 × 17 | Ortak platform + platform altında 2 servo kulak pedi (M2) ve servo/göbek açıklığı |
 | `sarj_govde` | 232 × 80 × 47 | Alçak kasa (duvar 70, tepe 76 aks ekseninden; ray üstü ≈ 97). +y yanında 35 (boy) × 10 (derinlik) × 27 (yükseklik) kol cebi: içi kapalı kutu, tavanda göbek için dışa açık U yuvası (göbek yandan kaydırılır), tabanda servo kolu dönüş açıklığı; ışık çubuğu yarığı (Ø4 ışık borusu), iki alın duvarında 4 pinli TrenBus yuvası (12.4 × 6.2 × 8, kutuplama kanalı üstte; tutucu platformdan yükselir), arka uçta alın kapısı |
 | `sarj_cati` | 236 × 84 × 14 | Yay çatı + iki yerleştirme dili |
@@ -355,21 +367,23 @@ python3 cad/parts_manifest.py
 
 - Her basılabilir parça tek gövde ve kapalı; `parts.json` → `fits_x2d` hepsi için doğru (en uzunu 250 mm platform).
 - `sarj250_montaj` Faz 4b ile yeniden üretildi (çeki kolu + TrenBus yuvaları): açık kol 18 gövde, kapalı kol 5 gövde, ikisi de **0 çakışma**.
+- Faz 4d `inspect.clearance`: kanca ve halka kendi platformlarına 0.15 / 0.2 mm (temas yok); iki 250 platformu kanca–halka bağlı, düz yolda ve R750'de (araçlar arası 21.8°) **0 çakışma**; tender platformu + halka ile 250 platformu + kanca, düz ve R750'de (17.8°) **0 çakışma**. R750'de halka çubuğu 7 mm kanca cebinde çapraz durur: cebe sığar, ≈ 0.5 mm pay.
 
 ## Bağlantı hesabı (`coupling_calc.py`, düzlemsel)
 
-| Çift | Pim aralığı | Tampon başı iç payı düz → R750 | Kol açısı R750 (öndeki / arkadaki araca) |
-|---|---|---|---|
-| tender – 250 | 86 | 25.3 → 14.0 mm | 6.6° / 11.4° |
-| 250 – 250 | 116 | 24.0 → 11.2 mm | 11.0° / 11.0° |
+| Çift | Kiriş arası düz → R750 | Tampon başı iç payı düz → R750 | Araçlar arası açı R750 | Kanca dişinin halka içinde yan payı |
+|---|---|---|---|---|
+| tender – 250 | 40 → 38.3 | 25.3 → 11.1 mm | 17.8° | 2.2 mm |
+| 250 – 250 | 40 → 38.4 | 24.0 → 8.3 mm | 21.8° | 8.5 mm |
 
-Kiriş altı çentiği ±12°: R750'de yeterli, S-virajda ve ray hatasında pay az. TrenBus yuvaları arası 51–59 mm (düz ve R750), ara kablo 80 mm.
+Halka 30 mm geniş olduğu için virajda kanca halkanın içinde yana kayar; halka kendisi dönmez. S-virajda ve ray hatasında tender–250 payı az. TrenBus yuvaları arası 51–59 mm (düz ve R750), ara kablo 80 mm.
 
 ## Doğrulanmayanlar / açık kararlar
 
 - Servo ve yaprak yay ölçüleri seçilmedi; yuvalar varsayım. Servo kolu yuvası tek kollu kısa servo koluna göre.
 - Yay baskısının temas direnci, açık havada pirinç oksitlenmesi ve 8.4 V / 1 A için kesit denenmedi.
-- Çeki kolu ve pivot göbeği baskıyla denenmedi; M3 vida plastik göbekte zamanla gevşeyebilir (kontra somun veya ısıyla gömme somun düşünülebilir).
+- Kanca ve halka baskıyla denenmedi. Halkanın kendi ağırlığıyla (≈ 2 g) dişe düşmesi, rampanın 2.5 mm'lik giriş payı ve dişin 4 mm yüksekliği sarsıntıda çözülmeye karşı yeterli mi denenmeli. Halka hafif kalırsa üstüne küçük bir ağırlık (somun) yapıştırılabilir.
+- Vagonlar trene hep kanca öne bakacak yönde dizilir; ters çevrilen vagon bağlanmaz.
 - TrenBus konnektörü seçilmedi (JST-XH 4P varsayıldı). Tender deposu da 4 pinli yuvaya çevrildi (Faz 4b); lokomotifte yuva yok, kablo kabin arka açıklığından girer.
 - Yolcu, Enerji, Radar, Ses ve Gözlem 250 gövdeleri modellenmedi; parametreleri (`y5_*`, `en_*`, `rd_*`, `ss_*`, `gz_*`) hazır.
 - Faz 3'ün 220 mm yolcu vagonu (`vagon_platform`, `vagon_govde`, `vagon_cati`) eski prototip olarak durur; katalog modellerinin adetlerine sayılmaz.
@@ -404,3 +418,163 @@ python3 cad/build.py yolcu_govde yolcu_cati enerji_govde enerji_cati ses_govde s
 - Enerji pil rafı ve gözlem balkon tırabzanı köprü/çıkıntı: baskı yönü ve destek denenmedi.
 - Radar kaidesinin platforma bağlandığı iki vida deliği platformda yok (montajda delinir); N20 motor ve pinyon ölçüleri varsayım.
 - Pencere bandı oluğu toleransı (0,2 mm) ve şeffaf bandın çatı diliyle tutulması denenmedi.
+
+---
+
+# Faz 4e — Lokomotif yan kol takımı (7 Kasım 2026)
+
+Lokomotife görünür bir buharlı tahrik takımı eklendi: iki tekerleği bağlayan **yan kol**, arka krank piminden **biyel**, ön platformdaki silindirden çıkan **piston kolu** ve **kroshed**, kroshedin üstünde tek **kızak**. Sağ taraf 90° geride (gerçek lokomotiflerdeki gibi, ölü nokta yok). Tahrik hâlâ sonsuz vidadan; kollar tekerleklerle birlikte döner, kuvvet taşımaz.
+
+Parametreler `params.json` → `body` (`crank_*`, `srod_*`, `mrod_*`, `xh_*`, `prod_*`, `slide_*`). `cyl_y` artık türetilmiş (biyel düzleminin ortası, 32.4).
+
+| | Değer |
+|---|---|
+| Krank yarıçapı (strok) | 9 mm (18) |
+| Biyel boyu | 82 mm |
+| Kroshed hareketi | x = 36.1 … 54.5 (kızak 30 … 68) |
+| Piston kolu | Ø3, silindirdeki Ø3.5 yuvada; yuvadan hiç çıkmaz (en geride uç x = 74 > silindir arkası 68) |
+| Kolların en alçak noktası | ray üstünden 8.5 mm |
+| Yan düzlemler | tekerlek dış yüzü 27.5 → yan kol 28 … 30.5 → biyel 31 … 33.8 |
+
+Doğrulanan (`inspect.clearance`, krank −60° konumunda montaj): kollar, krank pimleri ve kroshed tekerleklere, platforma, şasiye ve birbirine **0 çakışma**; en yakın: kroshed–kızak 0.25, yan kol–tekerlek 0.5 mm. Tam tur boyunca kroshed ve piston kolu konumu `rod_kinematics()` ile hesaplandı (yukarıdaki tablo); tam turda katı model çakışma kontrolü yalnız tek açıda yapıldı.
+
+Ayrıca: `lok_kazan` SolidCraft 0.30.1'de derlenmiyordu (iç vida kaburgası kazanın alt yüzüyle çakışık yüzde birleşmiyordu); kaburga alt yüzü 0.02 mm yukarı alındı, hacim değişmedi.
+
+**Doğrulanmamış:** M2 krank pimi plastik tekerlekte zamanla gevşeyebilir (bir damla vida kilidi); iki tekerleğin aksa tam 90° farkla takılması elle yapılır, aynı aks üzerindeki iki tarafın faz farkı kayarsa kollar sıkışır. Yan kolun boşluğu (pim Ø2 deliği Ø2.3) iki aks arası mesafe toleransını (70 ± 0.15) karşılamalı: baskıdan sonra elle çevirerek kontrol et.
+
+---
+
+# Faz 4f — 0-6-0 (7 Kasım 2026)
+
+300 mm gövdenin altında 70 mm aralıklı iki tekerlek sıkışık duruyordu. Lokomotif **0-6-0** oldu: üç aks, aralık 46 mm (`loco_ax_p`; dıştan dışa 92). Orta tekerlek **flanşsız** (`tekerlek_lok_orta_d42`): R750'de 92 mm'lik rijit tabanın ortası 1.4 mm içe sapar, yan boşluk da 1.4 mm; orta flanş olsaydı sıkışırdı. Ön ve arka tekerlekler flanşlı.
+
+| | Önce | Şimdi |
+|---|---|---|
+| Aks | 2 (±35) | 3 (−46, 0, +46) |
+| Motor | ön aksın arkasında | arka aksın üstünde (x = −47 … −17), arka yatak aksın üstünden geçer (`saddle_z0`) |
+| Sonsuz vida / karşı dişli | ön aks | orta aks |
+| Yan kol | 2 göz, 70 | 3 göz, 2 × 46 |
+| Biyel | arka krank → kroshed, 82 | orta krank → kroshed, 70 |
+| Silindir | x = 68 … 102 | x = 86 … 120 (kroshed ön tekerleğin önünde, x = 57 … 83) |
+| Rulman / aks / krank pimi | 4 / 2 / 4 | 6 / 3 / 6 |
+
+Doğrulanan (`inspect.clearance`, krank −60°): kol takımı ↔ tekerlekler, şasi, platform, kazan, aks, motor: **0 çakışma**; kollar birbirine 0; motor, sonsuz vida, karşı dişli ↔ şasi ve akslar 0; tekerlekler ↔ platform ve ray 0 (tekerlek–ray 0.05). Tam turda biyel ön krank pimi başına en az 1.1 mm yaklaşır (hesap).
+
+**Doğrulanmamış:** üç rijit aksın gerçek R750 ve S-virajdaki davranışı (hesap sınırda: orta sapma 1.41, yan boşluk 1.4); orta tekerlek flanşsız olduğu için orta aks raydan kayabilir, ön ve arka aks yönlendirir. Sürtünme artarsa orta aksa ±0.5 mm yanal oynama (rulman yuvası oval) verilebilir. Üç aksın 90° faz farkı elle ayarlanır; biri kayarsa yan kol sıkışır.
+
+**Faz 4f düzeltmesi (8 Kasım):** 46 mm aralıkta tekerlek kenarları arasında yalnız 1.4 mm kalıyordu. Aralık **50** oldu (tekerlekler arası 5.4 mm, dıştan dışa 100). 52 ve üstünde ön rulman yuvası gövde traversine (x = 55) değiyor. Biyel 74, silindir x = 90 … 124. Yeniden doğrulandı: 0 çakışma.
+
+### Neden dönen şasi (boji) yok
+
+Gerçek 0-6-0 ve bütün LGB/bahçe ölçeği 0-6-0'lar sabit şasilidir; virajı tekerlek yan boşluğu ve flanşsız orta tekerlekle alır. Bu modelde:
+
+- Yön veren yalnız dış iki aks (100 mm): ikisi de ray eksenindeki yay üzerinde durur, ek yan boşluk istemez; aks raya ≈ 3.8° açıyla girer, flanş bunu karşılar (0-4-0'ın 70 mm'sinde 2.7° idi). Fiziksel olarak denenmedi.
+- Orta tekerlek flanşsız; ray ekseninden 1.67 mm kayar, en kötü durumda ray başının 3.2 mm'si tekerleğin üstünde kalır.
+- Gövde uçları virajda dışa ≈ 13 mm çıkar (tampon başları arası hesabı `coupling_calc.py`).
+
+Dönen bir şasi (yan kol ve silindirlerle birlikte dönen bir alt takım, "Mallet" ya da "Garratt" gibi) mümkün ama kollar sabit silindire bağlı olduğu için silindirlerin de alt takımla dönmesi gerekir; gövdeden ayrılır, motor kablosu ve platform açıklığı büyür. R750 için gerekli değil; S-virajda sorun çıkarsa önce orta aksa ±0.5 mm yanal oynama verilir.
+
+---
+
+# Faz 4g — BD 2-4-0: motor bojisi + ön döner araba (8 Kasım 2026)
+
+Kullanıcının seçtiği düzen: arkada **iki akslı motor bojisi**, önde **tek akslı döner araba**. Motor, sonsuz vida, dört büyük tekerlek, yan kollar, biyeller, kroshedler ve küçültülmüş iki silindir **aynı alt takıma** bağlıdır. Gövdeye sabit bir silindire dönen bojiden kol gitmez. Eski 0-6-0 ve flanşsız orta tekerlek artık kullanılmaz.
+
+![Güncel 2-4-0](renders/lokomotif_bojiler.png)
+
+## Gerçek bağlantılar
+
+- **Motor bojisi Z pimi:** gövde X = −63; aks ortası X = −32, tahrik aksları X = −58 / −6. Gövde yükü motorun arkasındaki geniş baskı yatağına bir pul üzerinden iner. Arka akstan yalnız 5 mm geride duran pim uzun bir konsola yük bindirmez.
+- **Ön araba Z pimi:** X = 100; küçük tekerlek aksı X = 112. Küçük aks, tahrik akslarından 7 mm aşağıda; yuvarlanma çapı Ø28, flanş Ø33.
+- Her bağlantı ayrı **M3×30 cıvata, iki pul ve kontra somunla** tutulur. Yatak üstü Z = 25.5, platform altı Z = 26: 0.5 mm'lik pul yeri var. Somunu alt takımı kilitleyecek kadar sıkma; pul kalınlığı ve baskı yüzeyine göre ayarla. Delikler Ø3.4.
+- Her alt takımda bir sınırlayıcı pim, platformda ona karşılık gelen kavisli yuva vardır. Nominal salınım ±10°; yuva/pim montaj payı nedeniyle gerçek mekanik durma açısı baskıda biraz farklı olabilir.
+- **Silindir taşıyıcısı** motor bojisi pedlerine dört M3×10 ile bağlanır; gövdeye bağlanmaz. İki Ø16 silindir ve kızaklar aynı parçada. Platform eteğinde bu bölgenin iki yöne dönmesine yer açıldı; üst plaka korunur.
+- Motor kablosu boji ile gövde arasında esnek bir servis döngüsüyle geçmeli; kablo pimde sıkışmamalı ve dönüşe yay kuvveti uygulamamalı. Kablo/konnektör ve çekiş yükü henüz fiziksel olarak denenmedi.
+
+## Güncel parçalar
+
+| Parça | Adet | Açıklama |
+|---|---:|---|
+| `sasi_motorlu_040` | 1 | Eski dosya adı korunur: artık 110 mm'lik iki akslı motor bojisi, 4×684ZZ |
+| `tekerlek_lok_d42` | 4 | Dört büyük teker de flanşlı, krank göbekli; aks arası 52, tekerlekler arası 5 mm |
+| `lok_silindir_tasiyici` | 1 | Bojiyle dönen iki silindir ve kızak taşıyıcısı |
+| `lok_yan_kol` | 2 | İki göz, 52 mm; ön tahrik aksından arka aksa kuvvet aktarır |
+| `lok_biyel` | 2 | 44 mm; ön krank piminden kroshede |
+| `lok_kroshed` | 2 | Kroshed + Ø3 piston kolu, silindirdeki Ø3.5 kılavuzda kayar |
+| `lok_on_boji` | 1 | Tek akslı ön araba, 2×684ZZ ve ayrı döner pim |
+| `tekerlek_on_d28` | 2 | Ø28 küçük ön tekerlek |
+| `lok_platform_on` / `lok_platform_arka` | 1+1 | Sabit gövde; iki Z pim yuvası, sınırlayıcılar ve silindir boşlukları |
+
+Toplam yine 6 rulman, 3 aks; krank vidası yalnız motor bojisinde 4 adet. `parts.json` güncel adet kaynağıdır. Silindir taşıyıcısını ters, kroshed ve şasileri yan yatırıp bas; mafsal/piston deliklerinde baskı köprülemesine göre yerel destek ve delik temizliği gerekebilir. Bu bölüm desteksiz baskı garantisi vermez.
+
+## Hesap ve tekrarlanabilir kontrol
+
+```bash
+python3 cad/build.py sasi_motorlu_040 lok_on_boji tekerlek_on_d28 \
+  lok_silindir_tasiyici lok_platform_on lok_platform_arka \
+  lok_yan_kol lok_biyel lok_kroshed lokomotif_montaj
+python3 cad/verify_loco.py --cad
+python3 cad/parts_manifest.py
+```
+
+`verify_loco.py`, dış aksların kirişini ve ön arabanın aksından geride kalan pimini hesaba katarak R750 yerleşimini çözer: motor bojisi gövdeye göre yaklaşık **3.9°**, ön araba **7.1°** döner. Sağ ve sol viraj işaretleri terstir. İki tahrik aksı arasındaki kiriş sehmi 0.45 mm'dir; bu eski 100 mm sabit şasi hesabından farklıdır.
+
+Tam krank turu için hesap: kroshed bloğu bojide X = 56.1…83.1 arasında kalır (kızak 54…85). Piston kolunun ucu her zaman silindir kılavuzunun içindedir. Yan kol artık süs değildir: tahrikli ön aksın kuvvetini arka aksa aktarır; baskı dayanımı ve M2 pimin gevşemesi yük altında test edilmelidir.
+
+`--cad`, kaydedilmiş tasarımı değiştirmeden düz konum, sağ/sol R750 ve her iki alt takımın sağ/sol nominal ±10° sınırlarını ölçer. Rapor `out/lokomotif_articulation.check.json` dosyasına yazılır; herhangi bir çakışma ya da kontrol edilemeyen çiftte komut hata verir. Düz ray gövdeleri döndürülmüş poz kontrolüne alınmaz: düz ray üzerinde döndürmek virajda tekerlek–ray temasını doğrulamaz.
+
+**Sınırlar:** Katı-model boşluk testi gerçek sürüş testi değildir. R750/S-viraj, eğim geçişleri, üç noktalı tekerlek teması, gövde ağırlığının iki yatak arasındaki paylaşımı, çekiş, kablo esnekliği ve kilit somun ayarı fiziksel baskıda denenmelidir. Şu tasarım Z ekseninde dönmeye izin verir; bağımsız süspansiyon veya X/Y ekseninde sallanan mafsal eklenmedi. İlk deneme düz rayda elle yuvarlama, ardından yüksüz R750 olmalı.
+
+---
+
+# Faz 4h — Referans fotoğraf görünümü ve iki akslı vagonlar
+
+Referans: kullanıcının paylaştığı [tank lokomotifli tren fotoğrafı](https://media.s-bol.com/Yyx7n7AGG49n/1200x256.jpg).
+Görüntüden tasarım dili alındı; üreticinin ölçüsü, resmi teknik çizimi veya birebir BR80 kopyası değildir.
+Fotoğraftaki setin ürün kodu/ölçeği doğrulanmadı; onun da 45 mm olduğu varsayılmıyor. Bizim 45 mm ray ve mevcut gövde boyutlarımız korunur. Görsel benzerlik, PIKO parça uyumluluğu beyanı değildir.
+
+## Vagonlar: her uçta bir aks
+
+![Dört tekerlekli güncel Yolcu 250](renders/yolcu_tek_aks.png)
+
+Eski sistemde her uçta iki akslı boji vardı (vagon başına 8 tekerlek). Şimdi bütün 250 ailesinde:
+
+- **2× `vagon_tek_aks_boji`**, 4 standart tekerlek, 2 çelik aks, 4×684ZZ ve 4 aks pulu.
+- Aks merkezleri yine **X=±75**; gövde, kuplör yüksekliği ve toplam boy korunur. Tekerlek profili değişmedi.
+- 28 mm'lik taşıyıcıda yalnız **bir aks** vardır. Mevcut merkez M3 yuvası etrafında döner. Platformdaki sabit flanşın kavisli yuvasına taşıyıcının pimi girer; yaklaşık ±10° hareket sınırı sağlar.
+- ±10° doğrulanan çalışma aralığıdır. Yuva ucu ve pimin yarıçapından hesaplanan geometrik durma açısı yaklaşık **±12.4°**; yani yaklaşık 2.4° ek pay vardır. ±12° konumu da çakışma denetimine alınır. Bu hesap baskıdaki kesin durma açısını garanti etmez.
+- R750'de hesaplanan yönlenme **±5.74°**. Bu fiziksel sürüş kanıtı değildir. Özgürce dönen tek akslarda kendiliğinden yönlenme ve itmede yalpalama, S-viraj ve ray eklerinde mutlaka denenmelidir; gerekirse hafif merkezleme yayı düşünülmeli. Rulman/aks uçları doğru sabitlenmeli.
+- Pivot **üstten M3×25 + 0.5 mm pul** ile takılır: platform Ø3.4 geçiştir, taşıyıcı M3 kılavuzdur. Vida ucu aks referansından Z≈4.5'te sonlanır; Ø4 aksın üstü Z=2 olduğundan 2.5 mm boşluk kalır. **Eski alttan M3×20 montajını kullanma**: tek aks pivotun altındadır. Baş vagonun içindedir; gövde/çatı kapatılmadan takılır.
+- M3 pivotu sıkıp kilitleme. Göbek ve taşıyıcı temasında baskı pürüzünü temizle. Tasarım sadece Z yönünde dönüyor; bağımsız süspansiyon veya gerçek yaprak yay yok. Vida plastik kılavuzda gevşemeye karşı fiziksel sürüşte izlenmeli.
+- **Eski `vagon_boji` silinmedi:** yalnız Faz 3'ün 220 mm prototipi içindir; yeni 250 BOM'una sayılmaz.
+- Eski platformu basmışsan sınırlayıcı flanş/yuva onda yoktur; yeni taşıyıcıyı sınırsız döner hâlde kullanma. Güncel `vagon_platform_250` / `sarj_platform` baskısı gerekir. Gövde ve kuplör parçaları aynı kalır.
+
+Doğrulama:
+
+```bash
+python3 cad/build.py vagon_tek_aks_boji vagon_platform_250 sarj_platform sasi250_montaj
+python3 cad/verify_car_axles.py --cad
+```
+
+Kontrol tek ortak alt takımın düz, sağ/sol R750 ve sağ/sol nominal ±10° konumlarını ölçer. Düz ray gövdeleri dönüş kontrolünden çıkarılır; düz ray üzerinde döndürmek gerçek viraj teması sayılmaz. Diğer vagonlar aynı alt takımı kullanır; gövdeleri değişmedi.
+
+## Lokomotif: yan depolu tank görünümü
+
+![Yan depolu güncel lokomotif](renders/lokomotif_bojiler.png)
+
+- İki sökülebilir **dekoratif yan depo**, kabin önünden duman kutusunun gerisine kadar: X = −71.2…82, |Y| = 29.5…43, Z = 29…80. Kazanın yanında en az 1.5 mm boşluk var; kabine de yapışmaz.
+- Depolar 2.4 mm etli, alttan açık PETG kabuklardır. Gerçek su/pil kabı değildir. Dolum kapağı, alt/üst bant ve üç ayaklı tutamaklar tek parçaya dahildir.
+- Her depo alttan iki **M3×8** ile sabit platforma bağlanır. Tankların yeni delikleri güncel `lok_platform_on` içinde; motor bojisine hiçbir bağlantısı yok.
+- Baca eski hâlinden **13 mm kısa**, ray üstünden yaklaşık 142 mm. Kazan ve kabin yüksekliği korunur. Lokomotif toplam yüksekliğini artık kabin çatısı belirler; “baca 155” eski ölçüdür.
+- Kabin yan pencerelerine 2 mm geniş, 1 mm kabartmalı çerçeveler eklendi; açıklıklar kapanmadı. Basamak/kapı mekaniği tamamen yeniden tasarlanmadı.
+- Platformlar ve tampon kirişleri montajda kırmızı, tekerlekler kırmızı; kazan/depolar/kabin koyu, domlar pirinç tonunda. Renkler baskı malzemesi seçimine bağlıdır.
+- Önce seçilen **2-4-0 döner alt takım korunuyor**; referansın üç büyük sabit tahrik aksı taklit edilmedi. Ana pil tenderde kalıyor; tank görünümü tenderin kaldırıldığı anlamına gelmez.
+
+```bash
+python3 cad/build.py lok_yan_depo_sol lok_yan_depo_sag lok_baca lok_kabin lok_platform_on lokomotif_montaj
+python3 cad/verify_loco.py --cad
+python3 cad/parts_manifest.py
+python3 -m unittest discover -s cad -p 'test_*.py'
+```
+
+Yan depolar ters, üst yüzü yatakta basılacak şekilde dışa aktarılır; ince tutamaklarda destek gerekebilir. Eski kabin kullanılabilir ama kabartmalı çerçeveler onda yoktur. İnce depo duvarları, tutamak dayanımı, üst kapaklar ve cıvata sıkma kuvveti baskıda denenmelidir.

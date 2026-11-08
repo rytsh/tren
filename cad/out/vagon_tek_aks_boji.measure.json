@@ -1,0 +1,53 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 4925.2013033636795,
+      "bbox": {
+        "max": [
+          14.0,
+          19.00000000000001,
+          18.00000000000001
+        ],
+        "min": [
+          -14.0,
+          -19.000000000000014,
+          -10.0
+        ]
+      },
+      "center_of_mass": [
+        0.10307766632581623,
+        3.071446954818037e-7,
+        2.8387580992120056
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 64,
+      "face_types": {
+        "cylinder": 5,
+        "plane": 23
+      },
+      "faces": 28,
+      "kernel": {
+        "edges": 90,
+        "faces": 34,
+        "shells": 1,
+        "vertices": 60
+      },
+      "mass_g": 11.984723453844076,
+      "material": "Default",
+      "name": "Bogie",
+      "vertices": 46,
+      "volume_mm3": 9290.483297553546
+    }
+  ],
+  "body_count": 1,
+  "total": {
+    "area_mm2": 4925.2013033636795,
+    "edges": 64,
+    "faces": 28,
+    "mass_g": 11.984723453844076,
+    "open_bodies_skipped": 0,
+    "vertices": 46,
+    "volume_mm3": 9290.483297553546
+  }
+}

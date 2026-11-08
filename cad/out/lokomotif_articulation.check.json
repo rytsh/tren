@@ -1,0 +1,94 @@
+{
+  "curve_poses": [
+    {
+      "radius_mm": 750.0,
+      "drive_yaw_deg": -3.9018053139909448,
+      "pilot_yaw_deg": 7.1210799601552965,
+      "driver_chord_sag_mm": 0.450802148384696,
+      "pin_span_mm": 162.99999999999997
+    },
+    {
+      "radius_mm": -750.0,
+      "drive_yaw_deg": 3.9018053139909448,
+      "pilot_yaw_deg": -7.1210799601552965,
+      "driver_chord_sag_mm": 0.450802148384696,
+      "pin_span_mm": 162.99999999999997
+    }
+  ],
+  "drive_wheel_gap_mm": 5.0,
+  "crosshead_block_x_mm": [
+    56.07824169361967,
+    83.11734012351286
+  ],
+  "note": "CAD poses are geometric clearance checks, not a physical running test.",
+  "cad": [
+    {
+      "pose": "straight",
+      "drive_yaw_deg": 0,
+      "pilot_yaw_deg": 0,
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 36
+    },
+    {
+      "pose": "R750",
+      "drive_yaw_deg": -3.9018053139909448,
+      "pilot_yaw_deg": 7.1210799601552965,
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 44
+    },
+    {
+      "pose": "R-750",
+      "drive_yaw_deg": 3.9018053139909448,
+      "pilot_yaw_deg": -7.1210799601552965,
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 44
+    },
+    {
+      "pose": "drive_left_limit",
+      "drive_yaw_deg": 10.0,
+      "pilot_yaw_deg": 0,
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 52
+    },
+    {
+      "pose": "drive_right_limit",
+      "drive_yaw_deg": -10.0,
+      "pilot_yaw_deg": 0,
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 52
+    },
+    {
+      "pose": "pilot_left_limit",
+      "drive_yaw_deg": 0,
+      "pilot_yaw_deg": 10.0,
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 36
+    },
+    {
+      "pose": "pilot_right_limit",
+      "drive_yaw_deg": 0,
+      "pilot_yaw_deg": -10.0,
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 36
+    },
+    {
+      "pose": "motor_fit",
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 5
+    },
+    {
+      "pose": "side_tank_mounts",
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 4
+    }
+  ]
+}

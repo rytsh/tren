@@ -1,0 +1,31 @@
+{
+ "commands": [
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "TankL"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "180 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "TankL"
+    ],
+    "translate": [
+     "-5.4000 mm",
+     "37.5500 mm",
+     "82.0000 mm"
+    ]
+   }
+  }
+ ]
+}

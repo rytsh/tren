@@ -1,0 +1,599 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 61780.725293914,
+      "bbox": {
+        "max": [
+          125.00000000000004,
+          45.00000000000001,
+          29.000000000000686
+        ],
+        "min": [
+          -125.00000000000004,
+          -45.0,
+          9.0
+        ]
+      },
+      "center_of_mass": [
+        -1.2771426794610252,
+        -3.2963425598219696e-10,
+        25.929253982262097
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 332,
+      "face_types": {
+        "cylinder": 22,
+        "plane": 106
+      },
+      "faces": 128,
+      "kernel": {
+        "edges": 436,
+        "faces": 158,
+        "shells": 1,
+        "vertices": 288
+      },
+      "mass_g": 111.03240199508103,
+      "material": "Default",
+      "name": "KDeck",
+      "vertices": 236,
+      "volume_mm3": 86071.62945355118
+    },
+    {
+      "area_mm2": 515.186480464749,
+      "bbox": {
+        "max": [
+          133.00000000000006,
+          43.99990733727944,
+          25.999838802443858
+        ],
+        "min": [
+          120.99999999999993,
+          32.00009266272057,
+          14.000161197556144
+        ]
+      },
+      "center_of_mass": [
+        128.84460215971563,
+        38.0,
+        20.000000000000004
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 6,
+      "face_types": {
+        "cylinder": 3,
+        "plane": 4
+      },
+      "faces": 7,
+      "kernel": {
+        "edges": 18,
+        "faces": 10,
+        "shells": 1,
+        "vertices": 12
+      },
+      "mass_g": 0.7820665916132978,
+      "material": "Default",
+      "name": "KBuffer0",
+      "vertices": 6,
+      "volume_mm3": 606.2531717932542
+    },
+    {
+      "area_mm2": 515.1864804647495,
+      "bbox": {
+        "max": [
+          133.00000000000006,
+          -32.00009266272057,
+          25.99983880244386
+        ],
+        "min": [
+          120.99999999999994,
+          -43.99990733727944,
+          14.000161197556142
+        ]
+      },
+      "center_of_mass": [
+        128.84460215971563,
+        -38.0,
+        20.000000000000007
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 6,
+      "face_types": {
+        "cylinder": 3,
+        "plane": 4
+      },
+      "faces": 7,
+      "kernel": {
+        "edges": 18,
+        "faces": 10,
+        "shells": 1,
+        "vertices": 12
+      },
+      "mass_g": 0.782066591613299,
+      "material": "Default",
+      "name": "KBuffer1",
+      "vertices": 6,
+      "volume_mm3": 606.253171793255
+    },
+    {
+      "area_mm2": 515.1864804647494,
+      "bbox": {
+        "max": [
+          -120.99999999999994,
+          43.99990733727944,
+          25.99983880244386
+        ],
+        "min": [
+          -133.00000000000006,
+          32.000092662720576,
+          14.000161197556146
+        ]
+      },
+      "center_of_mass": [
+        -128.84460215971563,
+        38.0,
+        20.000000000000004
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 6,
+      "face_types": {
+        "cylinder": 3,
+        "plane": 4
+      },
+      "faces": 7,
+      "kernel": {
+        "edges": 18,
+        "faces": 10,
+        "shells": 1,
+        "vertices": 12
+      },
+      "mass_g": 0.7820665916132987,
+      "material": "Default",
+      "name": "KBuffer2",
+      "vertices": 6,
+      "volume_mm3": 606.2531717932548
+    },
+    {
+      "area_mm2": 515.1864804647491,
+      "bbox": {
+        "max": [
+          -120.99999999999994,
+          -32.00009266272057,
+          25.999838802443858
+        ],
+        "min": [
+          -133.00000000000006,
+          -43.99990733727943,
+          14.000161197556146
+        ]
+      },
+      "center_of_mass": [
+        -128.84460215971563,
+        -38.0,
+        20.000000000000004
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 6,
+      "face_types": {
+        "cylinder": 3,
+        "plane": 4
+      },
+      "faces": 7,
+      "kernel": {
+        "edges": 18,
+        "faces": 10,
+        "shells": 1,
+        "vertices": 12
+      },
+      "mass_g": 0.7820665916132978,
+      "material": "Default",
+      "name": "KBuffer3",
+      "vertices": 6,
+      "volume_mm3": 606.2531717932542
+    },
+    {
+      "area_mm2": 2485.7623317568246,
+      "bbox": {
+        "max": [
+          132.50000000000009,
+          14.0,
+          25.0
+        ],
+        "min": [
+          110.0,
+          -14.0,
+          1.2849999999999993
+        ]
+      },
+      "center_of_mass": [
+        126.37613090469594,
+        -1.575044021996539e-9,
+        12.929536296411271
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 68,
+      "face_types": {
+        "cylinder": 5,
+        "plane": 21
+      },
+      "faces": 26,
+      "kernel": {
+        "edges": 84,
+        "faces": 31,
+        "shells": 1,
+        "vertices": 56
+      },
+      "mass_g": 4.0462132685350225,
+      "material": "Default",
+      "name": "AdapterBase",
+      "vertices": 46,
+      "volume_mm3": 3136.5994329728856
+    },
+    {
+      "area_mm2": 2042.2371605990074,
+      "bbox": {
+        "max": [
+          153.0,
+          14.000000000000004,
+          21.985
+        ],
+        "min": [
+          132.4999999999999,
+          -14.0,
+          -0.015000000000000568
+        ]
+      },
+      "center_of_mass": [
+        136.7606581775363,
+        -3.4552600300039947e-9,
+        10.650798095287092
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 43,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 16
+      },
+      "faces": 18,
+      "kernel": {
+        "edges": 51,
+        "faces": 20,
+        "shells": 1,
+        "vertices": 34
+      },
+      "mass_g": 3.201178644551828,
+      "material": "Default",
+      "name": "AdapterHead",
+      "vertices": 30,
+      "volume_mm3": 2481.533832985913
+    },
+    {
+      "area_mm2": 212.43867807408668,
+      "bbox": {
+        "max": [
+          141.00000000000009,
+          10.749957529586405,
+          13.73492611778677
+        ],
+        "min": [
+          125.99999999999994,
+          5.250042470413591,
+          8.235073882213229
+        ]
+      },
+      "center_of_mass": [
+        131.5753725191705,
+        7.999999999999999,
+        10.985
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 4,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 3
+      },
+      "faces": 5,
+      "kernel": {
+        "edges": 12,
+        "faces": 7,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 0.20133771856748053,
+      "material": "Default",
+      "name": "AdapterScrewL",
+      "vertices": 4,
+      "volume_mm3": 156.07575082750427
+    },
+    {
+      "area_mm2": 76.90318253484729,
+      "bbox": {
+        "max": [
+          129.50000000000006,
+          11.499945946746333,
+          14.484917338835928
+        ],
+        "min": [
+          128.99999999999991,
+          4.500054053253664,
+          7.485082661164071
+        ]
+      },
+      "center_of_mass": [
+        129.25,
+        8.000000000000007,
+        10.985000000000005
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 4,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 2
+      },
+      "faces": 4,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 0.019634248601649234,
+      "material": "Default",
+      "name": "AdapterWasherBackL",
+      "vertices": 4,
+      "volume_mm3": 15.220347753216458
+    },
+    {
+      "area_mm2": 76.90318253484735,
+      "bbox": {
+        "max": [
+          136.00000000000009,
+          11.499945946746333,
+          14.484917338835931
+        ],
+        "min": [
+          135.4999999999999,
+          4.500054053253665,
+          7.485082661164071
+        ]
+      },
+      "center_of_mass": [
+        135.75,
+        8.0,
+        10.985000000000003
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 4,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 2
+      },
+      "faces": 4,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 0.01963424860164924,
+      "material": "Default",
+      "name": "AdapterWasherFrontL",
+      "vertices": 4,
+      "volume_mm3": 15.220347753216464
+    },
+    {
+      "area_mm2": 120.63321197651408,
+      "bbox": {
+        "max": [
+          138.4000000000001,
+          11.199950579882362,
+          14.18491402797006
+        ],
+        "min": [
+          135.9999999999999,
+          4.800049420117642,
+          7.785085972029942
+        ]
+      },
+      "center_of_mass": [
+        137.20000000000002,
+        8.0,
+        10.985000000000001
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 4,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 2
+      },
+      "faces": 4,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 0.07469489965020952,
+      "material": "Default",
+      "name": "AdapterNutL",
+      "vertices": 4,
+      "volume_mm3": 57.90302298465854
+    },
+    {
+      "area_mm2": 212.43867807408253,
+      "bbox": {
+        "max": [
+          141.00000000000006,
+          -5.250042470413412,
+          13.73492611778677
+        ],
+        "min": [
+          125.9999999999999,
+          -10.749957529586405,
+          8.235073882213229
+        ]
+      },
+      "center_of_mass": [
+        131.5753725191705,
+        -7.999999999999761,
+        10.984999999999998
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 4,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 3
+      },
+      "faces": 5,
+      "kernel": {
+        "edges": 12,
+        "faces": 7,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 0.2013377185674734,
+      "material": "Default",
+      "name": "AdapterScrewR",
+      "vertices": 4,
+      "volume_mm3": 156.07575082749875
+    },
+    {
+      "area_mm2": 76.90318253484723,
+      "bbox": {
+        "max": [
+          129.50000000000009,
+          -4.500054053253665,
+          14.484917338835928
+        ],
+        "min": [
+          128.99999999999991,
+          -11.499945946746337,
+          7.48508266116407
+        ]
+      },
+      "center_of_mass": [
+        129.25,
+        -8.000000000000005,
+        10.985
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 4,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 2
+      },
+      "faces": 4,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 0.019634248601649078,
+      "material": "Default",
+      "name": "AdapterWasherBackR",
+      "vertices": 4,
+      "volume_mm3": 15.22034775321634
+    },
+    {
+      "area_mm2": 76.90318253484719,
+      "bbox": {
+        "max": [
+          136.00000000000009,
+          -4.500054053253664,
+          14.484917338835928
+        ],
+        "min": [
+          135.4999999999999,
+          -11.499945946746337,
+          7.485082661164074
+        ]
+      },
+      "center_of_mass": [
+        135.75,
+        -7.9999999999999964,
+        10.985000000000012
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 4,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 2
+      },
+      "faces": 4,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 0.019634248601649026,
+      "material": "Default",
+      "name": "AdapterWasherFrontR",
+      "vertices": 4,
+      "volume_mm3": 15.2203477532163
+    },
+    {
+      "area_mm2": 120.63321197651435,
+      "bbox": {
+        "max": [
+          138.4000000000001,
+          -4.800049420117638,
+          14.184914027970057
+        ],
+        "min": [
+          135.99999999999977,
+          -11.199950579882362,
+          7.785085972029943
+        ]
+      },
+      "center_of_mass": [
+        137.19999999999996,
+        -7.999999999999997,
+        10.984999999999998
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 4,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 2
+      },
+      "faces": 4,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 0.0746948996502097,
+      "material": "Default",
+      "name": "AdapterNutR",
+      "vertices": 4,
+      "volume_mm3": 57.90302298465868
+    }
+  ],
+  "body_count": 15,
+  "total": {
+    "area_mm2": 69343.22721836943,
+    "edges": 499,
+    "faces": 234,
+    "mass_g": 122.03866250546307,
+    "open_bodies_skipped": 0,
+    "vertices": 368,
+    "volume_mm3": 94603.61434532018
+  }
+}

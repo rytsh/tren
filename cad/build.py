@@ -23,8 +23,9 @@ CLI = os.environ.get(
 
 RAW = json.loads((ROOT / "params.json").read_text())
 UNITS = {"tread_taper": "", "curve_angle": "deg", "z_wheel": "", "pressure_ang": "deg",
-         "dbc_swing": "deg", "rd_z_gear": "", "rd_z_pin": "",
-         "rd_tilt": "deg"}
+         "rd_z_gear": "", "rd_z_pin": "",
+         "rd_tilt": "deg", "crank_phase": "deg", "lb_yaw": "deg", "lt_yaw": "deg",
+         "lb_stop_deg": "deg", "lt_stop_deg": "deg", "car_axle_swing": "deg"}
 P = {}          # name -> (value, comment)
 for group, items in RAW.items():
     if group.startswith("_"):
@@ -281,16 +282,19 @@ def curve_track(name="Curve"):
 # Test tekerleği: YZ düzleminde (u = yarıçap, v = eksenel) profil, Z etrafında revolve.
 # Arka yüz (flanş tarafı) z=0'da: baskı yüzeyi.
 # ---------------------------------------------------------------------------
-def wheel(name="Wheel"):
+def wheel(name="Wheel", flanged=True):
     R = "(wheel_d/2)"
     Rf = f"({R} + flange_h)"
-    pts = [
-        ("wheel_bore/2", "0 mm"),
+    rim = [
         (f"{Rf} - 0.4 mm", "0 mm"),
         (Rf, "0.4 mm"),
         (Rf, "0.4 mm + flange_tip_w"),
         (f"{R} + root_ch", "flange_t"),
         (R, "flange_t + root_ch"),
+    ] if flanged else [(f"{R} - 0.4 mm", "0 mm"), (f"{R} + flange_t * tread_taper", "0.4 mm")]
+    pts = [
+        ("wheel_bore/2", "0 mm"),
+        *rim,
         (f"{R} - (wheel_w - flange_t - root_ch) * tread_taper", "wheel_w"),
         (f"{R} - rim_t", "wheel_w"),
         (f"{R} - rim_t", "web_t"),
@@ -324,9 +328,10 @@ PLATE_YI = f"({PLATE_YO} - plate_t)"
 
 
 def frame(name="Frame", plen="plate_len", wb="wheelbase",
-          xms=(("F", "1 * xm_x"), ("B", "-1 * xm_x")), hole="m3_tap"):
+          xms=(("F", "1 * xm_x"), ("B", "-1 * xm_x")), hole="m3_tap", axles=None):
     """İç çerçeve. plen: levha boyu, wb: dingil mesafesi, xms: traversler (ad, X ifadesi),
-    hole: travers deliği (m3_tap: gövde vidası; m3_clear: boji pivotu)."""
+    hole: travers deliği (m3_tap: gövde vidası; m3_clear: boji pivotu), axles: [(ad, X)]
+    verilirse aks yuvaları buradan, yoksa ±wb/2."""
     cmds = []
     for s, nm in ((1, "L"), (-1, "R")):
         ycorner = PLATE_YI if s > 0 else f"-{PLATE_YO}"
@@ -345,8 +350,7 @@ def frame(name="Frame", plen="plate_len", wb="wheelbase",
         cmds.append(c("solid.cylinder", diameter=hole, height="xm_size",
                       base=[xx, "0 mm", "plate_above - xm_size"], axis="Z",
                       operation="cut", targets=[name], name=f"DeckHole{nm}"))
-    for s, nm in ((1, "F"), (-1, "B")):
-        x = f"{s} * {wb}/2"
+    for nm, x in (axles or [("F", f"1 * {wb}/2"), ("B", f"-1 * {wb}/2")]):
         cmds.append(c("solid.cylinder", diameter="6.5 mm", height=f"2 * {PLATE_YO} + 2 mm",
                       base=[x, f"-{PLATE_YO} - 1 mm", "0 mm"], axis="Y", operation="cut",
                       targets=[name], name=f"AxleBore{nm}"))
@@ -526,14 +530,20 @@ def worm(name="Worm"):
     ]
 
 
+LOCO_AXLES = [("F", "loco_ax_p"), ("B", "-loco_ax_p")]
+
+
 def motor_frame(name="Frame"):
-    """Faz 2 şasisi: test şasisi + motor bölmesi (ön perde, yan duvarlar, arka yatak)."""
-    cmds = frame(name)
+    """2-4-0 motor bojisi; bütün ölçüler bojinin iki aksı arasındaki merkeze göre.
+    Motor, silindir, kızak ve kollar bu şasiyle birlikte döner."""
+    cmds = frame(name, plen="lb_frame_l", axles=LOCO_AXLES,
+                 xms=(("F", "lb_cross_x"), ("B", "-lb_cross_x")))
     face = "motor_face_x"
     cmds += [
-        c("solid.box", length="bulk_t", width=f"2 * {PLATE_YO}", height="bulk_top - bulk_bottom",
-          corner=[face, f"-{PLATE_YO}", "bulk_bottom"], operation="join", targets=[name],
-          name="Bulkhead"),
+        c("solid.box", length="bulk_t", width=f"2 * {PLATE_YO}", height="fp_z - 0.5 mm - bulk_bottom",
+          corner=[face, f"-{PLATE_YO}", "bulk_bottom"], operation="join", targets=[name], name="BulkheadBase"),
+        c("solid.box", length="bulk_t", width="lb_bulk_w", height="bulk_top - fp_z + 1 mm",
+          corner=[face, "-lb_bulk_w/2", "fp_z - 1 mm"], operation="join", targets=[name], name="Bulkhead"),
     ]
     for s, nm in ((1, "L"), (-1, "R")):
         cmds.append(c("solid.box", length=f"{face} + bulk_t - saddle_x0", width="plate_t / 2",
@@ -542,8 +552,8 @@ def motor_frame(name="Frame"):
                               "plate_above"],
                       operation="join", targets=[name], name=f"MotorWall{nm}"))
     cmds += [
-        c("solid.box", length="saddle_len", width=f"2 * {PLATE_YI} + 1 mm", height="plate_above",
-          corner=["saddle_x0", f"-{PLATE_YI} - 0.5 mm", "0 mm"], operation="join",
+        c("solid.box", length="saddle_len", width=f"2 * {PLATE_YI} + 1 mm", height="plate_above - saddle_z0",
+          corner=["saddle_x0", f"-{PLATE_YI} - 0.5 mm", "saddle_z0"], operation="join",
           targets=[name], name="MotorSaddle"),
         c("solid.cylinder", diameter="motor_d + 0.3 mm", height=f"{face} - saddle_x0 + 1 mm",
           base=["saddle_x0 - 1 mm", "0 mm", "motor_z"], axis="X", operation="cut",
@@ -556,6 +566,14 @@ def motor_frame(name="Frame"):
         cmds.append(c("solid.cylinder", diameter="m25_clear", height="bulk_t + 2 mm",
                       base=[f"{face} - 1 mm", f"{s} * motor_hole_s/2", "motor_z"], axis="X",
                       operation="cut", targets=[name], name=f"MotorScrew{nm}"))
+    cmds += bogie_pivot_mount(name)
+    for sign, sn in ((1, "L"), (-1, "R")):
+        y = f"{sign} * ({PLATE_YO} - plate_t/2)"
+        cmds.append(box("lb_cross_x - 6 mm", "lb_cross_x + 6 mm", f"{y} - plate_t/2", f"{y} + plate_t/2",
+                        "plate_above - 0.5 mm", "lb_arm_z", "join", name, f"CarrierPad{sn}"))
+        for off, on in ((-3.2, "A"), (3.2, "B")):
+            cmds.append(vcyl("m3_tap", f"lb_cross_x + {off} mm", y, "plate_above", "lb_arm_z + 1 mm", "cut",
+                             name, f"CarrierTap{sn}{on}"))
     return cmds
 
 
@@ -581,40 +599,59 @@ def drive_assembly():
     cmds += [
         c("solid.move", bodies=["WormWheel"], translate=["0 mm", "0 mm", "-gear_w/2"]),
         c("solid.move", bodies=["WormWheel"], axis=[1, 0, 0], angle="-90 deg"),
-        c("solid.move", bodies=["WormWheel"], translate=["wheelbase/2", "0 mm", "0 mm"]),
+        c("solid.move", bodies=["WormWheel"], translate=["loco_ax_p", "0 mm", "0 mm"]),
         # Sonsuz vida: eksen Z -> +X, göbek motora bakar, aksın üstünde ortalanır
         c("solid.move", bodies=["Worm", "WormThread"], axis=[0, 1, 0], angle="90 deg"),
         c("solid.move", bodies=["Worm", "WormThread"],
-          translate=["wheelbase/2 - worm_len/2 - worm_hub_len", "0 mm", "motor_z"]),
+          translate=["loco_ax_p - worm_len/2 - worm_hub_len", "0 mm", "motor_z"]),
     ]
     return cmds
 
 
-def drive_on_track():
-    cmds = straight_track("Track") + drive_assembly() + wheel("Wheel")
-    xc = "track_len/2"
+def drive_on_track(crank=False):
+    """Motor bojisi tek başına, kendi aks ortası ray modülünün ortasında."""
+    under, movers = motor_bogie_unit()
+    return straight_track("Track") + under + [c("solid.move", bodies=movers,
+            translate=["track_len/2", "0 mm", AXLE_Z])]
+
+
+def motor_bogie_unit():
+    """Motor, iki aks, silindir taşıyıcısı ve kollar: birlikte döndürülen tek alt takım."""
+    cmds = drive_assembly()
     movers = ["Frame", "WormWheel", "Worm", "WormThread", "Motor", "MotorShaft"]
-    cmds.append(c("solid.move", bodies=movers, translate=[xc, "0 mm", AXLE_Z]))
     names = []
-    for k, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
-        nm = "Wheel" if k == 0 else f"Wheel ({k + 1})"
-        if k > 0:
-            cmds.append(c("solid.move", bodies=["Wheel"], copy=True))
-        names.append((nm, sx, sy))
-    for nm, sx, sy in names:
+    for an, ax in LOCO_AXLES:
+        proto = f"Wheel{an}"
+        cmds += loco_wheel(proto)
+        for sy in (1, -1):
+            nm = proto if sy > 0 else f"{proto} (2)"
+            if sy < 0:
+                cmds.append(c("solid.move", bodies=[proto], copy=True))
+            names.append((nm, ax, sy))
+    for nm, ax, sy in names:
         cmds.append(c("solid.move", bodies=[nm], axis=[1, 0, 0],
                       angle="-90 deg" if sy > 0 else "90 deg"))
+        phase = V["crank_phase"] + (0.0 if sy > 0 else -90.0)
+        cmds.append(c("solid.move", bodies=[nm], axis=[0, 1, 0], angle=f"{-phase:.4f} deg"))
         cmds.append(c("solid.move", bodies=[nm],
-                      translate=[f"{xc} + {sx} * wheelbase/2", f"{sy} * back_to_back/2", AXLE_Z]))
-    for sx, nm in ((1, "AxleF"), (-1, "AxleB")):
+                      translate=[ax, f"{sy} * back_to_back/2", "0 mm"]))
+    for an, ax in LOCO_AXLES:
+        nm = f"Axle{an}"
         cmds.append(c("solid.cylinder", diameter="axle_d", height="back_to_back + 2*wheel_w",
-                      base=[f"{xc} + {sx} * wheelbase/2", "-back_to_back/2 - wheel_w", AXLE_Z],
+                      base=[ax, "-back_to_back/2 - wheel_w", "0 mm"],
                       axis="Y", operation="new", body_name=nm, name=nm))
+        movers.append(nm)
+    movers += [n for n, _, _ in names]
     colors = [("Frame", "#202020"), ("WormWheel", "#d8b000"), ("Worm", "#909090"), ("WormThread", "#909090"),
               ("Motor", "#b0b8c0")] + [(n, "#c0201a") for n, _, _ in names]
     for b, col in colors:
         cmds.append(c("appearance.assign", bodies=[b], color=col))
-    return cmds
+    cmds += cylinder_carrier("Cylinders")
+    running, running_names = loco_running_gear()
+    cmds += running
+    cmds.append(c("appearance.assign", bodies=running_names, color=STEEL))
+    cmds.append(c("appearance.assign", bodies=["Cylinders"], color=BLACK))
+    return cmds, movers + ["Cylinders"] + running_names
 
 
 # ---------------------------------------------------------------------------
@@ -709,28 +746,34 @@ def splice_flange(body, front, pre):
 
 
 def loco_footplate_front(name="FootplateF"):
-    """Ön platform modülü: platform, ön tampon kirişi + tamponlar + kanca, silindirler,
-    şasiye bağlanan 2 dikme (M3, x=±xm_x), kazan ve kabin ön vida delikleri."""
+    """Sabit gövde platformu: silindirler ve kızaklar artık motor bojisindedir.
+    Motor ve ön araba için ayrı Z pimleri, motor açıklığı ve silindir süpürme kemerleri."""
     cmds = deck(name, "fp_split_x", L2, "loco_w/2", "beam_bot", [(L2, 1)], "FF")
     cmds += buffers(name, L2, 1, "FF")
     cmds.append(box(f"{L2} - 1 mm", f"{L2} + 4 mm", "-4 mm", "4 mm", "buf_z - 3 mm", "buf_z + 3 mm",
                     "join", name, "FFHook"))
-    for s, sn in ((1, "L"), (-1, "R")):
-        cmds.append(xcyl("cyl_d", "cyl_x0", "cyl_x0 + cyl_len", f"{s} * cyl_y", "cyl_z", "join",
-                         name, f"FFCyl{sn}"))
-    for s, sn in ((1, "F"), (-1, "B")):
-        cmds.append(vcyl("mount_boss_d", f"{s} * xm_x", "0 mm", "plate_above", "fp_z + 0.5 mm",
-                         "join", name, f"FFBoss{sn}"))
     cmds += splice_flange(name, True, "FF")
     cmds.append(box("fp_open_x0", "fp_open_x1", "-fp_open_w/2", "fp_open_w/2", "fp_z - 1 mm",
                     f"{FP_TOP} + 1 mm", "cut", name, "FFOpening"))
-    for s, sn in ((1, "F"), (-1, "B")):
-        cmds.append(vcyl("m3_clear", f"{s} * xm_x", "0 mm", "plate_above - 1 mm",
-                         f"{FP_TOP} + 1 mm", "cut", name, f"FFMount{sn}"))
+    for x, radius, angle, pre in (("lb_pivot_world", "lb_stop_r", "lb_stop_deg", "Drive"),
+                                  ("lt_pin_x", "10 mm", "lt_stop_deg", "Pilot")):
+        cmds.append(vcyl("m3_clear", x, "0 mm", "fp_z - 1 mm", f"{FP_TOP} + 1 mm", "cut", name, f"FF{pre}Pivot"))
+        cmds += yaw_slot(name, x, f"-({radius})" if pre == "Drive" else radius, angle, f"FF{pre}")
+    # Silindir ve taşıyıcının iki yöne salınımı: eteği bu bölgede platform altına kadar kaldır.
+    # Üst plaka ve gövde vida delikleri yerinde kalır; silindir üstü z=22, plaka altı z=26.
+    for sign, sn in ((1, "L"), (-1, "R")):
+        y0, y1 = ("loco_w/2 - valance_t - 1 mm", "loco_w/2 + 1 mm") if sign > 0 else (
+            "-loco_w/2 - 1 mm", "-loco_w/2 + valance_t + 1 mm")
+        cmds.append(box("lb_x + 20 mm", "lb_x + cyl_x0 + cyl_len + 12 mm", y0, y1,
+                        "fp_z - valance_h - 1 mm", "fp_z", "cut", name, f"FFCylinderArch{sn}"))
     pts = [(x, f"{s} * {y}") for x, y in (("boil_hole_xf", "boil_hole_y"),
                                            ("boil_hole_xr", "boil_hole_y"),
                                            ("cab_hole_xf", "cab_hole_y")) for s in (1, -1)]
     cmds += clear_holes(name, pts, "FF")
+    for x in ("tank_hole_x0", "tank_hole_x1"):
+        for sign in (1, -1):
+            cmds.append(vcyl("m3_clear", x, f"{sign} * tank_hole_y", "fp_z - 1 mm", f"{FP_TOP} + 1 mm",
+                             "cut", name, f"TankMount{x}{sign}"))
     return cmds
 
 
@@ -790,7 +833,8 @@ def boiler(name="Boiler"):
             y0, y1 = (f"boil_hole_y - rib_w/2", "skirt_w/2 - wall_t + 0.5 mm")
             if s < 0:
                 y0, y1 = f"-({y1})", f"-({y0})"
-            cmds.append(box(f"{hx} - 3.5 mm", f"{hx} + 4 mm", y0, y1, FP_TOP, f"{FP_TOP} + rib_h",
+            # alt yüz kazanın alt yüzünden 0.02 mm yukarıda: SolidCraft 0.30'da çakışık yüzle birleştirme çöküyor
+            cmds.append(box(f"{hx} - 3.5 mm", f"{hx} + 4 mm", y0, y1, f"{FP_TOP} + 0.02 mm", f"{FP_TOP} + rib_h",
                             "join", name, f"Rib{hx}{sn}"))
             cmds.append(vcyl("m3_tap", hx, f"{s} * boil_hole_y", FP_TOP, f"{FP_TOP} + rib_h", "cut",
                              name, f"RibTap{hx}{sn}"))
@@ -820,7 +864,7 @@ def fitting(name, x, prof, surf_d):
 
 
 def chimney(name="Chimney"):
-    top = "(loco_h - axle_h)"
+    top = "(loco_h - axle_h - chimney_shortening)"
     prof = [("0 mm", "seat_base"), ("chim_seat_d/2", "seat_base"), ("chim_seat_d/2", "chim_seat_top"),
             ("8 mm", "chim_seat_top + chim_seat_d/2 - 8 mm"), ("8 mm", f"{top} - 9 mm"),
             ("10.5 mm", f"{top} - 3 mm"), ("10.5 mm", top), ("chim_bore/2", top),
@@ -898,6 +942,58 @@ def cab(name="Cab"):
                          "cab_win_z", "cut", name, f"CabFrontWin{sn}"))
     cmds += side_ribs(name, ["cab_hole_xf", "cab_hole_xr"], "cab_hole_y", "(cab_w/2 - wall_t)",
                       FP_TOP, "cab_rib_h", "Cab")
+    # Çerçeveler pencereyi kapatmaz; dört ayrı çıta mevcut duvara 0.2 mm gömülür.
+    for sign, sn in ((1, "L"), (-1, "R")):
+        ya, yb = ("cab_w/2 - 0.2 mm", "cab_w/2 + cab_frame_t") if sign > 0 else (
+            "-cab_w/2 - cab_frame_t", "-cab_w/2 + 0.2 mm")
+        for x0, x1, z0, z1, tag in (
+            ("side_win_x0 - cab_frame_w", "side_win_x0", "side_win_z0 - cab_frame_w", "side_win_z1 + cab_frame_w", "Rear"),
+            ("side_win_x1", "side_win_x1 + cab_frame_w", "side_win_z0 - cab_frame_w", "side_win_z1 + cab_frame_w", "Front"),
+            ("side_win_x0", "side_win_x1", "side_win_z0 - cab_frame_w", "side_win_z0", "Sill"),
+            ("side_win_x0", "side_win_x1", "side_win_z1", "side_win_z1 + cab_frame_w", "Top"),
+        ):
+            cmds.append(box(x0, x1, ya, yb, z0, z1, "join", name, f"CabFrame{sn}{tag}"))
+    return cmds
+
+
+def side_tank(name="TankL", sign=1):
+    """Referans tank lokomotifine benzer yan depo: içi boş, alttan açık dekoratif kabuk.
+    Gövdeye iki M3 ile sökülerek bağlanır; döner alt takıma veya kazana sabitlenmez.
+    """
+    ya, yb = ("tank_y0", "tank_y1") if sign > 0 else ("-tank_y1", "-tank_y0")
+    v = V
+    cmds = [box("tank_x0", "tank_x1", ya, yb, FP_TOP, "tank_top", "new", name, f"{name}Blank")]
+    corners = [[x, sign*y, (v['fp_z']+v['fp_t']+v['tank_top'])/2]
+               for x in (v['tank_x0'], v['tank_x1']) for y in (v['tank_y0'], v['tank_y1'])]
+    cmds += [c("solid.fillet", body=name, edges=corners, radius="2 mm", name=f"{name}Corners"),
+             c("solid.shell", body=name, faces=[[(v['tank_x0']+v['tank_x1'])/2,
+                    sign*(v['tank_y0']+v['tank_y1'])/2,v['fp_z']+v['fp_t']]], thickness="tank_wall")]
+    for k,x in enumerate(("tank_hole_x0","tank_hole_x1")):
+        y0,y1 = ("tank_hole_y - 4 mm", "tank_y1 - tank_wall + 0.5 mm") if sign>0 else (
+            "-tank_y1 + tank_wall - 0.5 mm", "-tank_hole_y + 4 mm")
+        cmds += [box(f"{x} - 4 mm", f"{x} + 4 mm", y0, y1, FP_TOP, f"{FP_TOP} + 8 mm", "join", name, f"{name}Mount{k}"),
+                 vcyl("m3_tap", x, f"{sign} * tank_hole_y", f"{FP_TOP} - 1 mm", f"{FP_TOP} + 7 mm", "cut", name,
+                      f"{name}MountTap{k}")]
+    cmds += [vcyl("8 mm", "tank_cap_x", f"{sign} * (tank_y0 + tank_y1)/2", "tank_top - 0.5 mm", "tank_top + 1.5 mm",
+                  "join", name, f"{name}Filler"),
+             vcyl("6 mm", "tank_cap_x", f"{sign} * (tank_y0 + tank_y1)/2", "tank_top + 1 mm", "tank_top + 2 mm",
+                  "join", name, f"{name}FillerLid")]
+    # Alt süpürgelik ve üst bant, parçanın köşelerinde biten gerçek kabartmalar.
+    yo0,yo1 = ("tank_y1 - 0.2 mm","tank_y1 + 0.6 mm") if sign>0 else (
+        "-tank_y1 - 0.6 mm","-tank_y1 + 0.2 mm")
+    for z,tag in ((f"{FP_TOP} + 3 mm","Lower"),("tank_top - 5 mm","Upper")):
+        cmds.append(box("tank_x0 + 2 mm", "tank_x1 - 2 mm", yo0, yo1, z, f"({z}) + 1 mm", "join", name,
+                        f"{name}{tag}Band"))
+    # Gerçek tutamak: üç kısa ayak ve ekseni X olan tek çubuk, dış y=44.8.
+    for k, x in enumerate(("tank_x0 + 10 mm", "(tank_x0 + tank_x1)/2", "tank_x1 - 10 mm")):
+        ya,yb = ("tank_y1 - 0.5 mm","tank_y1 + 2.3 mm") if sign>0 else (
+            "-tank_y1 - 2.3 mm","-tank_y1 + 0.5 mm")
+        cmds.append(box(f"{x} - 1.2 mm", f"{x} + 1.2 mm", ya,yb, "tank_top - 15.2 mm", "tank_top - 12.8 mm",
+                        "join",name,f"{name}RailFoot{k}"))
+    ya,yb = ("tank_y1 + 1 mm","tank_y1 + 2.6 mm") if sign>0 else (
+        "-tank_y1 - 2.6 mm","-tank_y1 - 1 mm")
+    cmds.append(box("tank_x0 + 9 mm", "tank_x1 - 9 mm", ya,yb, "tank_top - 14.8 mm", "tank_top - 13.2 mm",
+                    "join", name, f"{name}Handrail"))
     return cmds
 
 
@@ -1026,7 +1122,8 @@ def tender_frame(name="TFrame"):
 def tender_deck(name="TDeck"):
     cmds = deck(name, f"-{T2}", T2, "t_w/2", "beam_bot", [(T2, 1), (f"-{T2}", -1)], "TD")
     cmds += buffers(name, T2, 1, "TDF") + buffers(name, f"-{T2}", -1, "TDB")
-    cmds += fork(name, T2, 1, "TDF") + fork(name, f"-{T2}", -1, "TDB")
+    # Önde lokomotif çeki kolu çatalı; arkada ilk 250 vagonun kancasına düşen halka (Faz 4d)
+    cmds += fork(name, T2, 1, "TDF") + ring_mount(name, f"-{T2}", -1, "TDB")
     for s, sn in ((1, "F"), (-1, "B")):
         cmds.append(vcyl("mount_boss_d", f"{s} * t_xm_x", "0 mm", "plate_above", "fp_z + 0.5 mm",
                          "join", name, f"TDBoss{sn}"))
@@ -1079,6 +1176,19 @@ C2 = "(c_len/2 - buf_len)"          # vagon tampon kirişi dış yüzü
 
 def bogie(name="Bogie"):
     return frame(name, plen="bogie_len", wb="bogie_wb", xms=(("C", "0 mm"),), hole="m3_clear")
+
+
+def single_axle_truck(name="Bogie"):
+    """Kısa iki akslı boji yerine tek akslı döner taşıyıcı. Aynı M3 platform pivotuna oturur.
+    Her uçta iki tekerlek; tüm vagonda dört tekerlek, iki aks, dört rulman.
+    Sınırlayıcı pim platformdaki kavisli yuva içinde ±10° yönlenir; süspansiyon değildir.
+    """
+    return frame(name, plen="car_axle_frame_l", xms=(("C", "0 mm"),), hole="m3_tap",
+                 axles=[("C", "0 mm")]) + [
+        box("xm_size/2 - 1 mm", "car_axle_stop_r + 2 mm", "-3 mm", "3 mm",
+            "plate_above - 2 mm", "plate_above", "join", name, "AxleTruckStopArm"),
+        vcyl("3 mm", "car_axle_stop_r", "0 mm", "plate_above - 0.5 mm", "plate_above + 6 mm",
+             "join", name, "AxleTruckStopPin")]
 
 
 def coach_deck(name="CDeck"):
@@ -1142,8 +1252,207 @@ def led_pad(body, x0, x1, z_crown, wall_in, R, pre):
 # --- Montajlar -----------------------------------------------------------------
 LOCO_BODY = [("FootplateF", loco_footplate_front), ("FootplateR", loco_footplate_rear),
              ("Boiler", boiler), ("Cab", cab), ("CabRoof", cab_roof), ("Chimney", chimney),
-             ("SteamDome", steam_dome), ("SandDome", sand_dome), ("SafetyValve", safety_valve)]
+             ("SteamDome", steam_dome), ("SandDome", sand_dome), ("SafetyValve", safety_valve),
+             ("TankL", lambda nm="TankL": side_tank(nm, 1)), ("TankR", lambda nm="TankR": side_tank(nm, -1))]
 BLACK, RED, BRASS = "#1b1b1b", "#c0201a", "#b8892c"
+STEEL = "#9aa3ab"
+
+
+# --- Motor bojisi kol mekanizması: tekerlek dış yüzünde krank göbeği + M2 krank pimi,
+# iki tekerleği bağlayan yan kol, ön krank piminden kroshede biyel ve piston kolu.
+# Sonsuz vida ön aksı tahrik eder; yan kol arka aksa kuvvet taşır. Biyel dekoratif pistonu sürer.
+# Yerel çerçeve: kol düzlemi XZ (+y dışa), x = 0 pim ekseni.
+WHEEL_OUT = "(back_to_back/2 + wheel_w)"
+SROD_Y0 = f"({WHEEL_OUT} + rod_gap)"
+MROD_Y0 = f"({SROD_Y0} + srod_t + rod_gap)"
+
+
+def loco_wheel(name="LocoWheel", flanged=True):
+    """Lokomotif tahrik tekerleği: standart tekerlek + dış yüzde krank_r'de krank göbeği (jant ile
+    göbek arasındaki çukuru doldurur) ve M2 krank pimi kılavuzu. flanged=False: orta aks için
+    flanşsız (R750'de üç rijit aks sıkışmasın; yuvarlanma yüzeyi aynı). Arka yüz yatakta basılır."""
+    return wheel(name, flanged) + [
+        vcyl("crank_boss_d", "crank_r", "0 mm", "web_t - 0.2 mm", "wheel_w", "join", name, f"{name}CrankBoss"),
+        vcyl("crank_tap", "crank_r", "0 mm", "wheel_w - crank_tap_depth", "wheel_w + 1 mm", "cut", name,
+             f"{name}CrankTap"),
+    ]
+
+
+def yaw_slot(body, xp, radius, angle, pre):
+    """Dönüş sınırlayıcı pimi için kavisli yuva; 0.2 mm pim/radyal montaj payı.
+    Parametreli kesiciler ±angle boyunca üst plakayı keser, en uç kesici nominal sınırı belirler."""
+    return [vcyl("3.4 mm", f"{xp} + {radius} * cos({angle} * {i}/8)",
+                 f"{radius} * sin({angle} * {i}/8)", "fp_z - 1 mm", f"{FP_TOP} + 2 mm",
+                 "cut", body, f"{pre}StopSlot{i + 8}") for i in range(-8, 9)]
+
+
+def bogie_pivot_mount(name):
+    """Motorun arkasında, bojinin kuyruğunda geniş baskı yatağı. Üstü platformdan 0.5 mm aşağıda;
+    M3 cıvata + pul + kontra somun dönmeyi tutar, sıkılıp kilitlenmez."""
+    return [
+        box("lb_pin_x - 8 mm", "lb_pin_x + 8 mm", f"-{PLATE_YI} - 0.5 mm", f"{PLATE_YI} + 0.5 mm",
+            "plate_above - 2 mm", "plate_above + 1 mm", "join", name, "BogiePivotBridge"),
+        vcyl("14 mm", "lb_pin_x", "0 mm", "plate_above", "lb_bearing_z", "join", name, "BogiePivotTower"),
+        box("lb_pin_x - lb_stop_r - 4 mm", "lb_pin_x + 8 mm", "-12 mm", "12 mm",
+            "lb_bearing_z - 2.5 mm", "lb_bearing_z", "join", name, "BogieThrustPlate"),
+        vcyl("m3_clear", "lb_pin_x", "0 mm", "plate_above - 3 mm", "lb_bearing_z + 1 mm", "cut", name,
+             "BogiePivotHole"),
+        vcyl("3 mm", "lb_pin_x - lb_stop_r", "0 mm", "lb_bearing_z - 0.5 mm", f"{FP_TOP} + 1 mm", "join", name,
+             "BogieStopPin"),
+    ]
+
+
+def cylinder_carrier(name="Cylinders"):
+    """İki silindir + kızaklar, motor bojisine dört M3 ile bağlanan tek parça taşıyıcı.
+    Yerel x=0 iki tahrik aksının ortasıdır. Sabit platforma bağlantısı YOK."""
+    cmds = [box("lb_cross_x - 6 mm", "lb_cross_x + 6 mm", "-lb_arm_y - lb_arm_w", "lb_arm_y + lb_arm_w",
+                "lb_arm_z", "lb_arm_z + lb_arm_t", "new", name, "CylinderCrossbar")]
+    for sign, sn in ((1, "L"), (-1, "R")):
+        ya, yb = ("lb_arm_y", "lb_arm_y + lb_arm_w") if sign > 0 else (
+            "-lb_arm_y - lb_arm_w", "-lb_arm_y")
+        cmds.append(box("lb_cross_x - 5 mm", "cyl_x0 + cyl_len", ya, yb, "lb_arm_z", "lb_arm_z + lb_arm_t",
+                        "join", name, f"CylinderArm{sn}"))
+        cmds.append(box("cyl_x0", "cyl_x0 + cyl_len", f"{sign} * cyl_y - cyl_d/2 + 2 mm",
+                        f"{sign} * cyl_y + cyl_d/2 - 2 mm", "cyl_z + cyl_d/2 - 2 mm", "lb_arm_z + 1 mm",
+                        "join", name, f"CylinderSaddle{sn}"))
+        cmds.append(xcyl("cyl_d", "cyl_x0", "cyl_x0 + cyl_len", f"{sign} * cyl_y", "cyl_z", "join", name,
+                         f"Cylinder{sn}"))
+        cmds.append(box("slide_x0", "cyl_x0 + 1 mm", f"{sign} * cyl_y - xh_w/2", f"{sign} * cyl_y + xh_w/2",
+                        "cyl_z + xh_h/2 + 0.4 mm", "cyl_z + xh_h/2 + 0.4 mm + slide_t", "join", name,
+                        f"CrossheadSlide{sn}"))
+        cmds.append(box("slide_x0", "slide_x0 + 3 mm", f"{sign} * cyl_y - xh_w/2", f"{sign} * cyl_y + xh_w/2",
+                        "cyl_z + xh_h/2 + 0.4 mm", "lb_arm_z + 0.5 mm", "join", name, f"SlideHanger{sn}"))
+        cmds.append(xcyl("prod_bore", "cyl_x0 - 1 mm", "cyl_x0 + prod_bore_depth", f"{sign} * cyl_y", "cyl_z",
+                         "cut", name, f"PistonGuide{sn}"))
+        # İki pad / taraf: çapraz kirişin uçları şasinin yan levhalarına oturur.
+        for off, on in ((-3.2, "A"), (3.2, "B")):
+            cmds.append(vcyl("m3_clear", f"lb_cross_x + {off} mm", f"{sign} * ({PLATE_YO} - plate_t/2)",
+                             "lb_arm_z - 1 mm", "lb_arm_z + lb_arm_t + 1 mm", "cut", name, f"CarrierHole{sn}{on}"))
+    return cmds
+
+
+def pilot_wheel(name="PilotWheel"):
+    """Küçük ön tekerlek; standart ray/aks ölçüleri aynı, yalnız yuvarlanma çapı 28 mm."""
+    cmds = wheel(name)
+    def scale_expr(value):
+        if isinstance(value, str):
+            return value.replace("wheel_d", "lt_wheel_d")
+        if isinstance(value, list):
+            return [scale_expr(v) for v in value]
+        if isinstance(value, dict):
+            return {k: scale_expr(v) for k, v in value.items()}
+        return value
+    return scale_expr(cmds)
+
+
+def pilot_frame(name="PilotFrame"):
+    """Tek akslı ön döner araba; x=0 pim, x=12 aks, kendi aks merkezi z=0.
+    Pim yatağı tekerleğin üstünde; iki yan levha ve dört rulman değil iki rulman."""
+    cmds = frame(name, plen="lt_frame_l", xms=(("P", "0 mm"),),
+                 axles=[("P", "0 mm")])
+    cmds += [c("solid.move", bodies=[name], translate=["lt_axle_x - lt_pin_x", "0 mm", "0 mm"])]
+    cmds += [box("-7 mm", "lt_axle_x - lt_pin_x + 6 mm", "-10 mm", "10 mm", "plate_above", "plate_above + 3 mm",
+                 "join", name, "PilotPivotBridge"),
+             vcyl("14 mm", "0 mm", "0 mm", "plate_above", "lb_bearing_z + (wheel_d - lt_wheel_d)/2",
+                  "join", name, "PilotPivotTower"),
+             box("-9 mm", "14 mm", "-10 mm", "10 mm", "lb_bearing_z + (wheel_d - lt_wheel_d)/2 - 2.5 mm",
+                 "lb_bearing_z + (wheel_d - lt_wheel_d)/2", "join", name, "PilotThrustPlate"),
+             vcyl("m3_clear", "0 mm", "0 mm", "plate_above - 1 mm", "lb_bearing_z + (wheel_d - lt_wheel_d)/2 + 1 mm",
+                  "cut", name, "PilotPivotHole"),
+             vcyl("3 mm", "10 mm", "0 mm", "lb_bearing_z + (wheel_d - lt_wheel_d)/2 - 0.5 mm",
+                  f"{FP_TOP} + (wheel_d - lt_wheel_d)/2 + 1 mm", "join", name, "PilotStopPin")]
+    return cmds
+
+
+def side_rod(name="SideRod"):
+    """Yan kol: motor bojisinin arka ve ön krank pimini bağlar; gözler x = 0, 2p. M2 geçiş
+    delikleri. Düz basılır (kalınlık z)."""
+    cmds = [box("0 mm", "2 * loco_ax_p", "-srod_w/2", "srod_w/2", "0 mm", "srod_t", "new", name, f"{name}Bar")]
+    for k, x in enumerate(("0 mm", "2 * loco_ax_p")):
+        cmds.append(vcyl("rod_eye_d", x, "0 mm", "0 mm", "srod_t", "join", name, f"{name}Eye{k}"))
+        cmds.append(vcyl("rod_hole", x, "0 mm", "-1 mm", "srod_t + 1 mm", "cut", name, f"{name}Hole{k}"))
+    return cmds
+
+
+def main_rod(name="MainRod"):
+    """Biyel: ön krank pimi (x = 0) → kroshed pimi (x = mrod_len). Ön krank piminde yan kolun
+    dışında durur. Düz basılır."""
+    return [
+        box("0 mm", "mrod_len", "-mrod_w/2", "mrod_w/2", "0 mm", "mrod_t", "new", name, f"{name}Bar"),
+        vcyl("rod_eye_d", "0 mm", "0 mm", "0 mm", "mrod_t", "join", name, f"{name}EyeA"),
+        vcyl("rod_eye_d - 1.5 mm", "mrod_len", "0 mm", "0 mm", "mrod_t", "join", name, f"{name}EyeB"),
+        vcyl("rod_hole", "0 mm", "0 mm", "-1 mm", "mrod_t + 1 mm", "cut", name, f"{name}HoleA"),
+        vcyl("rod_hole - 0.3 mm", "mrod_len", "0 mm", "-1 mm", "mrod_t + 1 mm", "cut", name, f"{name}HoleB"),
+    ]
+
+
+def crosshead(name="Crosshead"):
+    """Kroshed + piston kolu (tek parça). Kroshed merkezi orijinde, piston kolu +x'e uzanır,
+    arka yarıda biyel için yarık, Y ekseninde pim deliği. Yan yatırılıp basılır."""
+    return [
+        box("-xh_len/2", "xh_len/2", "-xh_w/2", "xh_w/2", "-xh_h/2", "xh_h/2", "new", name, f"{name}Block"),
+        xcyl("prod_d", "xh_len/2 - 0.5 mm", "xh_len/2 + prod_len", "0 mm", "0 mm", "join", name, f"{name}Rod"),
+        box("-xh_len/2 - 1 mm", "-xh_len/4 + rod_eye_d/2", "-xh_slot/2", "xh_slot/2", "-xh_h/2 - 1 mm", "xh_h/2 + 1 mm", "cut",
+            name, f"{name}Slot"),
+        c("solid.cylinder", diameter="xh_pin", height="xh_w + 2 mm", base=["-xh_len/4", "-xh_w/2 - 1 mm", "0 mm"],
+          axis="Y", operation="cut", targets=[name], name=f"{name}Pin"),
+    ]
+
+
+def rod_kinematics(phase_deg):
+    """Krank açısından (0 = pim önde, + yukarı, yandan +y'den bakınca) arka ve ön krank
+    pimleri, kroshed pimi X'i ve biyel açısı; değerler aks ekseninden mm."""
+    v = V
+    t = math.radians(phase_deg)
+    r, p = v["crank_r"], v["loco_ax_p"]
+    pins = [(ax + r * math.cos(t), r * math.sin(t)) for ax in (-p, p)]
+    mid = pins[1]
+    L, zc = v["mrod_len"], v["cyl_z"]
+    xh = mid[0] + math.sqrt(L * L - (zc - mid[1]) ** 2)
+    ang = math.degrees(math.atan2(zc - mid[1], xh - mid[0]))
+    return pins, xh, ang
+
+
+def loco_running_gear():
+    """Lokomotif yan kol takımı (iki taraf), araç yerel çerçevesinde. Sağ taraf 90° geride."""
+    v = V
+    cmds, names = [], []
+    for side, sn, dphase in ((1, "L", 0.0), (-1, "R", -90.0)):
+        pins, xh, ang = rod_kinematics(v["crank_phase"] + dphase)
+        rear, mid = pins[0], pins[1]
+        y_sr = v["back_to_back"] / 2 + v["wheel_w"] + v["rod_gap"]
+        y_mr = y_sr + v["srod_t"] + v["rod_gap"]
+        sr, mr, ch = f"SideRod{sn}", f"MainRod{sn}", f"Crosshead{sn}"
+        # Yan kol: XY'de çizildi (kalınlık +z) -> X etrafında döndür: kalınlık ±y dışa
+        cmds += side_rod(sr) + [
+            c("solid.move", bodies=[sr], axis=[1, 0, 0], angle="-90 deg" if side > 0 else "90 deg"),
+            c("solid.move", bodies=[sr], translate=[f"{rear[0]:.4f} mm", f"{side * y_sr:.4f} mm",
+                                                    f"{rear[1]:.4f} mm"])]
+        # Biyel: ön krank piminden kroshede (başka bir krank pimini çapraz geçmez)
+        cmds += main_rod(mr) + [
+            c("solid.move", bodies=[mr], axis=[1, 0, 0], angle="-90 deg" if side > 0 else "90 deg"),
+            c("solid.move", bodies=[mr], axis=[0, 1, 0], angle=f"{-ang:.4f} deg"),
+            c("solid.move", bodies=[mr], translate=[f"{mid[0]:.4f} mm", f"{side * y_mr:.4f} mm",
+                                                    f"{mid[1]:.4f} mm"])]
+        # Kroshed + piston kolu: pim biyel ucunda
+        cmds += crosshead(ch) + [
+            c("solid.move", bodies=[ch], translate=[f"{xh:.4f} mm + xh_len/4", f"{side} * cyl_y", "cyl_z"])]
+        # Krank pimleri (M2 vida; önde yan kol + biyel, arkada yalnız yan kol) ve başları
+        for k, (px, pz) in enumerate(pins):
+            pn = f"CrankPin{sn}{k}"
+            head_y = f"({MROD_Y0} + mrod_t)" if k == 1 else f"({SROD_Y0} + srod_t)"
+            h = f"({head_y} - {WHEEL_OUT})"
+            y0 = WHEEL_OUT if side > 0 else f"-{head_y}"
+            cmds.append(c("solid.cylinder", diameter="rod_hole - 0.3 mm", height=h,
+                          base=[f"{px:.4f} mm", y0, f"{pz:.4f} mm"], axis="Y", operation="new",
+                          body_name=pn, name=pn))
+            hy0 = head_y if side > 0 else f"-({head_y} + 0.8 mm)"
+            cmds.append(c("solid.cylinder", diameter="3.6 mm", height="0.8 mm",
+                          base=[f"{px:.4f} mm", hy0, f"{pz:.4f} mm"], axis="Y", operation="join",
+                          targets=[pn], name=f"{pn}Head"))
+            names.append(pn)
+        names += [sr, mr, ch]
+    return cmds, names
 
 
 def wheels_on(xc, axle_xs, start=0, first=True):
@@ -1181,22 +1490,45 @@ def tracks(copies):
 
 
 def loco_assembly():
-    cmds = drive_on_track()
+    cmds = tracks([1, -1])
     xc = "track_len/2"
-    for k, dx in enumerate((1, -1)):
-        cmds.append(c("solid.move", bodies=["Track"], copy=True))
-        cmds.append(c("solid.move", bodies=[f"Track ({k + 2})"],
-                      translate=[f"{dx} * track_len", "0 mm", "0 mm"]))
+    drive, drive_names = motor_bogie_unit()
+    cmds += drive
+    # Motor/silindir/kolların hepsi aynı Z pimi etrafında döner. Gövde bu grupta yok.
+    cmds += [c("solid.move", bodies=drive_names, translate=["-lb_pin_x", "0 mm", "0 mm"]),
+             c("solid.move", bodies=drive_names, axis=[0, 0, 1], angle="lb_yaw"),
+             c("solid.move", bodies=drive_names, translate=[f"{xc} + lb_pivot_world", "0 mm", AXLE_Z])]
+    pilot, pilot_names = pilot_unit()
+    cmds += pilot
+    cmds += [c("solid.move", bodies=pilot_names, axis=[0, 0, 1], angle="lt_yaw"),
+             c("solid.move", bodies=pilot_names, translate=[f"{xc} + lt_pin_x", "0 mm",
+                          f"{AXLE_Z} - (wheel_d - lt_wheel_d)/2"])]
     names = []
     for nm, fn in LOCO_BODY:
         cmds += fn(nm)
         names.append(nm)
     cmds.append(c("solid.move", bodies=names, translate=[xc, "0 mm", AXLE_Z]))
     for nm in names:
-        col = BRASS if nm in ("SteamDome", "SafetyValve") else BLACK
+        col = BRASS if nm == "SafetyValve" else RED if nm in ("FootplateF", "FootplateR") else "#292d30" if nm == "CabRoof" else BLACK
         cmds.append(c("appearance.assign", bodies=[nm], color=col))
+    cmds.append(c("appearance.assign", bodies=["Frame"], color=RED))
     return cmds + beam_colours(V["track_len"] / 2, [("FootplateF", V["loco_len"] / 2 - V["buf_len"]),
                                                      ("FootplateR", V["cab_x0"])])
+
+
+def pilot_unit():
+    cmds = pilot_frame("PilotFrame") + pilot_wheel("PilotWheelL") + pilot_wheel("PilotWheelR")
+    names = ["PilotFrame", "PilotWheelL", "PilotWheelR", "PilotAxle"]
+    for nm, sign in (("PilotWheelL", 1), ("PilotWheelR", -1)):
+        cmds += [c("solid.move", bodies=[nm], axis=[1, 0, 0], angle="-90 deg" if sign > 0 else "90 deg"),
+                 c("solid.move", bodies=[nm], translate=["lt_axle_x - lt_pin_x", f"{sign} * back_to_back/2", "0 mm"])]
+    cmds.append(c("solid.cylinder", diameter="axle_d", height="back_to_back + 2*wheel_w",
+                  base=["lt_axle_x - lt_pin_x", "-back_to_back/2 - wheel_w", "0 mm"], axis="Y",
+                  operation="new", body_name="PilotAxle", name="PilotAxle"))
+    cmds += [c("appearance.assign", bodies=["PilotWheelL", "PilotWheelR"], color=RED),
+             c("appearance.assign", bodies=["PilotFrame"], color=BLACK),
+             c("appearance.assign", bodies=["PilotAxle"], color=STEEL)]
+    return cmds, names
 
 
 def beam_colours(xc, beams):
@@ -1204,7 +1536,7 @@ def beam_colours(xc, beams):
     zb = V["beam_bot"] + 2 + az
     cmds = []
     for body, xf in beams:
-        cmds.append(c("appearance.assign", faces=[[xc + xf, 0, zb]], body=body, color=RED))
+        cmds.append(c("appearance.assign", faces=[[xc + xf, 20, zb]], body=body, color=RED))
     return cmds
 
 
@@ -1218,14 +1550,12 @@ def tender_assembly():
         cmds += fn(nm)
     movers = ["TFrame"] + [p for p, _ in parts]
     cmds.append(c("solid.move", bodies=movers, translate=[xc, "0 mm", AXLE_Z]))
-    # Arka çatalda tender–250 çeki kolu (86 mm): çatal pimi → ilk 250 vagonun ön pivotu
-    cmds += car_drawbar("KDrawbarT", "dbc_L_tender")
-    cmds += [c("solid.move", bodies=["KDrawbarT"], axis=[0, 0, 1], angle="180 deg"),
-             c("solid.move", bodies=["KDrawbarT"],
-               translate=[f"{xc} - ({T2} - fork_pin_in)", "0 mm", f"{AXLE_Z} + (fork_z0 + fork_z1)/2 - dbc_t/2"])]
+    # Arkada ilk 250 vagonun kancasına düşen halka
+    cmds += coupler_ring("KRingT") + place_rear_ring("KRingT", f"{xc} - {T2}")
+    cmds.append(c("solid.move", bodies=["KRingT"], translate=["0 mm", "0 mm", AXLE_Z]))
     cmds += [c("appearance.assign", bodies=["TFrame"], color="#202020"),
              c("appearance.assign", bodies=["TDeck", "TTank", "TLid"], color=BLACK),
-             c("appearance.assign", bodies=["KDrawbarT"], color="#d8b000")]
+             c("appearance.assign", bodies=["KRingT"], color="#d8b000")]
     cmds += beam_colours(V["track_len"] / 2, [("TDeck", V["t_len"] / 2), ("TDeck", -V["t_len"] / 2)])
     return cmds
 
@@ -1258,36 +1588,83 @@ REAR_DOWN = lambda b: [c("solid.move", bodies=[b], axis=[0, 1, 0], angle="-90 de
 ON_SIDE = lambda b: [c("solid.move", bodies=[b], axis=[1, 0, 0], angle="-90 deg")]
 
 
-# --- 250 vagon ailesi: ortak şasi + çeki kolu ---------------------------------------
+# --- 250 vagon ailesi: ortak şasi + kanca/halka ---------------------------------------
 # Yerel eksen: x araç boyu, y yan (+y sol, istasyon tarafı), z = 0 aks ekseni (diğer
 # araçlar gibi). docs/standart.md §1-2, params → car, coupler, car_family.
-# Bağlantı (Faz 4b): araçlar arası çeki kolu, platform altındaki pivotta döner; güç + veri
-# (TrenBus) gövde alın duvarındaki 4 pinli yuvadan ara kabloyla geçer.
+# Bağlantı (Faz 4d): her 250 vagonun önünde sabit kanca, arkasında menteşeli düşen halka
+# (tender arkasında da halka). Arkadaki araç itilince öndekinin halkası kancanın rampasından
+# kayıp dişin arkasına düşer; ayırmak için halka elle kaldırılır. Güç + veri (TrenBus) gövde
+# alın duvarındaki 4 pinli yuvadan ara kabloyla geçer.
 K2 = "(car_len/2)"                   # 250 vagon kiriş dış yüzü
-DBC_P = f"({K2} - dbc_pivot_in)"     # çeki kolu pivotu
-DBC_Z0, DBC_Z1 = "dbc_z", "(dbc_z + dbc_t)"
+CPL_ZT = "(car_beam_bot - cpl_fit)"  # kanca üstü, kiriş altında
+RING_PIN_Z = "(cpl_z + cpl_block_h/2)"
+EAR_YI = "(cpl_tongue_w/2 + 0.5 mm)"
+EAR_YO = f"({EAR_YI} + cpl_ear_t)"
+
+
+def _ux(xf, sx, u):
+    """Kirişten dışarı u mesafesindeki X (xf: kiriş dış yüzü, sx: dış yön)."""
+    return f"({xf} + {sx} * ({u}))"
+
+
+def _xs(xf, sx, u0, u1):
+    a, b = _ux(xf, sx, u0), _ux(xf, sx, u1)
+    return (a, b) if sx > 0 else (b, a)
+
+
+def hook_mount(body, xf, sx, pre, beam_bot="car_beam_bot"):
+    """Kanca vida göbeği (platform altında, M3 kılavuz). Kanca kirişi önden yaka, arkadan dudakla kavrar."""
+    x = _ux(xf, sx, "-cpl_screw_in")
+    return [vcyl("cpl_boss_d", x, "0 mm", beam_bot, "fp_z + 0.5 mm", "join", body, f"{pre}HookBoss"),
+            vcyl("m3_tap", x, "0 mm", f"{beam_bot} - 1 mm", f"{FP_TOP} - 1 mm", "cut", body, f"{pre}HookTap")]
+
+
+def ring_mount(body, xf, sx, pre):
+    """Halka mafsalı: platformdan inen iki kulak (pim deliği Y ekseninde), kuyruk tavanı (halka
+    yatayın altına sarkmaz) ve kirişte dil çentiği (halka elle kaldırılabilir)."""
+    cmds = []
+    for t, tn in ((1, "L"), (-1, "R")):
+        y0, y1 = (EAR_YI, EAR_YO) if t > 0 else (f"-{EAR_YO}", f"-{EAR_YI}")
+        cmds.append(box(*_xs(xf, sx, "-cpl_ear_in", "-beam_t + 0.5 mm"), y0, y1, "cpl_ear_bot", "fp_z + 0.5 mm",
+                        "join", body, f"{pre}RingEar{tn}"))
+    cmds.append(box(*_xs(xf, sx, "-cpl_ear_in", "-(cpl_pivot_in + 1 mm)"), f"-{EAR_YI} - 0.5 mm",
+                    f"{EAR_YI} + 0.5 mm", "cpl_slot_top", "fp_z + 0.5 mm", "join", body, f"{pre}RingStop"))
+    cmds.append(c("solid.cylinder", diameter="cpl_pin_d", height=f"2 * {EAR_YO} + 2 mm",
+                  base=[_ux(xf, sx, "-cpl_pivot_in"), f"-{EAR_YO} - 1 mm", RING_PIN_Z], axis="Y",
+                  operation="cut", targets=[body], name=f"{pre}RingPin"))
+    cmds.append(box(*_xs(xf, sx, "-beam_t - 1 mm", "1 mm"), "-(cpl_tongue_w/2 + 0.5 mm)",
+                    "cpl_tongue_w/2 + 0.5 mm", "cpl_ear_bot - 1 mm", "cpl_notch_top", "cut", body,
+                    f"{pre}RingNotch"))
+    return cmds
 
 
 def car_deck(name="KDeck"):
     """250 vagon platformu: levha, etekler, iki kiriş, boji pivot göbekleri, gövde delikleri,
-    iki uçta çeki kolu pivot göbeği (M3) ve kiriş altı kol çentiği, tampon pim delikleri,
-    TrenBus kablo geçişleri. Tamponlar ayrı basılır (car_buffer)."""
+    önde kanca vida göbeği, arkada halka mafsalı, tampon pim delikleri, TrenBus kablo geçişleri.
+    Tamponlar (car_buffer), kanca (coupler_hook) ve halka (coupler_ring) ayrı basılır."""
     cmds = deck(name, f"-{K2}", K2, "car_w/2", "car_beam_bot", [(K2, 1), (f"-{K2}", -1)], "KD")
+    cmds += hook_mount(name, K2, 1, "KDF") + ring_mount(name, f"-{K2}", -1, "KDB")
     for s, sn in ((1, "F"), (-1, "B")):
         cmds.append(vcyl("mount_boss_d", f"{s} * car_bogie_x", "0 mm", "plate_above", "fp_z + 0.5 mm",
                          "join", name, f"KDPivot{sn}"))
-        cmds.append(vcyl("m3_tap", f"{s} * car_bogie_x", "0 mm", "plate_above", f"{FP_TOP} - 1 mm",
-                         "cut", name, f"KDPivotTap{sn}"))
-        xp = f"{s} * {DBC_P}"
-        cmds.append(vcyl("dbc_boss_d", xp, "0 mm", DBC_Z1, "fp_z + 0.5 mm", "join", name, f"KDDbBoss{sn}"))
-        cmds.append(vcyl("m3_tap", xp, "0 mm", f"{DBC_Z1} - 1 mm", f"{FP_TOP} - 1 mm", "cut", name,
-                         f"KDDbTap{sn}"))
-        # Kiriş altından kol çentiği: kol ±dbc_swing salınır
+        # Tek akslı araba için yatay sınırlayıcı flanş. Merkez göbeğine bağlı; tekerlekler |y|>=20'de.
+        xp = f"{s} * car_bogie_x"
+        cmds.append(vcyl("28 mm", xp, "0 mm", "plate_above + 2 mm", "plate_above + 4 mm",
+                         "join", name, f"KDAxleStopFlange{sn}"))
+        cmds.append(vcyl("m3_clear", xp, "0 mm", "plate_above - 0.5 mm", f"{FP_TOP} + 1 mm",
+                         "cut", name, f"KDAxlePivotReopen{sn}"))
+        # Tek kapalı annüler profil: üst üste 17 silindir kesmek eş yüzeyli booleanda kırılgandı.
+        # Uçta pimin yarıçapını karşılayan 12° pay var; nominal hareket yaklaşık ±10°.
+        slot = []
+        for radius, indices in (("car_axle_stop_r + 1.8 mm", range(-8,9)),
+                                ("car_axle_stop_r - 1.8 mm", range(8,-9,-1))):
+            for i in indices:
+                a = f"(car_axle_swing + 12 deg) * {i}/8"
+                slot.append((f"{xp} + ({radius}) * cos({a})", f"({radius}) * sin({a})"))
+        cmds += [c("sketch.create", plane="XY", offset="plate_above + 1 mm", name=f"AxleSlot{sn}Sk"),
+                 poly(slot), c("sketch.solve"), c("sketch.finish"),
+                 c("solid.extrude", distance="6 mm", operation="cut", targets=[name], name=f"AxleStopSlot{sn}")]
         xf = f"{s} * {K2}"
-        x0, x1 = (f"{xf} - beam_t - 1 mm", f"{xf} + 1 mm") if s > 0 else (f"{xf} - 1 mm", f"{xf} + beam_t + 1 mm")
-        half = "(dbc_w/2 + dbc_pivot_in * tan(dbc_swing) + 1 mm)"
-        cmds.append(box(x0, x1, f"-{half}", half, "car_beam_bot - 1 mm", f"{DBC_Z1} + 0.5 mm", "cut", name,
-                        f"KDDbNotch{sn}"))
         for t, tn in ((1, "L"), (-1, "R")):
             cmds.append(xcyl("cbuf_hole_d", f"{xf} - {s} * (beam_t + 1 mm)", f"{xf} + {s} * 1 mm",
                              f"{t} * car_buf_y", "car_buf_z", "cut", name, f"KDBufHole{sn}{tn}")
@@ -1310,16 +1687,206 @@ def car_buffer(name="KBuffer"):
     ]
 
 
-def car_drawbar(name="KDrawbar", pitch="dbc_L_car"):
-    """250 vagon çeki kolu: iki uçta göz, M3 pim delikleri (yerel x = 0 ve x = pitch). Düz,
-    desteksiz basılır. pitch: dbc_L_car (250-250) veya dbc_L_tender (tender-250)."""
+def coupler_hook(name="KHook"):
+    """Kanca (kiriş dış yüzü x = 0, dışarı +x): sap, rampalı diş, halka cebi, kirişi önden saran
+    yaka ve arkadan dudak; platform altındaki göbeğe alttan M3×12. Yan profil XZ'de (çizim y = -z),
+    cpl_hook_w genişlikte simetrik. Yan yatırılıp desteksiz basılır."""
+    zb, zt = "(cpl_z - cpl_shank_t)", CPL_ZT
+    lip0, lip1 = "-(beam_t + cpl_fit)", "-(beam_t + cpl_fit + cpl_lip_t)"
+    pts = [("-cpl_hook_in", zb), ("cpl_hook_tip", zb), ("cpl_hook_tip", "cpl_z - cpl_tip_drop"),
+           ("cpl_tooth_u + cpl_tooth_top", "cpl_z + cpl_tooth_h"), ("cpl_tooth_u", "cpl_z + cpl_tooth_h"),
+           ("cpl_tooth_u", "cpl_z"), ("cpl_collar_u", "cpl_z"), ("cpl_collar_u", "cpl_collar_top"),
+           ("cpl_fit", "cpl_collar_top"), ("cpl_fit", zt), (lip0, zt), (lip0, "cpl_collar_top"),
+           (lip1, "cpl_collar_top"), (lip1, zt), ("-cpl_hook_in", zt)]
     return [
-        box("0 mm", pitch, "-dbc_w/2", "dbc_w/2", "0 mm", "dbc_t", "new", name, f"{name}Bar"),
-        vcyl("dbc_eye_d", "0 mm", "0 mm", "0 mm", "dbc_t", "join", name, f"{name}EyeA"),
-        vcyl("dbc_eye_d", pitch, "0 mm", "0 mm", "dbc_t", "join", name, f"{name}EyeB"),
-        vcyl("m3_clear + 0.2 mm", "0 mm", "0 mm", "-1 mm", "dbc_t + 1 mm", "cut", name, f"{name}HoleA"),
-        vcyl("m3_clear + 0.2 mm", pitch, "0 mm", "-1 mm", "dbc_t + 1 mm", "cut", name, f"{name}HoleB"),
+        c("sketch.create", plane="XZ", name=f"{name}Sk"),
+        poly([(u, f"-({z})") for u, z in pts]),
+        c("sketch.finish"),
+        c("solid.extrude", distance="cpl_hook_w", direction="symmetric", operation="new", body_name=name,
+          name=f"{name}Profile"),
+        vcyl("m3_clear", "-cpl_screw_in", "0 mm", f"{zb} - 1 mm", f"{zt} + 1 mm", "cut", name, f"{name}Screw"),
     ]
+
+
+def validate_adapter():
+    """Reject impossible parameter sets before any CAD commands are emitted."""
+    v = V
+    if not v['ka_height_min'] <= v['ka_height'] <= v['ka_height_max']:
+        raise ValueError('ka_height must lie inside ka_height_min..ka_height_max')
+    if v['ka_height_min'] >= v['ka_height_max']:
+        raise ValueError('Adapter needs a positive adjustment range')
+    if v['ka_bolt_pitch']/2 - 3.5 < v['cpl_hook_w']/2 + .4:
+        raise ValueError('M3 washer would strike the reference hook')
+    if v['ka_bolt_pitch']/2 + 3.5 > v['ka_stand_w']/2 - 2:
+        raise ValueError('Adapter needs 2 mm edge margin outside the M3 washers')
+    if v['ka_stand_x'] - 3.5 < v['cpl_fit']:
+        raise ValueError('M3 screw head would strike the vehicle beam')
+    if v['ka_bolt_l'] < v['ka_stand_t'] + v['ka_plate_t'] + v['ka_face_gap'] + 1 + 2.4 + 1:
+        raise ValueError('M3 screw is too short for the two plates, two washers and nut')
+    if v['ka_slot_z1'] + v['m3_clear']/2 + 2 > v['ka_stand_h']:
+        raise ValueError('Upper slot end needs 2 mm material above it')
+
+
+def adapter_base(name="AdapterBase"):
+    """Ön kancanın yerine takılan sökülebilir ayar ayağı; kiriş x=0, dışarı +x.
+
+    Gövdeye yeni delik açmaz. Eski kancanın M3 göbeği, yaka ve iç dudak konumları aynıdır.
+    Dikmede iki M3 uzun delik vardır; kartuş ray üstünden 26–38 mm ayarlanır.
+    Bu *proje içi* bağlantıdır, bir üreticinin kuplör yuvası olarak sunulmaz.
+    """
+    validate_adapter()
+    z0, zt = "cpl_z - cpl_shank_t", CPL_ZT
+    lip0, lip1 = "-(beam_t + cpl_fit + cpl_lip_t)", "-(beam_t + cpl_fit)"
+    cmds = [box("-cpl_hook_in", "ka_stand_x + ka_stand_t", "-cpl_hook_w/2", "cpl_hook_w/2",
+                z0, zt, "new", name, f"{name}Foot"),
+            box(lip0, lip1, "-cpl_hook_w/2", "cpl_hook_w/2", z0, "cpl_collar_top", "join", name,
+                f"{name}InnerLip"),
+            box("cpl_fit", "ka_stand_x + ka_stand_t", "-cpl_hook_w/2", "cpl_hook_w/2", z0,
+                "cpl_collar_top", "join", name, f"{name}BeamJaw"),
+            # En düşük ayarda M3 ekseni eski kanca tabanından aşağıdadır. Dikmeyi 2 mm kenar eti
+            # kalacak kadar aşağı uzat; aksi hâlde 26 mm ayarı malzemenin dışında kalırdı.
+            box("ka_stand_x", "ka_stand_x + ka_stand_t", "-ka_stand_w/2", "ka_stand_w/2",
+                "ka_slot_z0 - m3_clear/2 - 2 mm", "ka_stand_h", "join", name, f"{name}Adjuster"),
+            vcyl("m3_clear", "-cpl_screw_in", "0 mm", f"({z0}) - 1 mm", f"{zt} + 1 mm", "cut", name,
+                 f"{name}MountHole")]
+    for sign, sn in ((1, "L"), (-1, "R")):
+        y = f"{sign} * ka_bolt_pitch/2"
+        cmds += [box("ka_stand_x - 1 mm", "ka_stand_x + ka_stand_t + 1 mm", f"{y} - m3_clear/2",
+                     f"{y} + m3_clear/2", "ka_slot_z0", "ka_slot_z1", "cut", name, f"{name}Slot{sn}"),
+                 xcyl("m3_clear", "ka_stand_x - 1 mm", "ka_stand_x + ka_stand_t + 1 mm", y, "ka_slot_z0",
+                      "cut", name, f"{name}SlotBottom{sn}"),
+                 xcyl("m3_clear", "ka_stand_x - 1 mm", "ka_stand_x + ka_stand_t + 1 mm", y, "ka_slot_z1",
+                      "cut", name, f"{name}SlotTop{sn}")]
+    return cmds
+
+
+def adapter_head(name="AdapterHead"):
+    """Ayar ayağına iki yatay M3 ile takılan referans kartuş (OEM kuplörü değildir).
+    Karşı vagondaki kanca/halka ölçülene kadar kendi 8 mm kanca profilimizi taşır.
+    OEM kafaya özel bir yuva gerektiğinde yalnız bu kartuş değiştirilir.
+    """
+    validate_adapter()
+    plate0 = "ka_stand_x + ka_stand_t + ka_face_gap"
+    root = "ka_face_x - 0.5 mm"
+    pts = [(root, "ka_z - cpl_shank_t"), ("ka_tip_x", "ka_z - cpl_shank_t"),
+           ("ka_tip_x", "ka_z - cpl_tip_drop"), ("ka_tooth_x + cpl_tooth_top", "ka_z + cpl_tooth_h"),
+           ("ka_tooth_x", "ka_z + cpl_tooth_h"), ("ka_tooth_x", "ka_z"),
+           ("ka_stop_x", "ka_z"), ("ka_stop_x", "ka_z + cpl_tooth_h"), (root, "ka_z + cpl_tooth_h")]
+    cmds = [box(plate0, "ka_face_x", "-ka_stand_w/2", "ka_stand_w/2",
+                "ka_z - ka_plate_h/2", "ka_z + ka_plate_h/2", "new", name, f"{name}Backplate"),
+            c("sketch.create", plane="XZ", name=f"{name}HookSk"),
+            poly([(x, f"-({z})") for x, z in pts]), c("sketch.solve"), c("sketch.finish"),
+            c("solid.extrude", distance="cpl_hook_w", direction="symmetric", operation="join", targets=[name],
+              name=f"{name}ReferenceHook")]
+    for sign, sn in ((1, "L"), (-1, "R")):
+        cmds.append(xcyl("m3_clear", f"({plate0}) - 1 mm", "ka_face_x + 1 mm", f"{sign} * ka_bolt_pitch/2",
+                         "ka_z", "cut", name, f"{name}Bolt{sn}"))
+    return cmds
+
+
+def coupler_height_gauge(name="CouplerGauge"):
+    """Ray üstlerine oturan 24×68 taban, merkezi ölçüm direği ve ayarlanmış referans rafı.
+    Alt yüz ray üstü datumudur; kg_reading rafın *üst* yüzüdür. Raf raydan beslenmez.
+    Yüzde 24–42 mm arasındaki 1 mm aralıklı çizgiler ve her 5 mm'de büyük çentik bulunur.
+    Sayı kazınmaz: basılı ölçek takılmaz; kg_reading değeri dosya/JSON'dan okunur.
+    """
+    if not V['kg_min'] <= V['kg_reading'] <= V['kg_max']:
+        raise ValueError('kg_reading must lie inside the marked gauge range')
+    cmds = [box("-kg_base_l/2", "kg_base_l/2", "-kg_base_w/2", "kg_base_w/2", "0 mm", "kg_base_t",
+                "new", name, "GaugeBridge"),
+            box("-3 mm", "1 mm", "-10 mm", "10 mm", "kg_base_t - 0.5 mm", "kg_mast_h", "join", name,
+                "GaugeMast"),
+            box("0 mm", "12 mm", "-7 mm", "7 mm", "kg_reading - 3 mm", "kg_reading", "join", name,
+                "GaugeShelf")]
+    # Çizgiler mastarın iki kenarında, rafla temas etmeyen bölgede.
+    for h in range(int(V['kg_min']), int(V['kg_max']) + 1):
+        length = 5 if h % 5 == 0 else 3
+        for sign, sn in ((1, "L"), (-1, "R")):
+            y0, y1 = (f"10 mm - {length} mm", "11 mm") if sign > 0 else ("-11 mm", f"-10 mm + {length} mm")
+            cmds.append(box("0.5 mm", "2 mm", y0, y1, f"{h} mm - 0.2 mm", f"{h} mm + 0.2 mm", "cut", name,
+                            f"GaugeTick{h}{sn}"))
+    # İki uçtaki ray üzeri çentik sadece yerleştirme işareti: alt yüz düz kalır.
+    for sign, sn in ((1, "L"), (-1, "R")):
+        cmds.append(box("-kg_base_l/2 - 1 mm", "-kg_base_l/2 + 2 mm", f"{sign} * track_gauge/2 - 0.4 mm",
+                        f"{sign} * track_gauge/2 + 0.4 mm", "kg_base_t - 0.5 mm", "kg_base_t + 1 mm",
+                        "cut", name, f"GaugeRailMark{sn}"))
+    return cmds
+
+
+def adapter_review():
+    """Kontrol montajı: 250 platform, tamponlar, ayar ayağı ve referans kartuş.
+    Standart KHook yok: adaptör onun yerine geçer; karşı hazır kuplör geometrisi modellenmez.
+    """
+    cmds = car_deck("KDeck")
+    for k, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
+        nm = f"KBuffer{k}"
+        cmds += car_buffer(nm)
+        if sx < 0:
+            cmds.append(c("solid.move", bodies=[nm], axis=[0, 0, 1], angle="180 deg"))
+        cmds.append(c("solid.move", bodies=[nm], translate=[f"{sx} * {K2}", f"{sy} * car_buf_y", "car_buf_z"]))
+    cmds += adapter_base() + adapter_head()
+    hardware, hardware_names = adapter_hardware()
+    cmds += hardware
+    cmds.append(c("solid.move", bodies=["AdapterBase", "AdapterHead"] + hardware_names,
+                  translate=[K2, "0 mm", "0 mm"]))
+    cmds += [c("appearance.assign", bodies=["KDeck"] + [f"KBuffer{k}" for k in range(4)], color=BLACK),
+             c("appearance.assign", bodies=["AdapterBase"], color=STEEL),
+             c("appearance.assign", bodies=["AdapterHead"], color=BRASS)]
+    return cmds
+
+
+def adapter_hardware():
+    """İki M3×12 + 4 pul + 2 somun zarfı; dişler/somun altıgenleri modellenmez.
+    Boşluk denetimi için gerçekçi dış zarflar, Ø3 sap / Ø3.4 geçiş delikleri kullanılır.
+    Proje kancasından kalan alttaki M3×12 montaj vidası bu grupta değildir.
+    """
+    cmds, names = [], []
+    for sign, sn in ((1, "L"), (-1, "R")):
+        y = f"{sign} * ka_bolt_pitch/2"
+        screw, wa, wb, nut = (f"Adapter{p}{sn}" for p in ("Screw", "WasherBack", "WasherFront", "Nut"))
+        names += [screw, wa, wb, nut]
+        cmds += [xcyl("3 mm", "ka_stand_x - 0.5 mm", "ka_stand_x - 0.5 mm + ka_bolt_l", y, "ka_z",
+                       "new", screw, f"{screw}Shank"),
+                 xcyl("5.5 mm", "ka_stand_x - 3.5 mm", "ka_stand_x - 0.5 mm", y, "ka_z", "join", screw,
+                      f"{screw}Head")]
+        for nm, x0, x1, od in ((wa, "ka_stand_x - 0.5 mm", "ka_stand_x", "7 mm"),
+                                (wb, "ka_face_x", "ka_face_x + 0.5 mm", "7 mm"),
+                                (nut, "ka_face_x + 0.5 mm", "ka_face_x + 2.9 mm", "6.4 mm")):
+            cmds += [xcyl(od, x0, x1, y, "ka_z", "new", nm, f"{nm}Outer"),
+                     xcyl("3.2 mm", f"({x0}) - 0.1 mm", f"({x1}) + 0.1 mm", y, "ka_z", "cut", nm,
+                          f"{nm}Bore")]
+        cmds.append(c("appearance.assign", bodies=[screw, wa, wb, nut], color=STEEL))
+    return cmds, names
+
+
+def coupler_ring(name="KRing"):
+    """Düşen halka (kiriş dış yüzü x = 0, dışarı +x): kiriş altındaki çentikten geçen dil, içte
+    pim deliği ve kuyruk dayanağı olan mafsal bloğu, dışta kancayı alan çerçeve. Düz basılır."""
+    ro = "(cpl_ring_yi + cpl_ring_arm)"
+    ci, co = "cpl_ring_inner", "(cpl_ring_inner + cpl_ring_bar)"
+    n, tw, ch = "cpl_ring_neck", "(cpl_tongue_w/2)", "cpl_ring_ch"
+    outer = [("-cpl_tail_in", f"-{tw}"), (n, f"-{tw}"), (n, f"-{ro}"), (f"{co} - {ch}", f"-{ro}"),
+             (co, f"-({ro} - {ch})"), (co, f"{ro} - {ch}"), (f"{co} - {ch}", ro), (n, ro), (n, tw),
+             ("-cpl_tail_in", tw)]
+    inner = [(f"{n} + 3 mm", "cpl_ring_yi - 2 mm"), (f"{n} + 5 mm", "cpl_ring_yi"), (ci, "cpl_ring_yi"),
+             (ci, "-cpl_ring_yi"), (f"{n} + 5 mm", "-cpl_ring_yi"), (f"{n} + 3 mm", "-(cpl_ring_yi - 2 mm)")]
+    return [
+        c("sketch.create", plane="XY", offset="cpl_z", name=f"{name}Sk"),
+        poly(outer), poly(inner),
+        c("sketch.finish"),
+        c("solid.extrude", distance="cpl_ring_t", operation="new", body_name=name, name=f"{name}Frame"),
+        box("-cpl_tail_in", "-beam_t - 0.5 mm", f"-{tw}", tw, "cpl_z", "cpl_z + cpl_block_h", "join", name,
+            f"{name}Block"),
+        c("solid.cylinder", diameter="cpl_ring_hole", height="cpl_tongue_w + 2 mm",
+          base=["-cpl_pivot_in", f"-{tw} - 1 mm", RING_PIN_Z], axis="Y", operation="cut", targets=[name],
+          name=f"{name}Hole"),
+    ]
+
+
+def place_rear_ring(name, xf):
+    """Halkayı arka kirişe (dış yüzü xf, dış yön -x) yerleştir."""
+    return [c("solid.move", bodies=[name], axis=[0, 0, 1], angle="180 deg"),
+            c("solid.move", bodies=[name], translate=[xf, "0 mm", "0 mm"])]
 
 
 def bus_socket(body, xf, sx, pre):
@@ -1608,7 +2175,7 @@ def body250_assembly(body_fn, body, roof_fn, extra=()):
     cmds.append(c("solid.move", bodies=movers, translate=[xc, "0 mm", AXLE_Z]))
     cmds += [c("appearance.assign", bodies=["Bogie", "Bogie (2)"], color="#202020"),
              c("appearance.assign", bodies=["KDeck"] + [f"KBuffer{k}" for k in range(4)], color=BLACK),
-             c("appearance.assign", bodies=["KDrawbar"], color="#d8b000"),
+             c("appearance.assign", bodies=["KHook", "KRing"], color="#d8b000"),
              c("appearance.assign", bodies=["Roof250"], color="#8a8a8a")]
     return cmds
 
@@ -1827,17 +2394,28 @@ def sj_station(name="SjStation"):
 
 
 def car_underframe(xc, deck_fn=car_deck, deck_name="KDeck"):
-    """250 vagon alt takımı (boji ×2, tekerlek ×8, aks ×4, platform, tampon ×4, ön uçta öndeki
-    araca uzanan çeki kolu), dünyada araç merkezi xc'de. Dönüş: (komutlar, gövde adları)."""
+    """250 vagon alt takımı (tek akslı taşıyıcı ×2, tekerlek ×4, aks ×2, platform, tampon ×4, önde kanca, arkada
+    düşen halka), dünyada araç merkezi xc'de. Dönüş: (komutlar, gövde adları)."""
     bx = "car_bogie_x"
-    cmds = bogie("Bogie")
+    cmds = single_axle_truck("Bogie")
     cmds.append(c("solid.move", bodies=["Bogie"], copy=True))
-    w, _ = wheels_on(xc, [f"{bx} + bogie_wb/2", f"{bx} - bogie_wb/2", f"-{bx} + bogie_wb/2",
-                          f"-{bx} - bogie_wb/2"])
+    w, _ = wheels_on(xc, [bx, f"-{bx}"])
     cmds += w
     cmds += [c("solid.move", bodies=["Bogie"], translate=[bx, "0 mm", "0 mm"]),
              c("solid.move", bodies=["Bogie (2)"], translate=[f"-{bx}", "0 mm", "0 mm"])]
     cmds += deck_fn(deck_name)
+    pivot_hardware = []
+    for i, sign in enumerate((1,-1)):
+        xp = f"{sign} * {bx}"
+        screw, washer = f"AxlePivotScrew{i}", f"AxlePivotWasher{i}"
+        pivot_hardware += [screw,washer]
+        cmds += [vcyl("3 mm", xp, "0 mm", f"{FP_TOP} + 0.5 mm - 25 mm", f"{FP_TOP} + 0.5 mm",
+                       "new", screw, f"{screw}Shaft"),
+                 vcyl("5.5 mm", xp, "0 mm", f"{FP_TOP} + 0.5 mm", f"{FP_TOP} + 3.5 mm", "join", screw,
+                      f"{screw}Head"),
+                 vcyl("7 mm", xp, "0 mm", FP_TOP, f"{FP_TOP} + 0.5 mm", "new", washer, f"{washer}Outer"),
+                 vcyl("3.2 mm", xp, "0 mm", f"{FP_TOP} - 0.1 mm", f"{FP_TOP} + 0.6 mm", "cut", washer,
+                      f"{washer}Bore")]
     bufs = []
     for k, (s, t) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
         nm = f"KBuffer{k}"
@@ -1846,11 +2424,12 @@ def car_underframe(xc, deck_fn=car_deck, deck_name="KDeck"):
             cmds.append(c("solid.move", bodies=[nm], axis=[0, 0, 1], angle="180 deg"))
         cmds.append(c("solid.move", bodies=[nm], translate=[f"{s} * {K2}", f"{t} * car_buf_y", "car_buf_z"]))
         bufs.append(nm)
-    # Ön uç pivotunda çeki kolu (yerel x = 0 pivot): düz yolda öne, bir sonraki 250 vagonun
-    # arka pivotuna uzanır. Kolun üst yüzü pivot göbeğinin altına (pulla) oturur.
-    cmds += car_drawbar("KDrawbar")
-    cmds.append(c("solid.move", bodies=["KDrawbar"], translate=[DBC_P, "0 mm", DBC_Z0]))
-    movers = ["Bogie", "Bogie (2)", deck_name] + bufs + ["KDrawbar"]
+    # Önde kanca, arkada düşen halka (öndeki aracın halkası bu vagonun kancasına düşer)
+    cmds += coupler_hook("KHook")
+    cmds.append(c("solid.move", bodies=["KHook"], translate=[K2, "0 mm", "0 mm"]))
+    cmds += coupler_ring("KRing") + place_rear_ring("KRing", f"-{K2}")
+    cmds.append(c("appearance.assign", bodies=pivot_hardware, color=STEEL))
+    movers = ["Bogie", "Bogie (2)", deck_name] + bufs + ["KHook", "KRing"] + pivot_hardware
     return cmds, movers
 
 
@@ -1864,7 +2443,7 @@ def car250_underframe():
     cmds.append(c("solid.move", bodies=movers, translate=[xc, "0 mm", AXLE_Z]))
     cmds += [c("appearance.assign", bodies=["Bogie", "Bogie (2)"], color="#202020"),
              c("appearance.assign", bodies=["KDeck"] + [f"KBuffer{k}" for k in range(4)], color=BLACK),
-             c("appearance.assign", bodies=["KDrawbar"], color="#d8b000")]
+             c("appearance.assign", bodies=["KHook", "KRing"], color="#d8b000")]
     return cmds
 
 
@@ -1890,7 +2469,7 @@ def sarj_assembly():
              c("appearance.assign", bodies=["SjRoof"], color="#8a8a8a"),
              c("appearance.assign", bodies=["SjArm"], color=BRASS),
              c("appearance.assign", bodies=["SjStation"], color="#e9b824"),
-             c("appearance.assign", bodies=["KDrawbar"], color="#d8b000")]
+             c("appearance.assign", bodies=["KHook", "KRing"], color="#d8b000")]
     cmds += [c("appearance.assign", bodies=[f"KBuffer{k}" for k in range(4)], color=BLACK)]
     return cmds
 
@@ -1921,11 +2500,22 @@ PARTS = {
     "lok_kum_domu": (sand_dome, "SandDome", UPSIDE_DOWN("SandDome")),
     "lok_emniyet_ventili": (safety_valve, "SafetyValve", UPSIDE_DOWN("SafetyValve")),
     "ceki_kolu": (drawbar, "Drawbar", []),
+    "tekerlek_lok_d42": (loco_wheel, "LocoWheel", []),
+    # Orta flanşsız tekerlek artık kullanılmıyor (0-6-0 prototipi); dört büyük teker de flanşlı.
+    "tekerlek_on_d28": (pilot_wheel, "PilotWheel", []),
+    "lok_on_boji": (pilot_frame, "PilotFrame", ON_SIDE("PilotFrame")),
+    "lok_silindir_tasiyici": (cylinder_carrier, "Cylinders", UPSIDE_DOWN("Cylinders")),
+    "lok_yan_kol": (side_rod, "SideRod", []),
+    "lok_biyel": (main_rod, "MainRod", []),
+    "lok_kroshed": (crosshead, "Crosshead", ON_SIDE("Crosshead")),
     "tender_sasi": (tender_frame, "TFrame", ON_SIDE("TFrame")),
     "tender_platform": (tender_deck, "TDeck", UPSIDE_DOWN("TDeck")),
     "tender_depo": (tender_tank, "TTank", UPSIDE_DOWN("TTank")),
     "tender_kapak": (tender_lid, "TLid", []),
     "vagon_boji": (bogie, "Bogie", ON_SIDE("Bogie")),
+    "vagon_tek_aks_boji": (single_axle_truck, "Bogie", ON_SIDE("Bogie")),
+    "lok_yan_depo_sol": (lambda: side_tank("TankL", 1), "TankL", UPSIDE_DOWN("TankL")),
+    "lok_yan_depo_sag": (lambda: side_tank("TankR", -1), "TankR", UPSIDE_DOWN("TankR")),
     "vagon_platform": (coach_deck, "CDeck", UPSIDE_DOWN("CDeck")),
     "vagon_govde": (coach_body, "CBody", []),
     "vagon_cati": (coach_roof, "CRoof", ON_END("CRoof")),
@@ -1935,8 +2525,12 @@ PARTS = {
     # Faz 4: 250 vagon ailesi ortak parçaları + Şarj 250
     "vagon_platform_250": (car_deck, "KDeck", UPSIDE_DOWN("KDeck")),
     "tampon_250": (car_buffer, "KBuffer", ON_END("KBuffer")),
-    "ceki_kolu_250": (lambda: car_drawbar("KDrawbar", "dbc_L_car"), "KDrawbar", []),
-    "ceki_kolu_tender_250": (lambda: car_drawbar("KDrawbarT", "dbc_L_tender"), "KDrawbarT", []),
+    "kanca_250": (coupler_hook, "KHook", ON_SIDE("KHook")),
+    "halka_250": (coupler_ring, "KRing", []),
+    "kuplor_ayar_ayagi": (adapter_base, "AdapterBase", ON_SIDE("AdapterBase")),
+    "kuplor_referans_kartus": (adapter_head, "AdapterHead", ON_END("AdapterHead")),
+    "kuplor_yukseklik_mastari": (coupler_height_gauge, "CouplerGauge", []),
+    "kuplor_adapter_montaj": (adapter_review, None, None),
     "sarj_platform": (sj_deck, "SjDeck", UPSIDE_DOWN("SjDeck")),
     "sarj_govde": (sj_body, "SjBody", []),
     "sarj_cati": (sj_roof, "SjRoof", ON_END("SjRoof")),
@@ -1999,6 +2593,7 @@ def bed_drop(part, body, orient):
 # Site 3B görüntüleyicisi için; parts_manifest.py bunları basılacak parça listesine almaz.
 REVIEW_3MF = {"lokomotif_montaj": ("Track",), "tender_montaj": ("Track",),
               "vagon_montaj": ("Track",), "sarj250_montaj": ("Track", "SjStation"), "sasi250_montaj": ("Track",),
+              "kuplor_adapter_montaj": (),
               **{f"{m}250_montaj": ("Track",) for m in ("yolcu", "enerji", "ses", "gozlem", "radar")}}
 
 

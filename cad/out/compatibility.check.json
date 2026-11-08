@@ -1,0 +1,196 @@
+{
+  "status": "not_certified",
+  "wheel_profile_changed": false,
+  "reference": {
+    "nem310": "https://www.morop.org/images/NEM_register/NEM_E/nem310_en_2009_20111116.pdf",
+    "nem110": "https://www.morop.org/images/NEM_register/NEM_E/nem110_en_2009_20111116.pdf",
+    "edition": "2009 (2011-11-16)",
+    "scope": "45 mm table comparison only; NOT a manufacturer-specific LGB/PIKO fit test"
+  },
+  "scope_warning": "NEM 310G starts at 89 mm gauge; its letter G does not make it the 45 mm G-gauge standard.",
+  "scope_source": "https://www.morop.eu/downloads/nem/de/nem310g_d.pdf",
+  "dimensions": [
+    {
+      "symbol": "G",
+      "label": "Nominal track gauge",
+      "current_mm": 45.0,
+      "reference_mm": [
+        45,
+        45.3
+      ],
+      "within_reference": true
+    },
+    {
+      "symbol": "B",
+      "label": "Wheel back-to-back",
+      "current_mm": 40.0,
+      "reference_mm": [
+        41.8,
+        42.0
+      ],
+      "within_reference": false
+    },
+    {
+      "symbol": "N",
+      "label": "Wheel total width",
+      "current_mm": 7.5,
+      "reference_mm": [
+        4.4,
+        4.6
+      ],
+      "within_reference": false
+    },
+    {
+      "symbol": "D",
+      "label": "Nominal flange height",
+      "current_mm": 2.5,
+      "reference_mm": [
+        1.0,
+        1.6
+      ],
+      "within_reference": false
+    },
+    {
+      "symbol": "T_nominal",
+      "label": "Nominal flange parameter, not a measured guide-datum thickness",
+      "current_mm": 1.8,
+      "reference_mm": [
+        1.1,
+        1.3
+      ],
+      "within_reference": false
+    }
+  ],
+  "unverified": [
+    "K controlling dimension at its profile datum",
+    "flange/root profile shape and P datum",
+    "turnout check rails and frog depth",
+    "actual printed gauge/tolerances",
+    "named commercial coupler head and its height/attachment",
+    "R600 and S-curves",
+    "pulling a commercial wagon under load"
+  ],
+  "electrical": {
+    "direct_connection": false,
+    "note": "TrenBus is 6–8.4 V battery + CAN, not rail DC/DCC. No automatic interoperability."
+  },
+  "adapter": {
+    "mount": "250 car FRONT hook mount only, not tender rear or loco front",
+    "height_range_above_rail_mm": [
+      26.0,
+      38.0
+    ],
+    "reference_height_mm": 32.0,
+    "internal_bolt_pitch_mm": 16.0,
+    "manufacturer_head": null,
+    "note": "Optional replaceable reference hook, NOT an OEM socket or an LGB compatibility claim."
+  },
+  "adapter_cad": [
+    {
+      "height_mm": 26.0,
+      "overlaps": [],
+      "unchecked": [],
+      "head_bbox": {
+        "max": [
+          153.0,
+          14.000000000000004,
+          15.985
+        ],
+        "min": [
+          132.49999999999991,
+          -14.0,
+          -6.015000000000001
+        ]
+      },
+      "pairs_checked": 19
+    },
+    {
+      "height_mm": 32.0,
+      "overlaps": [],
+      "unchecked": [],
+      "head_bbox": {
+        "max": [
+          153.0,
+          14.000000000000004,
+          21.985
+        ],
+        "min": [
+          132.4999999999999,
+          -14.0,
+          -0.015000000000000568
+        ]
+      },
+      "pairs_checked": 19
+    },
+    {
+      "height_mm": 38.0,
+      "overlaps": [],
+      "unchecked": [],
+      "head_bbox": {
+        "max": [
+          153.0,
+          14.000000000000004,
+          27.985
+        ],
+        "min": [
+          132.49999999999991,
+          -14.0,
+          5.984999999999999
+        ]
+      },
+      "pairs_checked": 19
+    },
+    {
+      "part": "base_mount",
+      "overlaps": [],
+      "unchecked": []
+    }
+  ],
+  "gauge_parameters": [
+    {
+      "reading_mm": 26.0,
+      "volume_mm3": 8928.799999998324,
+      "expected_volume_mm3": 8928.799999999985,
+      "center_of_mass": [
+        -0.06734387599767593,
+        -5.360687685779162e-13,
+        12.270652271298106
+      ],
+      "expected_center_of_mass": [
+        -0.06734387599677712,
+        -2.5465199740528678e-17,
+        12.270652271301886
+      ]
+    },
+    {
+      "reading_mm": 32.0,
+      "volume_mm3": 8928.799999988534,
+      "expected_volume_mm3": 8928.799999999981,
+      "center_of_mass": [
+        -0.06734387599534025,
+        9.09959759984235e-13,
+        12.58021234655201
+      ],
+      "expected_center_of_mass": [
+        -0.06734387599677694,
+        -2.5465199740528687e-17,
+        12.580212346563968
+      ]
+    },
+    {
+      "reading_mm": 38.0,
+      "volume_mm3": 8929.599999995104,
+      "expected_volume_mm3": 8929.599999999982,
+      "center_of_mass": [
+        -0.06720345816436776,
+        -6.758410219079165e-14,
+        12.89174431105456
+      ],
+      "expected_center_of_mass": [
+        -0.06720345816162265,
+        -2.546291832145141e-17,
+        12.89174431105541
+      ]
+    }
+  ]
+}

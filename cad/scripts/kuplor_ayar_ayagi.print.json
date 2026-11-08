@@ -1,0 +1,31 @@
+{
+ "commands": [
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "AdapterBase"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "-90 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "AdapterBase"
+    ],
+    "translate": [
+     "3.7500 mm",
+     "-13.1425 mm",
+     "14.0000 mm"
+    ]
+   }
+  }
+ ]
+}

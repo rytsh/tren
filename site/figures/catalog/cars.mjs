@@ -1,4 +1,4 @@
-// The 250 mm car family (docs/standart.md): one shared underframe with two bogies, a drawbar and two TrenBus sockets,
+// The 250 mm car family: one shared underframe with two single-axle yaw trucks, hook/ring and two TrenBus sockets,
 // and six bodies. Explanatory catalog drawings, not production geometry. Lit parts carry classes
 // (tc-glass, tc-lamp, tc-led, tc-glow) so the page can switch them on with `.tcat.lit`.
 import * as k from "../../anatomy/kit/iso-kit.mjs";
@@ -6,7 +6,7 @@ import * as G from "../../anatomy/kit/lathe.mjs";
 import { scene } from "../common.mjs";
 
 // heights from the rail top: underframe top 51, cantrail 121, roof crown 133 (≤ 135, docs/standart.md)
-export const CAR = { half: 45, x0: -118, x1: 118, beam: 125, bogie: 75, wb: 48, z0: 51, side: 121, crown: 133 };
+export const CAR = { half: 45, x0: -118, x1: 118, beam: 125, bogie: 75, z0: 51, side: 121, crown: 133 };
 
 const alongX = (o) => G.frameOf(o, [1, 0, 0], [0, 1, 0], [0, 0, 1]);
 const alongZ = (o) => G.frameOf(o, [0, 0, 1], [1, 0, 0], [0, 1, 0]);
@@ -22,11 +22,10 @@ export function makeCar(api, kind) {
   const C = CAR;
   const glow = [];
 
-  // ── underframe: bogies, frame, beams, drawbar ──
+  // ── underframe: one axle at each end, not two four-wheel bogies ──
   for (const bx of [-C.bogie, C.bogie]) {
-    for (const x of [bx - C.wb / 2, bx + C.wb / 2]) wheelset(Sc, x, { spokes: 8, prefix: "bogie.wheel" });
-    for (const y of [-19, 13]) box("bogie.side", [bx - 32, y, Z(-9)], [bx + 32, y + 6, Z(11)], { tone: "hi" }, { r: 2, extra: y > 0 ? Ln([bx - 24, bx + 24].map((x) => circleY(P, y + 6, x, AXLE_H, 4.5)).join("") + rectY(P, y + 6, bx - 10, bx + 10, Z(-6), Z(8), 2), { tone: "mid" }) + Dots([bx - 28, bx - 14, bx + 14, bx + 28].map((x) => at([x, y + 6, Z(7)])), { size: 0.45, tone: "hi" }) : "" });
-    for (const x of [bx - 24, bx + 24]) box("bogie.axlebox", [x - 5, 19, AXLE_H - 5], [x + 5, 21.5, AXLE_H + 5], { tone: "hi" }, { r: 0.8, steps: 2 });
+    wheelset(Sc, bx, { spokes: 8, prefix: "axletruck.wheel" });
+    for (const y of [-19, 13]) box("axletruck.side", [bx - 14, y, Z(-10)], [bx + 14, y + 6, Z(12)], { tone: "hi" }, { r: 1, extra: y > 0 ? Ln(circleY(P, y + 6, bx, AXLE_H, 4.5), { tone: "mid" }) : "" });
     box("bogie.bolster", [bx - 5, -13, Z(5)], [bx + 5, 13, Z(11)], { tone: "hi" }, { r: 0.6 });
     disc("bogie.pivot", alongZ([bx, 0, 0]), Z(11), Z(26), 4, { tone: "hi" });
   }
@@ -47,17 +46,18 @@ export function makeCar(api, kind) {
       disc("buffer.rod", F, 4.5, 5.2, 2.6, { tone: "hi" });
       disc("buffer.head", F, 5.2, 6.8, 6.4, { tone: "hi" }, { bevel: 0.4 });
     }
-    // drawbar: on the front pivot under the deck, out through the beam notch to the eye; the rear end carries only
-    // the boss the next car's drawbar pins to. TrenBus socket on the body end wall (4 pins, the jumper plugs in).
-    const zb = Z(16);
+    // coupler: a short fixed hook under the front beam, a drop ring hinged under the rear beam (cad kanca_250 /
+    // halka_250). TrenBus socket on the body end wall (4 pins, the jumper plugs in).
     if (sign > 0) {
-      box("drawbar", [face - 38, -4, zb], [face + 34, 4, zb + 5.5], { tone: "hi", className: "tc-signal" }, {
-        r: 0.6, steps: 2,
-        extra: Dots([at([face + 30, 0, zb + 5.5])], { size: 0.9, tone: "hi" }),
-      });
-      disc("drawbar.eye", alongZ([face + 34, 0, 0]), zb, zb + 5.5, 5, { tone: "hi", className: "tc-signal" }, { extra: `<path class="tc-hole" d="${k.ring(face + 34, 0, 1.7, zb + 5.5, P, 20)}"/>` });
+      box("hook.shank", [face - 2, -4, Z(7)], [face + 22, 4, Z(11)], { tone: "hi", className: "tc-signal" }, { r: 0.5, steps: 2 });
+      box("hook.tooth", [face + 12, -4, Z(11)], [face + 14, 4, Z(15)], { tone: "hi", className: "tc-signal" }, { r: 0.3, steps: 2 });
+    } else {
+      box("ring.block", [face + 4, -3.5, Z(11)], [face + 14, 3.5, Z(17)], { tone: "hi" }, { r: 0.4, steps: 2 });
+      box("ring.tongue", [face - 10, -3.5, Z(11)], [face + 4, 3.5, Z(14)], { tone: "hi", className: "tc-signal" }, { r: 0.4, steps: 2 });
+      for (const y of [-1, 1]) box("ring.arm", [face - 31, y > 0 ? 15 : -18, Z(11)], [face - 10, y > 0 ? 18 : -15, Z(14)], { tone: "hi", className: "tc-signal" }, { r: 0.4, steps: 2 });
+      box("ring.bar", [face - 31, -18, Z(11)], [face - 28, 18, Z(14)], { tone: "hi", className: "tc-signal" }, { r: 0.6, steps: 2 });
+      box("ring.neck", [face - 13, -18, Z(11)], [face - 10, 18, Z(14)], { tone: "hi", className: "tc-signal" }, { r: 0.4, steps: 2 });
     }
-    disc("drawbar.boss", alongZ([face - sign * 38, 0, 0]), zb + 5.5, Z(26), 4.5, { tone: "hi" });
   }
 
   // ── body ──
@@ -101,7 +101,7 @@ export function makeCar(api, kind) {
     handles([-99, -117 + 0, 99, 117].filter((x) => Math.abs(x) < 118));
     steps([-108, 108]);
     xs.forEach((x) => glowAt([x, C.half, Z(74)], 22));
-    label = "Yolcu 250: sekiz pencereli, iki kapılı yolcu vagonu; çatı altında LED şerit, iki bojide kırmızı tekerlekler, önde çeki kolu.";
+    label = "Yolcu 250: sekiz pencereli, iki kapılı yolcu vagonu; her uçta tek aks, toplam dört tekerlek, önde kanca, arkada düşen halka.";
   } else if (kind === "enerji") {
     const ribs = Ln(Array.from({ length: 11 }, (_, i) => C.x0 + 10 + i * 21.6).map((x) => k.pathOf([at([x, C.half, C.z0 + 3]), at([x, C.half, Z(96)])])).join(""), { tone: "mid" });
     const louvres = Ln([-60, 60].map((cx) => Array.from({ length: 6 }, (_, i) => k.pathOf([at([cx - 16, C.half, Z(54) + i * 5]), at([cx + 16, C.half, Z(54) + i * 5])])).join("")).join(""), { tone: "hi" }) + Ln([-60, 60].map((cx) => rectY(P, C.half, cx - 18, cx + 18, Z(51), Z(82), 1.5)).join(""), { tone: "mid" });

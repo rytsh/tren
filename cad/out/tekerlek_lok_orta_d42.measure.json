@@ -1,0 +1,54 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 4443.651343424661,
+      "bbox": {
+        "max": [
+          21.08987735199085,
+          21.090000000000003,
+          7.500075544383156
+        ],
+        "min": [
+          -21.089877351990847,
+          -21.09,
+          -1.0214051826551441e-15
+        ]
+      },
+      "center_of_mass": [
+        0.17493163088054775,
+        7.621291799024914e-7,
+        2.9848219034067967
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 16,
+      "face_types": {
+        "cone": 2,
+        "cylinder": 5,
+        "plane": 6
+      },
+      "faces": 13,
+      "kernel": {
+        "edges": 60,
+        "faces": 26,
+        "shells": 1,
+        "vertices": 39
+      },
+      "mass_g": 9.249440622060185,
+      "material": "Default",
+      "name": "LocoWheelM",
+      "vertices": 14,
+      "volume_mm3": 7170.10900934898
+    }
+  ],
+  "body_count": 1,
+  "total": {
+    "area_mm2": 4443.651343424661,
+    "edges": 16,
+    "faces": 13,
+    "mass_g": 9.249440622060185,
+    "open_bodies_skipped": 0,
+    "vertices": 14,
+    "volume_mm3": 7170.10900934898
+  }
+}

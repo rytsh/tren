@@ -3,7 +3,7 @@
   {
    "command": "file.export",
    "params": {
-    "path": "\\\\wsl.localhost\\Ubuntu\\home\\ray\\repo\\tren\\cad\\out\\3mf\\lokomotif_montaj.3mf",
+    "path": "/Users/rytsh/repo/tren/cad/out/3mf/lokomotif_montaj.3mf",
     "format": "3mf",
     "bodies": [
      "Frame",
@@ -12,12 +12,27 @@
      "WormThread",
      "Motor",
      "MotorShaft",
-     "Wheel",
-     "Wheel (2)",
-     "Wheel (3)",
-     "Wheel (4)",
+     "WheelF",
+     "WheelF (2)",
+     "WheelB",
+     "WheelB (2)",
      "AxleF",
      "AxleB",
+     "Cylinders",
+     "SideRodL",
+     "MainRodL",
+     "CrossheadL",
+     "CrankPinL0",
+     "CrankPinL1",
+     "SideRodR",
+     "MainRodR",
+     "CrossheadR",
+     "CrankPinR0",
+     "CrankPinR1",
+     "PilotFrame",
+     "PilotWheelL",
+     "PilotWheelR",
+     "PilotAxle",
      "FootplateF",
      "FootplateR",
      "Boiler",
@@ -26,7 +41,9 @@
      "Chimney",
      "SteamDome",
      "SandDome",
-     "SafetyValve"
+     "SafetyValve",
+     "TankL",
+     "TankR"
     ]
    }
   }

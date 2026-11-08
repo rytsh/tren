@@ -1,0 +1,17 @@
+{
+ "commands": [
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "KRing"
+    ],
+    "translate": [
+     "-8.5000 mm",
+     "-0.0000 mm",
+     "-11.0000 mm"
+    ]
+   }
+  }
+ ]
+}

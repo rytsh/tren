@@ -1,0 +1,62 @@
+{
+  "axles": 2,
+  "wheels": 4,
+  "bearings": 4,
+  "axle_centres_mm": [
+    -75.0,
+    75.0
+  ],
+  "wheelbase_mm": 150.0,
+  "radius_mm": 750.0,
+  "truck_yaw_deg": [
+    -5.739170477266787,
+    5.739170477266787
+  ],
+  "limit_deg": 10.0,
+  "estimated_geometric_stop_deg": 12.405931773139539,
+  "note": "Yaw clearance only. No independent suspension, no physical R750/S-curve test.",
+  "cad": [
+    {
+      "pose": "straight",
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 10
+    },
+    {
+      "pose": "R750",
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 14
+    },
+    {
+      "pose": "R-750",
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 14
+    },
+    {
+      "pose": "left_limits",
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 14
+    },
+    {
+      "pose": "right_limits",
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 14
+    },
+    {
+      "pose": "left_reserve",
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 14
+    },
+    {
+      "pose": "right_reserve",
+      "overlaps": [],
+      "unchecked": [],
+      "pairs_checked": 14
+    }
+  ]
+}

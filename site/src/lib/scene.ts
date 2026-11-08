@@ -112,6 +112,41 @@ function stowArm(body: THREE.Object3D, arm: { mesh: string; x: number; y: number
   pivot.rotation.y = THREE.MathUtils.degToRad(arm.swing);
 }
 
+/** Geometry is already in vehicle coordinates. Reparent without changing its straight pose. */
+function groupLocoBogies(body: THREE.Object3D, geo: VehicleGeometry) {
+  if (!geo.articulated) return null;
+  const drive = new THREE.Group(), pilot = new THREE.Group();
+  drive.position.x = geo.articulated.drivePin;
+  pilot.position.x = geo.articulated.pilotPin;
+  const fixed = new Set(["FootplateF", "FootplateR", "Boiler", "Cab", "CabRoof", "Chimney", "SteamDome", "SandDome", "SafetyValve", "TankL", "TankR"]);
+  for (const mesh of [...body.children]) {
+    if (fixed.has(mesh.name)) continue;
+    const group = mesh.name.startsWith("Pilot") ? pilot : drive;
+    mesh.position.x -= group.position.x;
+    group.add(mesh);
+  }
+  body.add(drive, pilot);
+  return { drive, pilot };
+}
+
+/** Two independent single-axle trucks, each centred directly on its axle. */
+function groupCarAxles(body: THREE.Object3D, geo: VehicleGeometry) {
+  if (!geo.singleAxleTrucks) return null;
+  return geo.singleAxleTrucks.centres.map((x, i) => {
+    const group = new THREE.Group();
+    group.position.x = x;
+    const names = i === 0 ? ["Bogie", "Wheel", "Wheel (2)", "Axle0", "AxlePivotScrew0"] : ["Bogie (2)", "Wheel (3)", "Wheel (4)", "Axle1", "AxlePivotScrew1"];
+    for (const name of names) {
+      const mesh = body.getObjectByName(name);
+      if (!mesh) continue;
+      mesh.position.x -= x;
+      group.add(mesh);
+    }
+    body.add(group);
+    return group;
+  });
+}
+
 export interface SceneOptions {
   canvas: HTMLCanvasElement;
   onPick?: (id: number | null) => void;
@@ -284,6 +319,8 @@ export class TrackScene {
       const body = template.clone(true);
       car.add(body);
       if (geo.arm) stowArm(body, geo.arm);
+      car.userData.bogies = groupLocoBogies(body, geo);
+      car.userData.axleTrucks = groupCarAxles(body, geo);
       car.userData.geo = geo;
       this.train.add(car);
       vehicles.push(car);
@@ -420,11 +457,14 @@ export class TrackScene {
       }
       return pointAlong(this.pieces[this.pieces.length - 1], 1);
     };
-    const put = (obj: THREE.Object3D, s0: number, s1: number) => {
+    const put = (obj: THREE.Object3D, s0: number, s1: number, localMid = 0) => {
       const a = at(s0);
       const b = at(s1);
       obj.position.set((a.x + b.x) / 2, 0, -(a.y + b.y) / 2);
       obj.rotation.y = Math.atan2(b.y - a.y, b.x - a.x);
+      // Pimler gövde orijinine göre simetrik değilse gövdeyi pimlerin ortasına yanlış taşımama.
+      obj.position.x -= localMid * Math.cos(obj.rotation.y);
+      obj.position.z += localMid * Math.sin(obj.rotation.y);
     };
     // Önde giden aracın merkezi `distance`'ta; her araç iki pivotunun (dingil ya da boji) ray
     // eksenindeki noktalarına oturur, arkadaki araç bağlantı ölçüsü kadar geride başlar.
@@ -434,8 +474,28 @@ export class TrackScene {
     for (const car of vehicles) {
       const geo = car.userData.geo as VehicleGeometry;
       if (ahead) centre += ahead.rear - linkGap(ahead, geo) - geo.front;
-      put(car, centre + geo.pivots[0], centre + geo.pivots[1]);
-      if (this.running && !still) car.traverse((c) => { if (c.userData.wheel) c.rotation.z -= spin; });
+      put(car, centre + geo.pivots[0], centre + geo.pivots[1], (geo.pivots[0] + geo.pivots[1]) / 2);
+      const bogies = car.userData.bogies as { drive: THREE.Group; pilot: THREE.Group } | null;
+      if (geo.articulated && bogies) {
+        // Hat önizlemesi: alt takımlar kendi ray teğetine yönelir, silindir/kollar aynı grupta kalır.
+        // Bu çizimsel yerleşim fiziksel ray-boji doğrulaması değildir; CAD kontrolü verify_loco.py'dedir.
+        const limit = THREE.MathUtils.degToRad(geo.articulated.limit);
+        const relative = (heading: number) => THREE.MathUtils.clamp(Math.atan2(Math.sin(heading - car.rotation.y), Math.cos(heading - car.rotation.y)), -limit, limit);
+        bogies.drive.rotation.y = relative(at(centre + geo.articulated.driveCentre).heading);
+        bogies.pilot.rotation.y = relative(at(centre + geo.articulated.pilotAxle).heading);
+        // Krank/kol takımı ayrı kinematik animasyon olmadan tekerlekten koparılmamalı.
+      } else {
+        const trucks = car.userData.axleTrucks as THREE.Group[] | null;
+        if (geo.singleAxleTrucks && trucks) {
+          const limit = THREE.MathUtils.degToRad(geo.singleAxleTrucks.limit);
+          trucks.forEach((truck, i) => {
+            const heading = at(centre + geo.singleAxleTrucks!.centres[i]).heading;
+            const delta = Math.atan2(Math.sin(heading-car.rotation.y), Math.cos(heading-car.rotation.y));
+            truck.rotation.y = THREE.MathUtils.clamp(delta, -limit, limit);
+          });
+        }
+        if (this.running && !still) car.traverse((c) => { if (c.userData.wheel) c.rotation.z -= spin; });
+      }
       ahead = geo;
     }
   }

@@ -1,6 +1,8 @@
 # Tren ortak standardı
 
-Bütün lokomotif ve vagonların uyması gereken ölçü, bağlantı ve hat (bus) standardı. **Durum: tasarım önerisi.** Hiçbir parça basılmadı; çeki kolu, konnektör, akım ve veri hattı fiziksel olarak denenmedi. Varsayımlar `cad/params.json` içinde parametredir ve test sonrası değişebilir.
+Bütün lokomotif ve vagonların uyması gereken ölçü, bağlantı ve hat (bus) standardı. **Durum: tasarım önerisi.** Hiçbir parça basılmadı; kanca ve halka, konnektör, akım ve veri hattı fiziksel olarak denenmedi. Varsayımlar `cad/params.json` içinde parametredir ve test sonrası değişebilir.
+
+**Bu belge proje içi standarttır, ticari 45 mm sistemlere uygunluk beyanı değildir.** Hazır vagon/kuplör adaptörü ve NEM 310 ölçü karşılaştırmasının sınırları: [uyumluluk.md](uyumluluk.md).
 
 ## 1. Ölçü
 
@@ -9,20 +11,22 @@ Bütün lokomotif ve vagonların uyması gereken ölçü, bağlantı ve hat (bus
 | Ray açıklığı | 45 mm | değişmez |
 | Standart vagon şasisi | **250 × 90 mm** | eski 220 mm yolcu vagonunun yerine; 256 mm tablaya düz sığar |
 | Gövde | ≤ 236 × 86 mm | çatı ayrı baskı |
-| Boji merkezleri | ±75 mm (150 mm aralık) | boji aks aralığı 48 mm; uç tekerlek x = 122,5 mm, kiriş yüzü 125 mm |
-| Kirişler arası | **40 mm** (iki 250 vagon); araç adımı 290 mm | R750'de iç tampon başları arası ≈ 11 mm (`coupling_calc.py`) |
-| Gövde yüksekliği | ≤ 135 mm ray üstü (çatı dahil), donanım (radar vb.) ≤ 160 mm | lokomotif bacası 155 mm |
-| Çeki kolu pim aralığı | lokomotif–tender 44 mm, tender–250 86 mm, 250–250 116 mm | `db_pitch`, `dbc_L_tender`, `dbc_L_car` |
+| Vagon aks merkezleri | ±75 mm (150 mm aralık) | Her uçta tek akslı döner taşıyıcı; toplam 4 tekerlek, 2 aks, 4 rulman. Eski iki akslı bojiler artık 250 ailesinde kullanılmaz |
+| Kirişler arası | **40 mm** (250–250 ve tender–250); araç adımı 290 mm | R750'de iç tampon başları arası ≈ 8 mm (`coupling_calc.py`) |
+| Gövde yüksekliği | ≤ 135 mm ray üstü (çatı dahil), donanım (radar vb.) ≤ 160 mm | lokomotif bacası kısaltıldı: yaklaşık 142 mm; kabin çatısı yaklaşık 150 mm |
+| Bağlantı | lokomotif–tender: 44 mm çeki kolu; tender–250 ve 250–250: kanca + düşen halka | `db_pitch`, `cpl_*` |
 
-R750'de 150 mm boji aralığı: gövde ortası yaklaşık 3,8 mm içe, uçlar yaklaşık 6,7 mm dışa kayar (s²/8R). Çeki kolu bunu pivotunda dönerek karşılar (≈ 11°, çentik ±12°); yan tamponlar yalnız görseldir ve virajda birbirine değmeyecek kadar geride durur.
+R750'de 150 mm aks aralığı: gövde ortası yaklaşık 3,8 mm içe kayar; iki tek akslı uç taşıyıcı gövdeye göre yaklaşık ±5,7° yönlenir. Nominal sınır ±10°; süspansiyon değildir. İki 250 vagon arasındaki açı ≈ 22°; halka 30 mm geniş olduğu için kanca halkanın içinde yana kayar (en az ≈ 2 mm pay, tender–250'de). Yan tamponlar yalnız görseldir ve virajda birbirine değmeyecek kadar geride durur.
 
-## 2. Bağlantı: çeki kolu + ara kablo
+## 2. Bağlantı: kanca + düşen halka, ara kablo
 
 Mekanik bağlantı ile elektrik ayrıdır. Önceki öneri (T45: koni–huni, mıknatıs, 8 pogo temas tek kafada) bu ölçekte fazla parça, ince duvar ve ±0,5 mm hizalama istediği için bırakıldı.
 
-- **Çeki kolu.** Tek parça, düz basılan bir kol (8 × 5,5 mm). Her 250 vagonun **ön** ucunda, platform altındaki pivot göbeğine (kiriş yüzünden 38 mm içeride) alttan M3 vidayla takılır; öbür ucu öndeki aracın **arka** pivotuna gelir. Vida pulla takılır, sıkılmaz: kol iki pivotta da serbest döner. Kiriş altındaki çentik kola ±12° salınım verir.
-- **Lokomotif ve tender.** Eski Faz 3 çeki çatalları kalır: lokomotif–tender arasında 44 mm kol; tender arka çatalı ile ilk 250 vagonun ön pivotu arasında 86 mm kol.
-- **Kuvvet.** Çekme ve itmeyi yalnız kol ve pimler taşır. Tamponlar görseldir.
+- **Kanca (önde).** Her 250 vagonun **ön** kirişinin altında kısa, sabit bir kanca vardır (37 × 8 mm, kirişten 22 mm dışarı). Kirişi önden yaka, arkadan dudakla kavrar; alttan tek M3×12 vida ile platform göbeğine tutturulur. Ucu rampalıdır, rampanın sonunda 4 mm yüksek bir diş vardır.
+- **Düşen halka (arkada).** Her 250 vagonun ve tenderin **arka** kirişinin altında, iki kulak arasında Ø2 pimde dönen düz bir halka vardır (iç 30 mm geniş). Kendi ağırlığıyla yatay durur; kuyruğu kulaklar arasındaki tavana dayandığı için daha aşağı sarkmaz.
+- **Bağlama.** Arkadaki aracı öndekine doğru it: halka kancanın rampasına biner, kalkar ve dişin arkasına düşer. **Ayırma:** halkayı parmakla kaldır, araçları ayır. Araçlar hep kanca öne bakacak yönde dizilir.
+- **Lokomotif–tender.** Eski Faz 3 çeki çatalları ve 44 mm kol kalır.
+- **Kuvvet.** Çekmede halka dişin arka yüzüne, itmede kancanın yakasına dayanır (boşluk ≈ 4 mm düz yolda). Tamponlar görseldir.
 - **Elektrik.** Her araç gövdesinin iki alın duvarında bir **4 pinli kutuplu yuva** vardır (JST-XH 4P sınıfı, ölçü varsayım, ray üstünden ≈ 63 mm). Araçlar arasına 80 mm'lik, iki ucu fişli 4 damarlı **ara kablo** elle takılır. Kablo kuvvet taşımaz; yuvanın arkasında kablo bağıyla tutulur. Tender deposu da aynı 4 pinli yuvayı taşır; lokomotifte yuva yok, tenderden gelen kablo kabin arka açıklığından girer.
 
 Pin sırası (yuvada kutuplama kanalı üstte, soldan sağa):
@@ -45,7 +49,7 @@ Pin sırası (yuvada kutuplama kanalı üstte, soldan sağa):
 
 | id | Ad | Görev | Hat |
 |---|---|---|---|
-| `bd-040` | BD 0-4-0 lokomotif | çekiş, ana pil, CAN yöneticisi | BAT+ besler, CAN |
+| `bd-040` | BD 2-4-0 lokomotif (eski model id korunur) | çekiş, ana pil, CAN yöneticisi | BAT+ besler, CAN |
 | `tender-160` | Tender 160 | kömürlük görünümünde ana pil | BAT+ besler |
 | `yolcu-250` | Yolcu 250 | iç aydınlatma, pencere ışıkları | tüketir, CAN |
 | `enerji-250` | Enerji vagonu | ek 2S paket + BMS, gerilim göstergesi | BAT+ besler, CAN |
@@ -54,7 +58,7 @@ Pin sırası (yuvada kutuplama kanalı üstte, soldan sağa):
 | `ses-250` | Ses vagonu | hoparlör, düdük ve anons | tüketir, CAN |
 | `gozlem-250` | Gözlem vagonu | kamera kubbesi, gözlem pencereleri | tüketir, CAN |
 
-Hepsi ortak 250 mm şasi, iki boji, bir çeki kolu ve iki TrenBus yuvası kullanır; yalnız gövde ve üst donanım değişir. Gövde CAD parçaları (`cad/README.md` Faz 4c):
+Hepsi ortak 250 mm şasi, iki **tek akslı döner taşıyıcı** (toplam dört tekerlek), bir kanca, bir halka ve iki TrenBus yuvası kullanır; yalnız gövde ve üst donanım değişir. Gövde CAD parçaları (`cad/README.md` Faz 4c):
 
 | id | Gövde parçaları | Üst yükseklik (ray üstü) |
 |---|---|---|

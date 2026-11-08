@@ -1,0 +1,53 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 9948.691861661766,
+      "bbox": {
+        "max": [
+          111.00014257527411,
+          40.39987644976247,
+          25.50000000000002
+        ],
+        "min": [
+          43.0,
+          -40.40005613959174,
+          6.000188939207568
+        ]
+      },
+      "center_of_mass": [
+        87.78419268461633,
+        0.00003944154111273379,
+        17.99395964932428
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 118,
+      "face_types": {
+        "cylinder": 9,
+        "plane": 37
+      },
+      "faces": 46,
+      "kernel": {
+        "edges": 150,
+        "faces": 54,
+        "shells": 1,
+        "vertices": 100
+      },
+      "mass_g": 22.71129821469264,
+      "material": "Default",
+      "name": "Cylinders",
+      "vertices": 83,
+      "volume_mm3": 17605.657530769487
+    }
+  ],
+  "body_count": 1,
+  "total": {
+    "area_mm2": 9948.691861661766,
+    "edges": 118,
+    "faces": 46,
+    "mass_g": 22.71129821469264,
+    "open_bodies_skipped": 0,
+    "vertices": 83,
+    "volume_mm3": 17605.657530769487
+  }
+}

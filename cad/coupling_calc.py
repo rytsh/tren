@@ -68,36 +68,50 @@ def straight_place(s_arc, x_local, y_local):
 
 
 def car250(out, R):
-    """250 vagon ailesi (Faz 4b): araç merkezi iki boji pivotunun ortası; çeki kolu pimleri
-    250 vagonda kiriş yüzünden dbc_pivot_in içeride, tenderde çatal pimi."""
-    k2 = V["car_len"] / 2
-    piv = k2 - V["dbc_pivot_in"]
-    t2 = V["t_len"] / 2
-    rows = {
-        "tender-car250": (-t2, -t2 + V["fork_pin_in"], k2, piv, V["dbc_L_tender"], V["buf_y"], V["buf_len"], V["car_buf_y"], V["cbuf_len"]),
-        "car250-car250": (-k2, -piv, k2, piv, V["dbc_L_car"], V["car_buf_y"], V["cbuf_len"], V["car_buf_y"], V["cbuf_len"]),
-    }
-    for nm, (f_beam, fp, r_beam, rp, pitch, by_f, bl_f, by_r, bl_r) in rows.items():
+    """250 vagon ailesi (Faz 4d): öndeki aracın arkasındaki düşen halka, arkadaki 250 vagonun
+    önündeki kancanın dişine yaslanıp çeker. Araç merkezi iki boji pivotunun ortası. Çekmede
+    halka çubuğunun iç yüzü diş arka yüzüne değer; kanca dişinin halka içindeki yan payı ve
+    halkanın arkadaki kirişe uzaklığı düzlemsel olarak hesaplanır."""
+    kB = V["car_len"] / 2
+    tb, hw, tip = V["cpl_tooth_u"], V["cpl_hook_w"], V["cpl_hook_tip"]
+    cin, yi = V["cpl_ring_inner"], V["cpl_ring_yi"]
+    rows = {"tender-car250": (V["t_len"] / 2, V["buf_y"], V["buf_len"]),
+            "car250-car250": (kB, V["car_buf_y"], V["cbuf_len"])}
+
+    def frame(s_arc, P, rad):
+        th = s_arc / rad
+        cx, cy = rad * math.sin(th), rad - rad * math.cos(th)
+        dx, dy = P[0] - cx, P[1] - cy
+        return dx * math.cos(th) + dy * math.sin(th), -dx * math.sin(th) + dy * math.cos(th)
+
+    for nm, (kA, by_f, bl_f) in rows.items():
         res = {}
         for key, rad in (("straight", None), ("R750", R)):
             if rad is None:
-                d = rp + pitch - fp
+                d = kA + kB + V["cpl_gap"]
                 pl = lambda s_, x, y: straight_place(s_, x, y)
+                toA = lambda p: (p[0] - d, p[1])
             else:
-                d = solve_spacing(rad, fp, rp, pitch)
+                toA = lambda p, rad=rad, dd=None: p
+                lo, hi = kA + kB + 10, kA + kB + 60
+                for _ in range(200):
+                    d = (lo + hi) / 2
+                    u = max(-frame(d, place(rad, 0.0, kB + tb, y), rad)[0] - kA for y in (hw / 2, -hw / 2))
+                    lo, hi = (d, hi) if u <= cin else (lo, d)
+                d = lo
                 pl = lambda s_, x, y, rad=rad: place(rad, s_, x, y)
-            dist = lambda xa, xb, ya, yb: math.dist(pl(d, xa, ya), pl(0.0, xb, yb))
-            a, b = pl(d, fp, 0.0), pl(0.0, rp, 0.0)
-            bar = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+                toA = lambda p, rad=rad, d=d: frame(d, p, rad)
+            # kanca dişinin halka içindeki en küçük yan payı (öndeki aracın çerçevesinde)
+            hook = [pl(0.0, kB + tb + (tip - tb) * k / 20, s * hw / 2) for k in range(21) for s in (1, -1)]
+            side = min(yi - abs(toA(p)[1]) for p in hook)
+            a, b = pl(d, -kA, 0.0), pl(0.0, kB, 0.0)
             res[key] = {
-                "pin_to_pin": round(dist(fp, rp, 0.0, 0.0), 2),
-                "beam_gap_center": round(dist(f_beam, r_beam, 0.0, 0.0), 2),
-                "buffer_head_gap_inner": round(dist(f_beam - bl_f, r_beam + bl_r, by_f, by_r), 2),
-                "buffer_head_gap_outer": round(dist(f_beam - bl_f, r_beam + bl_r, -by_f, -by_r), 2),
-                "bar_angle_to_rear_car_deg": round(abs(((bar - 180) + 180) % 360 - 180), 2),
-                "bar_angle_to_front_car_deg": round(abs(((bar - 180 - math.degrees(d / rad if rad else 0)) + 180) % 360 - 180), 2),
+                "beam_gap_center": round(math.dist(a, b), 2),
+                "buffer_head_gap_inner": round(math.dist(pl(d, -kA - bl_f, by_f), pl(0.0, kB + V["cbuf_len"], V["car_buf_y"])), 2),
+                "buffer_head_gap_outer": round(math.dist(pl(d, -kA - bl_f, -by_f), pl(0.0, kB + V["cbuf_len"], -V["car_buf_y"])), 2),
+                "yaw_between_cars_deg": round(math.degrees(d / rad) if rad else 0.0, 2),
+                "hook_side_margin_in_ring_mm": round(side, 2),
             }
-        res["notch_limit_deg"] = V["dbc_swing"]
         out["pairs"][nm] = res
 
 
@@ -160,9 +174,9 @@ def main():
     for nm, r in out["pairs"].items():
         st, cu = r["straight"], r["R750"]
         if "jumper_len_mm" not in r:
-            print(f"{nm}: pim {st['pin_to_pin']}/{cu['pin_to_pin']} | tampon başı iç {st['buffer_head_gap_inner']}"
-                  f"->{cu['buffer_head_gap_inner']} dış {cu['buffer_head_gap_outer']} | kol açısı "
-                  f"{cu['bar_angle_to_front_car_deg']}°/{cu['bar_angle_to_rear_car_deg']}° (çentik ±{r['notch_limit_deg']}°)")
+            print(f"{nm}: kanca–halka | kiriş arası {st['beam_gap_center']}->{cu['beam_gap_center']} | tampon başı iç "
+                  f"{st['buffer_head_gap_inner']}->{cu['buffer_head_gap_inner']} dış {cu['buffer_head_gap_outer']} | "
+                  f"araçlar arası açı {cu['yaw_between_cars_deg']}° | kanca yan payı {cu['hook_side_margin_in_ring_mm']} mm")
             continue
         print(f"{nm}: pim {st['pin_to_pin']}/{cu['pin_to_pin']} | tampon başı iç {st['buffer_head_gap_inner']}"
               f"->{cu['buffer_head_gap_inner']} dış {cu['buffer_head_gap_outer']} | konnektör yüzleri "

@@ -1,0 +1,53 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 901.8068484427538,
+      "bbox": {
+        "max": [
+          55.499986749579314,
+          3.499977380332463,
+          2.500000000000002
+        ],
+        "min": [
+          -3.4999867495793042,
+          -3.4999773803324556,
+          0.0
+        ]
+      },
+      "center_of_mass": [
+        26.000000000000014,
+        3.074836594240024e-15,
+        1.250000000040543
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 16,
+      "face_types": {
+        "cylinder": 4,
+        "plane": 4
+      },
+      "faces": 8,
+      "kernel": {
+        "edges": 30,
+        "faces": 12,
+        "shells": 1,
+        "vertices": 20
+      },
+      "mass_g": 0.8819938227002736,
+      "material": "Default",
+      "name": "SideRod",
+      "vertices": 12,
+      "volume_mm3": 683.7161416281191
+    }
+  ],
+  "body_count": 1,
+  "total": {
+    "area_mm2": 901.8068484427538,
+    "edges": 16,
+    "faces": 8,
+    "mass_g": 0.8819938227002736,
+    "open_bodies_skipped": 0,
+    "vertices": 12,
+    "volume_mm3": 683.7161416281191
+  }
+}

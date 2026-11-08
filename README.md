@@ -2,17 +2,21 @@
 
 # Tren
 
-45 mm plastik ray üzerinde çalışan, 3D baskıyla üretilebilir, bataryalı model demiryolu. Lokomotif, tender, ortak 250 mm şasili vagon ailesi, ray ve ortak parçalar SolidCraft ile parametrik modellenir; araçlar tek parça **çeki koluyla** bağlanır; güç ve CAN verisi (**TrenBus**) vagonlar arasında elle takılan 4 pinli kısa bir ara kabloyla geçer.
+45 mm plastik ray üzerinde çalışan, 3D baskıyla üretilebilir, bataryalı model demiryolu. Lokomotif, tender, ortak 250 mm şasili vagon ailesi, ray ve ortak parçalar SolidCraft ile parametrik modellenir; vagonlar kısa bir **kanca ve düşen halkayla** (LGB tarzı, itince kendiliğinden) bağlanır; güç ve CAN verisi (**TrenBus**) vagonlar arasında elle takılan 4 pinli kısa bir ara kabloyla geçer.
 
 **Durum:** dijital prototip. CAD dosyaları üretilmiştir; hiçbir parça fiziksel olarak basılıp denenmemiştir. TrenBus konnektörü, elektronik kontrol ve otomatik şarj henüz uygulanmış donanım değildir.
 
-CAD'i hazır olanlar: BD 0-4-0, Tender 160, ortak 250 vagon şasisi (platform, boji, tampon, çeki kolu) ve altı 250 vagonun hepsi (Yolcu, Enerji, Radar, Şarj, Ses, Gözlem), şarj istasyonu kontak tutucusu.
+CAD'i hazır olanlar: BD 2-4-0 (arkada motor bojisi, önde tek akslı döner araba), Tender 160, ortak 250 vagon şasisi (platform, boji, tampon, kanca, halka) ve altı 250 vagonun hepsi (Yolcu, Enerji, Radar, Şarj, Ses, Gözlem), şarj istasyonu kontak tutucusu.
+
+Güncel görünüm, paylaşılan tank lokomotifli yolcu treni fotoğrafından esinlenir: lokomotifte sökülebilir yan depolar, kısa baca ve çerçeveli kabin; bütün 250 vagonlarda her uçta bir aks, **toplam dört tekerlek**. Fotoğrafın birebir PIKO/BR80 kopyası değildir; daha önce seçilen döner motor bojisi korunur. Yan depolar dekoratiftir; ana pil hâlâ tenderdedir.
+
+**Hazır 45 mm modellerle birlikte kullanım:** Sökülebilir kuplör ayar ayağı (26–38 mm), referans kartuş ve ray üstüne oturan yükseklik mastarı da var. Bunlar opsiyonel ölçüm/uyarlama parçalarıdır; **LGB/PIKO uyumu henüz doğrulanmadı**. Tekerlek/makas ölçü farkları ve deneme sırası: [docs/uyumluluk.md](docs/uyumluluk.md).
 
 ## Araç ailesi
 
 | Model | Görev | TrenBus |
 |---|---|---|
-| BD 0-4-0 | lokomotif, çekiş, CAN yöneticisi | besler |
+| BD 2-4-0 | iki döner alt takımlı lokomotif, çekiş, CAN yöneticisi | besler |
 | Tender 160 | ana 2S pil | besler |
 | Yolcu 250 | iç aydınlatma | tüketir |
 | Enerji 250 | ek pil + gösterge | besler |
@@ -60,6 +64,6 @@ SolidCraft CLI `PATH`'te aranır (`solidcraft-cli`); `SOLIDCRAFT_CLI` ile deği�
 
 200 mm düz ray, R750 / 15° viraj, 45 mm ray açıklığı, 4 mm aks, 250 × 90 mm vagon şasisi. Elektrik raylardan alınmaz. TrenBus pinleri: BAT+, CAN-H, CAN-L, GND (alın duvarındaki 4 pinli yuva + ara kablo). Şarj kontakları bu hattan ayrıdır: Şarj 250 iki döner kolla istasyondaki üst (+) ve alt (−) pirinç lamaya basar (`docs/standart.md` §5).
 
-Öncelikli fiziksel doğrulamalar: tolerans kuponu, ray ekleri, sonsuz vida kavraması, çeki kolu pivotu ve TrenBus konnektörü, R750'de kol açısı (≈ 11°) ve boji hareketi. Sonsuz vida tek başına güvenilir bir park freni kabul edilmez.
+Öncelikli fiziksel doğrulamalar: tolerans kuponu, ray ekleri, sonsuz vida kavraması, kanca–halka bağlanması ve çözülmesi, TrenBus konnektörü, R750'de kancanın halka içindeki payı ve boji hareketi. Sonsuz vida tek başına güvenilir bir park freni kabul edilmez.
 
 Logo: [Lucide `train-track`](https://lucide.dev/icons/train-track) (ISC). Anatomy kiti MIT lisanslıdır; kaynak ve lisans `site/anatomy/` altında korunur. Projenin kendi lisansı [`LICENSE`](LICENSE) dosyasındadır.

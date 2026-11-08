@@ -1,0 +1,31 @@
+{
+ "commands": [
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Crosshead"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "-90 deg"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Crosshead"
+    ],
+    "translate": [
+     "-12.5000 mm",
+     "-0.0000 mm",
+     "3.0000 mm"
+    ]
+   }
+  }
+ ]
+}

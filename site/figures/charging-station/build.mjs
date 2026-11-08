@@ -20,14 +20,14 @@ const RT = TIE.t + RAIL.h; // rail top above the plate
 const RAIL_Y = RAIL.gauge / 2 + RAIL.head / 2;
 const TRACK_X = 190;
 
-// Şarj 250 (docs/standart.md): 250 × 90 underframe, bogies at ±75 with a 48 mm wheelbase, Ø42 wheels.
+// Şarj 250: 250 × 90 underframe, single-axle yaw trucks at ±75, four Ø42 wheels total.
 const WHEEL_R = 21;
 const FLANGE_R = WHEEL_R + 2.5;
 const BACK = 20;
 const WIDTH = 7.5;
 const AXLE_Z = RT + WHEEL_R;
 const BOGIE_X = [-75, 75];
-const AXLE_X = BOGIE_X.flatMap((b) => [b - 24, b + 24]);
+const AXLE_X = BOGIE_X;
 const HALF = 45; // underframe half width (car_w/2)
 const BW = 40; // body shell half width (car_body_w/2)
 const FRAME = { x: 121, z0: RT + 47, z1: RT + 51 };
@@ -108,7 +108,7 @@ back.push(`<g mask="url(#cs-mask)">${Sb.finish()}</g>`);
 const V = scene(P);
 for (const sign of [-1, 1]) V.record(A.prism(XF, railPoly(sign * RAIL_Y), -TRACK_X, TRACK_X, { name: "stand.rail", ground: true }));
 
-// Bogies: inside side frames, bolster and a pivot under the frame; two axles each.
+// Single-axle trucks: short side frames, bolster and one axle per end.
 const flangeProfile = [[BACK, FLANGE_R - 0.7], [BACK + 0.5, FLANGE_R], [BACK + 1.2, FLANGE_R], [BACK + 1.8, WHEEL_R + 0.3]];
 const treadProfile = [[BACK + 1.8, WHEEL_R], [BACK + WIDTH, WHEEL_R - (WIDTH - 1.8) * 0.05]];
 const OUTER = BACK + WIDTH;
@@ -116,8 +116,8 @@ const wheelSlots = [];
 for (const bx of BOGIE_X) {
   for (const sign of [-1, 1]) {
     const [y0, y1] = sign > 0 ? [13, 19] : [-19, -13];
-    const xs = [bx - 24, bx + 24];
-    V.box("bogie.side", [bx - 32, y0, RT + 12], [bx + 32, y1, RT + 32], { tone: "mid" }, {
+    const xs = [bx];
+    V.box("bogie.side", [bx - 14, y0, RT + 12], [bx + 14, y1, RT + 32], { tone: "mid" }, {
       r: 2,
       bevel: 0.4,
       extra: sign > 0 ? Ln(xs.map((x) => circleOnY(y1, x, AXLE_Z, 4.5)).join("") + rectOnY(y1, bx - 10, bx + 10, RT + 15, RT + 29, 2), { tone: "lo" }) + Dots([bx - 28, bx - 14, bx + 14, bx + 28].map((x) => at([x, y1, RT + 29])), { size: 0.45, tone: "mid" }) : "",
@@ -156,7 +156,7 @@ V.box("car.hall", [SENSOR.x - 2, SENSOR.y - 2.1, RT + 5], [SENSOR.x + 2, SENSOR.
   extra: `<g data-part="hall-dot">${Dots([at([SENSOR.x, SENSOR.y, RT + 9])], { size: 0.7, tone: "hi" })}</g>`,
 });
 
-// End beams, buffers, drawbar
+// End beams, buffers, hook and ring
 for (const sign of [-1, 1]) {
   const face = sign * 125;
   const x0 = sign > 0 ? FRAME.x : -125;
@@ -168,12 +168,17 @@ for (const sign of [-1, 1]) {
     V.disc("car.bufferrod", F, 129.5, 130.2, 2.6, { tone: "mid" });
     V.disc("car.bufferhead", F, 130.2, 131.8, 6.4, { tone: "mid" }, { bevel: 0.4 });
   }
-  // drawbar on the front pivot (out through the beam notch to its eye); a boss under each end's pivot
-  const zbar = RT + 37;
-  V.disc("drawbar.boss", alongZ([sign * 87, 0, 0]), zbar + 5.5, FRAME.z0, 4.5, { tone: "mid" });
+  // coupler: a short hook under the front beam, a drop ring hinged under the rear beam
+  const zc = RT + 32;
   if (sign > 0) {
-    V.box("drawbar", [87, -4, zbar], [125 + 34, 4, zbar + 5.5], { tone: "mid", className: "cs-brass" }, { r: 0.6, steps: 2 });
-    V.disc("drawbar.eye", alongZ([125 + 34, 0, 0]), zbar, zbar + 5.5, 5, { tone: "mid", className: "cs-brass" }, { extra: `<path class="rt-hole" d="${k.ring(125 + 34, 0, 1.7, zbar + 5.5, P, 20)}"/>` });
+    V.box("hook", [123, -4, zc - 4], [147, 4, zc], { tone: "mid", className: "cs-brass" }, { r: 0.5, steps: 2 });
+    V.box("hook.tooth", [137, -4, zc], [139, 4, zc + 4], { tone: "mid", className: "cs-brass" }, { r: 0.3, steps: 2 });
+  } else {
+    V.box("ring.block", [-139, -3.5, zc], [-129, 3.5, zc + 6], { tone: "mid" }, { r: 0.4, steps: 2 });
+    V.box("ring.tongue", [-135, -3.5, zc], [-121, 3.5, zc + 3], { tone: "mid", className: "cs-brass" }, { r: 0.4, steps: 2 });
+    for (const y of [-1, 1]) V.box("ring.arm", [-156, y > 0 ? 15 : -18, zc], [-132, y > 0 ? 18 : -15, zc + 3], { tone: "mid", className: "cs-brass" }, { r: 0.4, steps: 2 });
+    V.box("ring.bar", [-156, -15, zc], [-153, 15, zc + 3], { tone: "mid", className: "cs-brass" }, { r: 0.6, steps: 2 });
+    V.box("ring.neck", [-138, -15, zc], [-135, 15, zc + 3], { tone: "mid", className: "cs-brass" }, { r: 0.4, steps: 2 });
   }
 }
 
