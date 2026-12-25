@@ -127,7 +127,7 @@ export function harness(assembly: string): Harness {
       kit.wire([a, [a[0] + 3, a[1], a[2] - 2], [-57, d, deck + 9], [-40, d, deck + 4.4], [56, d, deck + 4.4], [68, 4 + d, deck + 4.4], [80, 18 + d, deck + 5], [98, 12 + d, deck + 10], [100, -4 + d, shaft - 4], [96, -10 + d, shaft - 4]], color, .6);
     });
     kit.cyl(kit.root, [92, 19, deck + 7], 4, 9, kit.mat(0x25384f)); kit.cyl(kit.root, [92, 19, deck + 11.6], 3.6, .3, kit.metal());
-    part('Ortak kart R2', 'Diğer vagonlardakiyle aynı kart. Komutu CAN hattından alır.', [cx, 0, deck + 12], 50);
+    part('Ortak kart R3', 'Diğer vagonlardakiyle aynı kart. Komutu CAN hattından alır.', [cx, 0, deck + 12], 50);
     part('ESP32-C3', 'Servoyu yavaşça çevirir. Lokomotiften haber gelmezse kasayı düzeltir.', [cx, -16, deck + 36], 40);
     part('5 V regülatör', 'Servo ve işlemciyi besler.', [cx + 4, 20, deck + 34], 28);
     part('MG90S servo', 'Metal dişli 9 g servo. Yaklaşık 84 derece döner, dişliler bunu kasada 120 dereceye çıkarır.', [86, y, shaft + 7], 44);
@@ -157,7 +157,7 @@ export function harness(assembly: string): Harness {
     ([[cpu.v5, WIRE.v5], [cpu.gnd, WIRE.gnd], [cpu.v33, WIRE.v33], [cpu.tx, WIRE.sig], [cpu.rx, WIRE.sig], [cpu.io6, WIRE.sig], [cpu.io0, WIRE.sig], [cpu.io1, WIRE.sig]] as [Point, number][]).forEach(([pin, color], i) => kit.link(board.j4[i], pin, color, 4 + i, .5));
     ([[0, WIRE.v5], [2, WIRE.gnd], [4, WIRE.sig]] as [number, number][]).forEach(([pin, color], i) => kit.wire([board.j5[pin], [board.j5[pin][0], -31, z + 16 + i], [-34, -26 - i, 44], [16, -20 + i, 42], [38, -4 + i * 2, 44], [44.6, -2 + i * 2, 46]], color, .6));
     ([[1, WIRE.v33], [3, WIRE.gnd], [5, WIRE.sig], [6, 0xd9a93a]] as [number, number][]).forEach(([pin, color], i) => kit.wire([board.j5[pin], [board.j5[pin][0], -32, z + 20 + i], [-34, -30 - i, 50], [18, -32, 48 + i], [20 + i, -32, 60], [28 + i, -14, 66], [30 + i, -12, 74], [44, -5 + i, 84], [55, -3 + i * 2, 98]], color, .5));
-    part('Ortak kart R2', 'CAN alıcısı ve korumalar. Diğer vagonlardakiyle aynı kart.', [-78, -14, z + 4], 48);
+    part('Ortak kart R3', 'CAN alıcısı ve korumalar. Diğer vagonlardakiyle aynı kart.', [-78, -14, z + 4], 48);
     part('ESP32-C3', 'Servoyu çevirir, her 10 derecede bir mesafe ölçer ve lokomotife yollar.', [-78, 22, z + 5]);
     part('9 g servo', 'Tablayı 180 derece sağa sola döndürür. Mili tablanın tam ortasındadır.', [servo[0], 0, 52], 36);
     part('Mesafe sensörü', 'VL53L1X. Göze zararsız lazerle 1,3 metreye kadar ölçer.', [64, 0, 103.5], 34);
@@ -185,7 +185,7 @@ export function harness(assembly: string): Harness {
     if (assembly === 'sarj250') pins[7] = [cpu.io1, WIRE.sig];
     pins.forEach((pin, i) => { if (pin) kit.link(board.j4[i], pin[0], pin[1], 4 + i * 1.2, .5); });
   }
-  part('Ortak kart R2', 'Bütün vagonlarda aynı kart. CAN alıcısı, vagon sigortası ve korumalar üstündedir.', [bx, by, z + 4], 52);
+  part('Ortak kart R3', 'Bütün vagonlarda aynı kart. CAN alıcısı, vagon sigortası ve korumalar üstündedir.', [bx, by, z + 4], 52);
   if (cpu) part('ESP32-C3', 'Vagonun küçük bilgisayarı. Ortak karta kısa kablolarla bağlanır.', [cx, cy, z + 5]);
   part('5 V regülatör', 'Vagonun elektroniği için pil gerilimini 5 V’a düşürür.', [rx, ry, deck + 8], 30);
 
@@ -197,15 +197,15 @@ export function harness(assembly: string): Harness {
     part('2S pil', 'İki 18650 hücre, 7,4 V. Trenin ana enerji kaynağı. Koruma kartı uçtadır.', [-14, -21, deck + 14], 56);
     part('Sigorta ve kesici', '3 A ana sigorta ve bütün treni kapatan anahtar. Pile en yakın parçalar.', [48, -32, deck + 12], 34);
     part('Güç dağıtımı', 'Burada güç ikiye ayrılır: kalın çift lokomotife, ince çift vagonlara gider.', [42, -14, deck + 6], 34);
-    return done(at, 'Pil → sigorta → kesici → dağıtım. Kalın çift lokomotifi, R2 kartı vagonları besler.');
+    return done(at, 'Pil → sigorta → kesici → dağıtım. Kalın çift lokomotifi, R3 kartı vagonları besler.');
   }
   if (assembly === 'enerji250') {
     kit.box(kit.root, [0, 0, 56.6], [84, 42, 1.6], kit.mat(0xdccb9b));
-    const pack = kit.battery([-6, 0, 57.5]), fuse = kit.fuse([52, -14, 62], '1.5A'), sw = kit.toggle([70, -8, 62]);
+    const pack = kit.battery([-6, 0, 57.5]), fuse = kit.fuse([52, -14, 62], '2A'), sw = kit.toggle([70, -8, 62]);
     kit.wire([pack.plus, [37, -15, 66], fuse.a], WIRE.bat, .9); kit.wire([fuse.b, [64, -12, 56], sw.a], WIRE.bat, .9);
     kit.wire([sw.b, [74, 8, 52], [50, 33, 50], [-40, 33, 52], board.bat], WIRE.bat, .8); kit.wire([pack.minus, [40, 26, 62], [30, 35, 52], [-42, 35, 53], board.batGnd], WIRE.gnd, .8);
     part('Yedek pil', '2 × 18650. Ortak karttaki diyot, ana pille birbirlerini şarj etmelerini engeller.', [-6, 0, 72], 56);
-    part('Sigorta ve anahtar', 'Yedek paketin kendi 1,5 A sigortası ve kapatma anahtarı.', [61, -11, 64], 34);
+    part('Sigorta ve anahtar', 'Yedek paketin kendi 2 A sigortası ve kapatma anahtarı.', [61, -11, 64], 34);
     return done(at, 'Yedek pil üst rafta. Sigorta ve anahtardan geçip ortak kartın pil girişine bağlanır.');
   }
   if (assembly === 'yolcu250') {
@@ -234,13 +234,18 @@ export function harness(assembly: string): Harness {
   }
   const contacts = kit.terminal([84, 14, deck + 5]);
   kit.link(board.j5[2], contacts(0, -1), WIRE.gnd, 8); kit.link(board.j5[5], contacts(1, -1), WIRE.sig, 10); kit.link(board.j5[6], contacts(2, -1), WIRE.sig, 12);
-  // IP2326: USB-C girişi, bobin ve üç uçlu pil çıkışı.
-  const cx2 = 66, cy2 = -20, base = deck + 5;
-  kit.box(kit.root, [cx2, cy2, base], [34, 20, 1.6], kit.mat(0x1f3a78)); kit.box(kit.root, [cx2 - 15, cy2, base + 2.4], [7.4, 9, 3.2], kit.metal()); kit.box(kit.root, [cx2 - 1, cy2 + 2, base + 3], [8, 8, 4.4], kit.mat(0x55585a, .3)); kit.box(kit.root, [cx2 + 8, cy2 - 3, base + 1.6], [4.5, 4.5, 1.2], kit.mat(0x1f2124)); kit.box(kit.root, [cx2 + 15, cy2, base + 3.6], [5, 10, 6], kit.mat(0xf5ecd2));
-  kit.text(kit.root, [cx2, cy2 - 8, base + .9], 18, 2, 'USB-C  2S');
-  [WIRE.bat, WIRE.canh, WIRE.gnd].forEach((color, i) => kit.wire([[cx2 + 17, cy2 - 3 + i * 3, base + 5], [92, -24 + i * 3, 48], [100, -30 + i * 2, 56], [104, -33 + i * 2, 50]], color, .8));
-  kit.wire([[cx2 + 4, cy2 + 9, base + 1], [74, 0, 44], contacts(1, 1)], WIRE.sig, .55); kit.wire([[cx2 - 8, cy2 + 9, base + 1], [70, 4, 47], contacts(2, 1)], WIRE.v5, .55);
-  part('USB-C şarj modülü', 'IP2326. Telefon adaptöründen 5 V alır, iki hücreyi dengeleyerek 8,4 V’a kadar doldurur.', [cx2, cy2, base + 3], 44);
+  // IP2326: USB-C ağzı sağ yan duvardaki açıklığa bakar.
+  const cx2 = 90, cy2 = -19, base = deck + 10;
+  kit.box(kit.root, [cx2, cy2 + 4, base - 5.4], [14, 18, 9], kit.mat(0xcdb884));
+  kit.box(kit.root, [cx2, cy2, base], [20, 34, 1.6], kit.mat(0x1f3a78)); kit.box(kit.root, [cx2, cy2 - 15.5, base + 2.4], [9, 7.4, 3.2], kit.metal()); kit.box(kit.root, [cx2 - 2, cy2 - 1, base + 3], [8, 8, 4.4], kit.mat(0x55585a, .3)); kit.box(kit.root, [cx2 + 5, cy2 + 7, base + 1.6], [4.5, 4.5, 1.2], kit.mat(0x1f2124)); kit.box(kit.root, [cx2, cy2 + 14, base + 3.6], [10, 5, 6], kit.mat(0xf5ecd2));
+  [WIRE.bat, WIRE.canh, WIRE.gnd].forEach((color, i) => kit.wire([[cx2 - 3 + i * 3, cy2 + 16, base + 6], [cx2 + i * 3, 4, 58], [100 + i * 2, 20, 60], [102 + i * 2, 30, 52]], color, .8));
+  kit.box(kit.root, [104, 32, 49], [10, 6, 8], kit.mat(0x262330));
+  kit.wire([[cx2 - 9, cy2 + 8, base + 1], [76, 0, 46], contacts(1, 1)], WIRE.sig, .55); kit.wire([[cx2 - 9, cy2 + 2, base + 1], [72, 4, 49], contacts(2, 1)], WIRE.v5, .55);
+  // Kızaktaki üç şeritten platform deliğine çıkan iki tel.
+  ([[0, WIRE.v5, -4], [11, WIRE.gnd, 4], [-11, WIRE.gnd, 4]] as [number, number, number][]).forEach(([y, color, x]) => kit.wire([[x, y * .7, -15], [x, y * .3, -8], [x, 0, 10], [x, 0, 30], [30, -26, 34], [66, -30, 40], [cx2 - 9, cy2 - 11 + (x > 0 ? 3 : 0), base + 1.4]], color, .8));
+  part('USB-C şarj modülü', 'IP2326. İstasyondan veya USB-C’den gelen 5 V ile iki hücreyi dengeleyerek 8,4 V’a kadar doldurur.', [cx2, cy2, base + 3], 44);
+  part('Alt kızak', 'Üç pirinç şerit istasyondaki yaylara değer. Orta artı, yanlar eksi. Mıknatıs istasyonun anahtarını açar.', [0, 0, -16], 110);
+  part('Pil şarj fişi', 'Pilin üç uçlu ayrı şarj kablosu buraya takılır. TrenBus kullanılmaz.', [104, 32, 50], 34);
   part('Durum girişi', 'İki optokuplör: şarj ışığı ve USB var mı bilgisi. Pil akımı buradan geçmez.', [84, 14, 40], 30);
-  return done(at, 'USB-C takılınca modül pili doldurur, durum telefona gider. Pil şarj sırasında trenden ayrılır.');
+  return done(at, 'İstasyonda durunca kızak yaylara değer, mıknatıs 5 V’u açar ve modül pili doldurur. Durum telefona gider.');
 }

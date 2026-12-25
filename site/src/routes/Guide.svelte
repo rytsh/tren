@@ -18,8 +18,8 @@
   const roles = [
     ["Yönetir", "BD 2-4-0", "Çekiş gücü tenderden ayrı kabloyla gelir."],
     ["Besler", "Tender 160, isteğe bağlı Enerji 250", "Pil paketi ideal diyot ve akım sınırıyla (öneri 2 A) BAT+ hattına bağlanır."],
-    ["Tüketir", "Yolcu, Radar, Ses, Gözlem, Damper 250", "Her araç girişinde PTC/eFuse (öneri 1 A) ve kendi 5 V / 3,3 V regülatörü."],
-    ["Ayrı devre", "Şarj 250", "İstasyon şarjı kendi döner kollarından; şarj akımı TrenBus'tan geçmez."],
+    ["Tüketir", "Yolcu, Radar, Ses, Gözlem, Damper 250", "Her araç girişinde kendini sıfırlayan 1,1 A sigorta ve kendi 5 V / 3,3 V regülatörü."],
+    ["Ayrı devre", "Şarj 250", "İstasyon şarjı vagonun altındaki kızaktan; şarj akımı TrenBus'tan geçmez."],
   ];
   const steps = [
     ["Tolerans kuponunu bas", "4 mm çelik aksı Ø3,8–4,2 deliklerde; 684ZZ rulmanı Ø9,0–9,3 yuvalarda dene. Sıkı geçme tekerlekte, rahat dönme rulmanda olmalı."],
@@ -29,10 +29,12 @@
     ["Gövdeyi sökülebilir tut", "Platform şasiye M3 vidalarla, kazan ve kabin platforma takılır. İç parçalara ulaşmak için kalıcı yapıştırma yapma."],
   ];
   const charge = [
-    ["sarj_kol", "tek parça göbek + üst (+) ve alt (−) kol"],
-    ["sarj_govde", "kol cebi ve ışık çubuğu yarığı olan alçak kasa"],
-    ["sarj_platform", "ortak 250 platformu + servo pedleri"],
-    ["sarj_istasyon", "rayın yanına konan iki lamalı kontak tutucusu"],
+    ["klasik/sarj_kizak", "vagonun altına, dört M3 × 10 ile"],
+    ["klasik/sarj_platform_kizak", "ortası delikli 250 platformu"],
+    ["klasik/sarj_govde_duz", "yan USB-C ağızlı kasa"],
+    ["saha/sarj_yay_yatagi", "rayların arasındaki yay yatağı"],
+    ["saha/sarj_kutu", "ray kenarındaki elektronik kutusu"],
+    ["saha/sarj_kutu_kapak", "kutunun kapağı"],
   ];
   const print = [["Nozul / katman", "0,4 / 0,2 mm"], ["Nozul", "Üretici profili · örn. 250 °C"], ["Tabla", "70–80 °C · Textured PEI"], ["Raylar", "3 duvar · %20 gyroid"], ["Tekerlekler", "4 duvar · %40"], ["Şasi", "4 duvar · %30"]];
 </script>
@@ -94,19 +96,19 @@
     <span class="pill proto">Tasarım önerisi · fiziksel test yok</span>
     <Wiring initial={vehicle ? modelById(vehicle).id : 'yolcu-250'} />
     <div class="notes">
-      <article><h3>Seçilenler (öneri)</h3><ul><li>Hat gerilimi: doğrudan 2S pil, 6,0–8,4 V; her araç kendi regülatörüyle düşürür.</li><li>Besleyici başına akım sınırı 2 A, tüketici girişinde 1 A PTC/eFuse.</li><li>Veri: CAN 2.0, 125 kbit/s, araç başına bir düğüm.</li><li>Rayda elektrik yok; şarj akımı TrenBus'tan geçmez.</li></ul></article>
+      <article><h3>Seçilenler (öneri)</h3><ul><li>Hat gerilimi: doğrudan 2S pil, 6,0–8,4 V; her araç kendi regülatörüyle düşürür.</li><li>Besleyici başına akım sınırı 2 A, vagon girişinde 1,1 A PTC.</li><li>Veri: CAN 2.0, 125 kbit/s, araç başına bir düğüm.</li><li>Rayda elektrik yok; şarj akımı TrenBus'tan geçmez.</li></ul></article>
       <article><h3>Henüz doğrulanmayanlar</h3><ul><li>Konnektör seçimi, temas direnci ve su koruması.</li><li>Uzun trende BAT+ gerilim düşümü ve toplam ışık yükü.</li><li>Lokomotif kabininde TrenBus yuvası yok; tenderden gelen kablo kabin arka açıklığından girer.</li><li>R750 ve S-virajda gerçek kol ve kablo testi.</li></ul></article>
     </div>
-    <p class="safety"><span class="label">Uyarı</span>1 A ve 2 A başlangıç varsayımlarıdır. Kablo kesitini ve sigortayı aynı anda çalışan yüklerin toplamına, en zayıf kontağa, gidiş-dönüş gerilim düşümüne ve motor kalkış akımına göre doğrula.</p>
+    <p class="safety"><span class="label">Uyarı</span>1,1 A bir vagonun, 2 A bütün vagonların toplam sınırıdır; ikisi de henüz ölçülmedi. Kablo kesitini ve sigortayı aynı anda çalışan yüklerin toplamına, en zayıf kontağa, gidiş-dönüş gerilim düşümüne ve motor kalkış akımına göre doğrula.</p>
     <p class="safety"><span class="label">Uyarı</span>2S Li-ion paket tam doluyken 8,4 V olur. Gerilim doğrulanmadan LED şerit veya 5 V modül doğrudan bağlanmamalı.</p>
   {:else}
-    <div class="diagram"><AnatomyFigure id="charging-station" title="Planlanan otomatik şarj istasyonu" /></div>
-    <div class="text-row"><h2>Önce USB-C, sonra istasyon.</h2><p>Pili artık vagondaki IP2326 modülü doldurur. Sıradan 5 V 2 A telefon adaptörü yeter; modül iki hücreyi dengeler ve 8,4 V’ta durur. Aynı 5 V ileride istasyondaki iki pirinç lamadan da gelebilir. Böylece açıkta yalnız 5 V bulunur, pil gerilimi raya çıkmaz. Çizimdeki kollu istasyon bu ikinci adımı anlatır ve henüz denenmedi.</p></div>
+    <div class="diagram"><AnatomyFigure id="charging-station" title="Kızaklı şarj istasyonu" /></div>
+    <div class="text-row"><h2>Üstünde dur, şarj başlasın.</h2><p>Eski döner kollar kalktı. Vagonun altındaki kızak, istasyonda rayların arasındaki üç yaylı pirinç şeride değer. Orta şerit artı, iki yan şerit eksidir; vagon ters dönse de kutuplar karışmaz. Kızaktaki mıknatıs gelmeden şeritlerde elektrik yoktur. Gelen yalnız 5 V’tur, pili vagondaki IP2326 modülü doldurur. İstasyon yoksa yandaki USB-C ağzına telefon adaptörü tak.</p></div>
     <div class="notes">
-      <article><h3>Basılacaklar</h3><ul>{#each charge as [file, note]}<li><a class="link" href={`models/${file}.stl`} download><code>{file}</code></a> {note}</li>{/each}</ul></article>
-      <article><h3>Montaj sırası</h3><ol class="charge-steps"><li>Servoyu platformun altındaki iki pede M2 ile vidala; mil yukarı, cebin altına gelir.</li><li>Yaprak yay şeritleri kol uçlarındaki yarığa yapıştır, dışa kıvır; telleri lehimleyip kol üstü kanaldan göbek deliğine indir.</li><li>Kolu servo merkezdeyken açık konumda (dışa dik) servo koluna oturt; kasayı platforma takarken göbeği cep tavanındaki yuvaya yandan kaydır.</li><li>İstasyon tutucusunu rayın yanına M3 ile sabitle; lamaları ceplere yerleştir, uçlarını direk yarığına bük.</li><li>Önce enerjisiz dene: kol açıkken iki pabuç da lamaya basmalı, kapalıyken kol gövdeden taşmamalı. Multimetreyle + ve − arasında kısa devre olmadığını ölç.</li></ol></article>
+      <article><h3>Basılacaklar</h3><ul>{#each charge as [file, note]}<li><a class="link" href={`models/${file}.stl`} download><code>{file.split("/")[1]}</code></a> {note}</li>{/each}</ul></article>
+      <article><h3>Montaj sırası</h3><ol class="charge-steps"><li>Üç pirinç şeridi (6 × 0,3 × 100 mm) kızağın altına yatır, uçlarını yarıklara bük, tellerini lehimle.</li><li>İki 6 × 3 mm mıknatısı aynı kutup aşağı bakacak şekilde kızağa yapıştır. A3144 yalnız bir kutbu görür; hangisi olduğunu önce elinde dene.</li><li>Kızağı platformun altına vidala, telleri ortadaki delikten yukarı geçir.</li><li>Üç fosfor bronz yayı (5 × 0,3 mm) yatağa M2 vidalarla tak. Ortaları 16 mm yüksekliğe gelmeli.</li><li>Yatağı istasyon rayının traverslerine M3 ile bağla, vagonu elle üstünden geçir. Yaylar yaklaşık 1 mm ezilmeli.</li><li>Adaptörü tak, vagon yokken şeritlerde 0 V ölç. Sonra vagonu üstüne getirip orta şeritte +5 V’u doğrula.</li></ol></article>
     </div>
-    <p class="safety"><span class="label">Uyarı</span>Şarj sırasında paketi trenden ayır ve başında dur. Yalnız 2S ayarlı, denge uçlu modül ve kendi koruma devresi olan paket kullan. Isınan, şişen veya zarar görmüş pili şarj etme. Lamaları kol testi bitene kadar enerjisiz bırak.</p>
+    <p class="safety"><span class="label">Uyarı</span>Hiçbir parça denenmedi. İlk denemelerde paketi trenden ayır ve başında dur. Tren üstünde denerken çekiş anahtarını kapat. USB-C takılıyken vagonu istasyona sokma. Yalnız 2S ayarlı, denge uçlu modül ve kendi koruma devresi olan paket kullan. Isınan veya şişen pili şarj etme.</p>
   {/if}
 </div>
 <Footer />

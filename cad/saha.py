@@ -4,7 +4,9 @@ from math import cos, sin, radians
 import numpy as np
 import trimesh
 from manifold3d import CrossSection as C, Manifold as M, OpType
+import kopru
 import makas
+import sarj
 from build import ROOT, V
 from klasik import checked, rect
 from klasik_ek import as_mesh
@@ -167,9 +169,6 @@ def accessories():
     middle=box(0,0,0,84,34,7.5)
     ramp=C([(0,0),(81,0),(81,12.5),(62,12.5)]).extrude(84).rotate([90,0,0])
     ramp-=box(79,-42,-1,30,90,7)
-    bridge=box(0,0,0,200,146,5)
-    for s in (-1,1):
-        for y in (61,69):bridge+=box(0,s*y,4.8,200,2.4,5.2)
     # Two portal walls in X2D orientation, roof halves rest on the sloping gables.
     portal=C([(-91,0),(91,0),(91,178),(0,208),(-91,178)]).extrude(6)
     portal-=box(0,86,-1,142,176,8)
@@ -186,7 +185,7 @@ def accessories():
     return {'saha_merkezi':ket_tray('saha_merkezi',24516.946),
             'trenbus_kart_ayak':carrier,'lok_ana_kart':ket_tray('lok_ana_kart',9010.56),'sinyal_ayak':base,'sinyal_kafa':head,
             'bariyer_kol':arm,'servo_sehpa':servo_mount(),'gecit_orta':middle,'gecit_rampa':ramp,
-            'kopru_kafes':truss(),'kopru_taban':bridge,'depo_portal':portal,'depo_yan':side,'depo_cati':roof}
+            'kopru_kafes':truss(),**kopru.parts(),**sarj.station(),'depo_portal':portal,'depo_yan':side,'depo_cati':roof}
 
 
 def previews(models):
@@ -209,6 +208,12 @@ def previews(models):
                     for z,c in [(109,red),(91,'338355')]])
     scene('bridge',[(m['kopru_taban'].translate([0,0,-5]),dark)]+[
         (m['kopru_kafes'].rotate([90,0,0]).translate([0,s*65+2.5,27]),yellow) for s in (-1,1)])
+    scene('bridge_long',[(m['kopru_taban'].translate([0,0,-5]),dark)]+[
+        (m['kopru_kafes_uzun'].rotate([90,0,0]).translate([0,s*65+2.5,48]),yellow) for s in (-1,1)])
+    for h in kopru.HEIGHTS:
+        frame,*rest=kopru.pier(h)
+        scene(f'kopru_ayak_{h}',[(frame.translate([0,0,-5]),'8a6a45')]+[(r.translate([0,0,-5]),dark) for r in rest])
+    scene('sarj_ray',[(sarj.bed(),dark)]+[(s,'d9a93a') for s in sarj.springs()]+[(sarj.case().translate([0,-80,0]),cream),(sarj.lid().rotate([180,0,0]).translate([0,-80,24]),red)])
     scene('shed',[(m['depo_portal'].rotate([90,0,90]).translate([x,0,0]),cream) for x in (-106,100)]+
         [(m['depo_yan'].rotate([90,0,0]).translate([0,s*89+2,89]),cream) for s in (-1,1)]+
         [(m['depo_cati'].rotate([-s*18.25,0,0]).translate([0,s*50,191.6]),dark) for s in (-1,1)])
@@ -233,6 +238,7 @@ def previews(models):
 
 if __name__=='__main__':
     OUT.mkdir(exist_ok=True)
+    kopru.check()
     models=accessories()
     for right in (False,True):
         for part,shape in turnout(right).items():

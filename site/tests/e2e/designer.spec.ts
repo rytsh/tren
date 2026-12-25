@@ -1,5 +1,20 @@
 import { expect, test } from '@playwright/test';
 
+test('Yakın duran iki uç birleşir, köprünün ayağı ayarlanır', async ({ page }) => {
+  await page.goto('/#/tasarla?h=0,0,0:SSSSSS_1230,-40,0:SSSSSS&tren=');
+  await expect(page.locator('.readout strong')).toHaveText('4 açık uç');
+  await page.getByRole('button', { name: 'Uçları bağla', exact: true }).click();
+  await expect(page.locator('.readout strong')).toHaveText('2 açık uç');
+  await expect(page.locator('.readout .bad')).toHaveCount(0);
+  await expect(page.locator('.notice')).toContainText('Uçlar birleşti');
+  await page.goto('/#/tasarla?h=0,0,0:SSS&tren=');
+  await expect(page.locator('.readout')).toContainText('3 parça');
+  await page.getByRole('button', { name: 'Köprü', exact: true }).click();
+  await page.getByRole('button', { name: 'Köprü', exact: true }).click();
+  await expect(page).toHaveURL(/SSSK120K120/);
+  await expect(page.locator('#bom')).toContainText('kopru ayak 120');
+});
+
 test('Sarı tutamacı sürükleyince ray döşenir, geri alınır ve hat kapanır', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('/#/tasarla?k=SSS');

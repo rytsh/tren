@@ -34,7 +34,7 @@
       <a class="link" href="models/saha/SAHA.md" download>Kurulum, pin tablosu ve güvenlik notları ↓</a>
       {#each files as file}<a class="row" href={`models/saha/${file}`} download>{file}<span>↓</span></a>{/each}
       <a class="row" href="models/saha/lok_ana_kart.ket" download>Lokomotif ana kart taşıyıcısı · Ket<span>↓</span></a>
-      <a class="row" href="models/saha/trenbus_kart.ket" download>TrenBus ortak vagon kartı R2 · PCB · Ket<span>↓</span></a>
+      <a class="row" href="models/saha/trenbus_kart.ket" download>TrenBus ortak vagon kartı R3 · PCB · Ket<span>↓</span></a>
       <a class="row" href="models/saha/saha_merkezi.ket" download>Saha modülü tablası · Ket<span>↓</span></a>
     </section>
     <section><h2>Saha parçaları</h2><p>X2D için baskı prototipleri. Fiziksel ölçü, yük ve hareket testleri bekleniyor.</p>

@@ -16,7 +16,7 @@ Başlangıç: 3 × ESP32-C3-DevKitM-1, 2 × SN65HVD230 modülü, iki uçta 120 �
 1. Saha kartını USB'den, servoları **ayrı**, üreticinin gerilim aralığına uygun regüle kaynaktan besle. Servo kaynağı eksi ucu ve saha GND ortak olmalı. Tepe akımı iki servonun birlikte sıkışma akımını kaldırmalı. Yakına uygun kondansatör ve sigorta yerleştir. Servoyu kartın 3V3 pininden besleme. Kartın USB ve 5 V girişlerini aynı anda besleme.
 2. Tender: hazır korumalı, dengeli şarj çözümü olan 2S paket → pakete yakın sigorta → fiziksel DC kesici → ayrı korumalı motor ve aksesuar dalları. Motor için ayrı çift; kontrol için regüle besleme. Şarj kollarına enerji verme. Ek paketi bağlama. Kablo kesitini ve sigortayı akım ölçümünden önce kesinleştirme.
 3. Motor: N20 redüktörlü, 6 V, 100:1 sınıfı, çıkışta yaklaşık 150–330 dev/dk. DRV8833 modülünün tek kanalı kullanılır (2,7–10,8 V, kanal başına 1,5 A RMS). Örnek yüksek güçlü 6 V N20'lerde sıkışma akımı 1,5–1,6 A'dır; kendi motorunu ölç. Yazılım %70 sınırıyla 8,4 V'ta ortalama 5,9 V verir ve yaklaşık 20 ms'de %1 artarak kalkar. 3 V motor kullanma. nSLEEP etkin olmalı; girişleri 10 kΩ ile aşağı çek. Her iki giriş sıfırda serbest dönme varsayılır; frenleme ve yokuşta tutma garanti edilmez.
-4. **Tek GND yolu:** Lokomotif gücü ve GND'yi yalnız çekiş çiftinden alır. Kabindeki TrenBus ucunda 1 (BAT+) ve 4 (GND) yalıtılır, yalnız 2 ve 3 bağlanır. Başlangıç sigortaları: ana 3 A, çekiş 2 A, aksesuar 1,5 A, lokomotif regülatörü 1 A (buhar dahil); çekiş kablosu 0,5 mm². Akımı ölçünce kesinleştir.
+4. **Tek GND yolu:** Lokomotif gücü ve GND'yi yalnız çekiş çiftinden alır. Kabindeki TrenBus ucunda 1 (BAT+) ve 4 (GND) yalıtılır, yalnız 2 ve 3 bağlanır. Başlangıç sigortaları: ana 3 A, çekiş 2 A, aksesuar 2 A (gecikmeli), lokomotif regülatörü 1 A (buhar dahil); çekiş kablosu 0,5 mm². Akımı ölçünce kesinleştir.
 
 ## Kablolama · GPIO numaraları
 
@@ -28,7 +28,7 @@ Başlangıç: 3 × ESP32-C3-DevKitM-1, 2 × SN65HVD230 modülü, iki uçta 120 �
 | Saha | 3 | Bariyer tamamen inince GND'ye kapanır. Üç girişte dahili pull-up var. |
 | Lokomotif | 6 / 7 | H-köprü IN1 / IN2, 18 kHz PWM. Motor yalnız sürücü çıkışlarına. |
 | Lokomotif | 1 | Buhar: 3,3 V ile açılan MOSFET modülü, sürücünün 5 V'unu keser. 10 kΩ ile GND'ye çek. |
-| Radar | 6 / 0 / 1 | Servo sinyali (50 Hz) / VL53L1X SDA / SCL. R2'de J5 A, B, C; JP2 takılmaz. |
+| Radar | 6 / 0 / 1 | Servo sinyali (50 Hz) / VL53L1X SDA / SCL. R3'te J5 A, B, C; JP2 takılmaz. |
 | Lokomotif | 10 | Ön fener: 100 Ω → LED anodu, katot GND. Kilit açılınca yanar. |
 | Lokomotif ve C3 vagon | 4 / 5 | TWAI TX → transceiver D; TWAI RX ← R. SN65HVD230 VCC 3,3 V, GND ortak, RS yüksek hızlı kip için GND. |
 | Yolcu | 6 | Aydınlatma MOSFET kapısı üzerinden aç/kapa. 100 Ω seri, 10 kΩ aşağı çekme; 3,3 V'ta iletimi belirtilen N-MOSFET. Kaynak GND, drain şerit eksi; şerit artı uygun regülatöre. |
@@ -37,15 +37,15 @@ GPIO2, 8 ve 9 açılış pinleridir. 4–7 harici JTAG ile ortak olabilir; bu pr
 
 TrenBus sırası: **1 BAT+, 2 CAN-H, 3 CAN-L, 4 GND**. 2 ve 3 bükümlü. Lokomotif ve son vagonda H–L arasına birer 120 Ω; modüllerde takılı dirençleri kontrol et. Enerji kesikken H–L yaklaşık 60 Ω olmalı. 125 kbit/s, standart 0x241 kimliği, üç bayt komut, 100 ms aralık. Çalışan bir CAN ağı için karşı düğüm gerekir. CAN çevrimdışı kalırsa vagon 600 ms sonra ışığı kapatır. Bus-off halinde arızayı giderip yeniden başlat. Motor kumandası CAN'a bağlı değildir.
 
-## Ortak vagon kartı R2
+## Ortak vagon kartı R3
 
-`cad/designs/trenbus_kart.ket`: 64 × 42 × 1,6 mm, iki katman, dört Ø3,2 delik (56 × 34 mm aralık). Üzerinde SN65HVD230, 0,5 A tutma akımlı PTC, seçilebilir 120 Ω, pil girişi, geri akım diyodu, ters kutup MOSFET'i, ani gerilim diyodu ve gerilim bölücü var. İşlemci kartı üzerine **doğrudan takılmaz**; J4'ten kısa kablolarla bağlanır, böylece C3 ve S3 aynı kartı kullanır. Kart üretilmedi ve denenmedi.
+`cad/designs/trenbus_kart.ket`: 64 × 42 × 1,6 mm, iki katman, dört Ø3,2 delik (56 × 34 mm aralık). Üzerinde SN65HVD230, 1,1 A tutma akımlı PTC (1812L110), seçilebilir 120 Ω, pil girişi, geri akım diyodu, ters kutup MOSFET'i, ani gerilim diyodu ve gerilim bölücü var. İşlemci kartı üzerine **doğrudan takılmaz**; J4'ten kısa kablolarla bağlanır, böylece C3 ve S3 aynı kartı kullanır. Kart üretilmedi ve denenmedi.
 
 | Bağlantı | Uçlar (1'den başlayarak) |
 |---|---|
 | J1, J2 · TrenBus | BAT+, CAN-H, CAN-L, GND. İkisi arasında doğrudan geçiş. |
 | J3 · harici regülatör | VF (sigortalı 2S), GND, 5 V. Regülatörün çıkışını takmadan önce 5 V'a ayarla ve ölç. |
-| J6 · pil girişi | PİL+, GND. Yalnız Tender ve Enerji. SS54 diyot üzerinden BAT+ hattına geçer; vagon sigortasından önce gelir, bu yüzden kendi 1,5 A sigortası şarttır. |
+| J6 · pil girişi | PİL+, GND. Yalnız Tender ve Enerji. SS54 diyot üzerinden BAT+ hattına geçer; vagon sigortasından önce gelir, bu yüzden kendi 2 A gecikmeli sigortası şarttır. |
 | JP2 · ölçüm | Yalnız Tender ve Enerji'de takılı. J6 gerilimini 33 kΩ / 10 kΩ bölücüden B ucuna (GPIO0) verir. Harici bölücü takma. |
 | J4 · işlemci | 5V, GND, 3V3, TX, RX, A, B, C |
 | J5 · modül | 5V, 3V3, GND, GND, A, B, C, VF |
@@ -59,9 +59,9 @@ TrenBus sırası: **1 BAT+, 2 CAN-H, 3 CAN-L, 4 GND**. 2 ve 3 bükümlü. Lokomo
 - 3V3 işlemci kartının çıkışından gelir; J5'teki 3V3 yalnız küçük sensörler içindir. J5'teki VF ham pil gerilimidir (8,4 V'a kadar), GPIO'ya bağlama.
 - J3'ten besliyorken işlemci kartına USB takma.
 - JP1'i yalnız hattın iki ucundaki kartlarda kapat.
-- BAT+ yolu 2 A ve 10 °C ısınma varsayımıyla 0,79 mm çizildi. Motor akımını bu karttan geçirme. PTC yalnız o vagonun kolunu korur; paket sigortası ayrıca gerekir.
+- BAT+ yolu 2 A ve 10 °C ısınma varsayımıyla 0,79 mm çizildi. Motor akımını bu karttan geçirme. PTC 25 °C'de 1,1 A taşır, yaklaşık 2 A'da atar; sıcakta sınır düşer. Vagon regülatörü en az 1,5 A sürekli olmalı; 5 V tarafında elektronik dahil yaklaşık 1,3 A kalır. Aksesuar hattının **toplamı** 2 A'dır: iki vagon aynı anda tam yük çekemez. TrenBus güç damarları en az 0,35 mm² (AWG22) olmalı. PTC ile 2 A sigortanın sınırları yakın olduğundan sert bir kısa devrede tender sigortası da atabilir. PTC yalnız o vagonun kolunu korur; paket sigortası ayrıca gerekir.
 - Q1 (AO3401A) o kartın kendi devresini ters kutuptan, D2 pil girişini ters bağlantıdan korur. D1 (SMAJ10A) ani gerilimi sınırlar. J1–J2 arasındaki hat ters takılan bir kabloyu diğer araçlara geçirir; yine ölç. İlk enerjiyi akım sınırlı kaynaktan ver.
-- D2 yaklaşık 0,3–0,5 V düşürür ve 1,5 A'da 0,75 W'a kadar ısınabilir. Sıcaklığını ölç.
+- D2 yaklaşık 0,3–0,5 V düşürür ve 2 A'da 1 W'a kadar ısınabilir. Sıcaklığını ölç.
 - J1 ve J2'nin 1 numaralı ucu ikisinde de kartın üst kenarına yakındır. Fiş yönünü takmadan önce süreklilikle doğrula.
 - `cad/out/saha/trenbus_kart_ayak.stl` kartı 6 mm yükseltir; dört M3 × 6 vida plastiğe girer. Lokomotif kabini bu karta göre ölçülmedi; orada mevcut taşıyıcı ve ayrı CAN modülü kullanılır.
 
@@ -73,15 +73,15 @@ TrenBus sırası: **1 BAT+, 2 CAN-H, 3 CAN-L, 4 GND**. 2 ve 3 bükümlü. Lokomo
 | `saha` | Wi-Fi | Yukarıdaki konum girişlerini 100 ms'de bir lokomotife iletir. Kesintide kırmızıya geçer, servo hedeflerini korur. |
 | `vagon` | 1 | Yolcu aydınlatması. Birden çok vagon için farklı NODE_ID ile yeniden derle. Işık komutu ortaktır. |
 | `ses` | 2 | C3 GPIO6 (TX) → 1 kΩ → DFPlayer Mini RX. GND ortak, besleme regüle 5 V. Bir uyumlu hoparlör SPK1–SPK2 arasına. FAT32 microSD'de kendi `/mp3/0001.mp3` dosyanı kullan. Komut gönderimi sesin çalındığını doğrulamaz. |
-| `tender`, `enerji` | 3, 4 | 2S paket gerilimi: R2 kartında J6 ve takılı JP2. Kartsız kurulumda: korumalı, anahtarlı paket artı → 33 kΩ → GPIO0 → 10 kΩ → ortak GND. GPIO0–GND arasına 100 nF. 8,4 V'ta yaklaşık 1,95 V. Kart kapalıyken girişte gerilim bırakma. Multimetreyle kalibre et; voltajdan doluluk veya hücre dengesi çıkarılmaz. |
+| `tender`, `enerji` | 3, 4 | 2S paket gerilimi: R3 kartında J6 ve takılı JP2. Kartsız kurulumda: korumalı, anahtarlı paket artı → 33 kΩ → GPIO0 → 10 kΩ → ortak GND. GPIO0–GND arasına 100 nF. 8,4 V'ta yaklaşık 1,95 V. Kart kapalıyken girişte gerilim bırakma. Multimetreyle kalibre et; voltajdan doluluk veya hücre dengesi çıkarılmaz. |
 | `sarj` | 5 | IP2326 USB-C 2S modülü, iki PC817 ile izole okunur. Şarj LED'i → 1 kΩ → optokuplör → GPIO0; USB 5 V → 1 kΩ → optokuplör → GPIO1. Çıkışlar GND'ye çeker. LED yanık: şarj; sönük: dolu; yanıp sönüyor: hata. |
 | `radar` | 7 | 9 g servo + VL53L1X (Pololu kütüphanesi 1.3.1). 19 yön, 10° adım, 1,3 m. Her ölçüm `0x340 + NODE_ID` üzerinde `[yön, mm alt, mm üst]`. 25 cm altı ve radar düdüğü açıkken yönetici Ses vagonunu çaldırır, en sık 4 saniyede bir. |
-| `damper` | 8 | MG90S servo, R2 J5 A (GPIO6), 5 V ve GND; servoya yakın 470 µF. Düz 1500 µs, iki uç ±930 µs. Servoyu dişliler takılı değilken orta konuma getir, yönü ve uç açıyı kasa boşken doğrula; servo ucuna dayanıyorsa `tubTravel` değerini küçült. 600 ms komut gelmezse kasa yaklaşık 2 saniyede düzelir. Konum ölçülmez. |
+| `damper` | 8 | MG90S servo, R3 J5 A (GPIO6), 5 V ve GND; servoya yakın 470 µF. Düz 1500 µs, iki uç ±930 µs. Servoyu dişliler takılı değilken orta konuma getir, yönü ve uç açıyı kasa boşken doğrula; servo ucuna dayanıyorsa `tubTravel` değerini küçült. 600 ms komut gelmezse kasa yaklaşık 2 saniyede düzelir. Konum ölçülmez. |
 | `gozlem` | 6 | XIAO ESP32S3 Sense, PSRAM, kamera ve anten. TWAI TX=GPIO5 (D4), RX=GPIO6 (D5), SN65HVD230. Kamera etkinleşince yerel ağda 320×240 JPEG `/frame.jpg`; panel yaklaşık 2 kare/s ister. Kamera açıkken aynı özel ağdaki diğer istemciler de kare okuyabilir. |
 
-**Enerji akışı:** İlk denemede yalnız korumalı Tender paketi kullan. Enerji vagonu ek kaynak olarak kullanılacaksa paket başına sigorta, ters akım önleme ve akım sınırlama gerekir. BAT+ aksesuar hattıdır; motor akımını buradan geçirme. R2'nin J6 girişindeki diyotlar iki paketi vagon hattı için ayırır; iki araçta da R2 gerekir ve henüz denenmedi. Motor yalnız Tender'den beslenir. En basit çalışma düzeni tek aktif paket ve elle seçilen yedektir.
+**Enerji akışı:** İlk denemede yalnız korumalı Tender paketi kullan. Enerji vagonu ek kaynak olarak kullanılacaksa paket başına sigorta, ters akım önleme ve akım sınırlama gerekir. BAT+ aksesuar hattıdır; motor akımını buradan geçirme. R3'ün J6 girişindeki diyotlar iki paketi vagon hattı için ayırır; iki araçta da R3 gerekir ve henüz denenmedi. Motor yalnız Tender'den beslenir. En basit çalışma düzeni tek aktif paket ve elle seçilen yedektir.
 
-**Şarj modülü:** IP2326, 5 V girişten 2S paketi yükselterek doldurur; veri sayfasına göre 2S'te 8,4 V sabit gerilim, yaklaşık 1 A ve en çok 40 mA denge akımı. **2S sürümünü** ve B+, BM, B− uçları olan kartı al; kartın gerçek ayarını pilsiz ölçerek doğrula. Çekişi kes, tek paketi trenden ayır, B+/BM/B− ucunu paketin şarj ve denge fişine bağla. BMS şarj cihazı değildir. Isınan veya şişen paketi şarj etme, başından ayrılma. TrenBus'tan şarj yok. İkinci adım: istasyon lamaları yalnız aynı 5 V'u taşır; kol ve temas testi bitene kadar enerjisiz. Daha pahalı ve I2C ile ölçüm veren seçenek BQ25887'dir.
+**Şarj modülü:** IP2326, 5 V girişten 2S paketi yükselterek doldurur; veri sayfasına göre 2S'te 8,4 V sabit gerilim, yaklaşık 1 A ve en çok 40 mA denge akımı. **2S sürümünü** ve B+, BM, B− uçları olan kartı al; kartın gerçek ayarını pilsiz ölçerek doğrula. Çekişi kes, tek paketi trenden ayır, B+/BM/B− ucunu paketin şarj ve denge fişine bağla. BMS şarj cihazı değildir. Isınan veya şişen paketi şarj etme, başından ayrılma. TrenBus'tan şarj yok. **İstasyon:** vagonun altındaki kızak rayların arasındaki üç yaya değer, mıknatıs 5 V'u açar (`cad/sarj.py`, `docs/standart.md` §5). İlk denemede paketi trenden ayır. Daha pahalı ve I2C ile ölçüm veren seçenek BQ25887'dir.
 
 **Buhar:** 20 mm, yaklaşık 108 kHz, 5 V 300 mA ultrasonik disk kiti. Disk, buhar kapağının üst yuvasına kendi lastiğiyle girer; `buhar_halka` dört yandan bastırır ve sıcak silikonla değil ince silikon mastikle sızdırmaz edilir. Ø8 mm fitil depodan diskin altına değmeli. Kum domunu (`lok_su_kapagi`) çek, şırıngayla en çok 35 ml damıtılmış su koy. Yazılım 120 saniyede keser, su seviyesini ölçmez; susuz çalıştırma. Disk uçlarında onlarca volt vardır, yalıt. Önce masada, elektronik takılı değilken 30 dakika sızdırmazlık dene. Kullanımdan sonra suyu boşalt.
 
@@ -124,7 +124,7 @@ Diğer kartları da aynı şekilde `pio run -e ses -t upload`, `pio run -e tende
 - **Ölçülü ara ray:** Tasarlayıcı iki ucu standart parçayla bağlayamazsa `S137.5` veya `L7.2` gibi kodlar verir. `python cad/ara_ray.py S137.5 L7.2` STL'leri üretir.
 - **Geçit:** Bir 200 mm düz ray, bir orta kaplama ve iki rampa. Orta parçayı traverslere ortala. Rampaların düz üst uçlarını hat ekseninden 29 mm uzağa getir; kısa alt oyuk traverslere bakar. Tekerlekleri elle geçir. Ray dışında bir servo sehpası ve bir bariyer kolu kullan. Servo gövdesi 23,8 × 13,2 mm açıklık, kulak merkezleri 28 mm varsayımı. Sehpayı mil yatay olacak şekilde bir dik desteğe bağla. Kolun 16 mm aralıklı deliklerini kendi servo hornuyla karşılaştır. Kapanınca fiziksel alt anahtara basmalı. Kol trenin üstüne değil, yol yaklaşımına inmelidir.
 - **Sinyal:** 6 mm dış çaplı içi boş boru, 1 ayak, 1 kafa, iki Ø5 LED. Kabloları borudan geçir, üst kırmızı alt yeşil. Kafayı boruya arkadan sabitle. Ray ekseninden yaklaşık 80 mm yanda konumlandır. 3D çizimde renkler yerleşimi gösterir.
-- **Köprü:** 200 mm düz rayı 1 tabana ortala; iki kafesi kenar kanallarına sabitle. Altında kesintisiz taşıyıcı bulunmalı. 5 mm taban yüksekliğini altlıkta karşıla. Kafes dekoratiftir; serbest açıklık geçişi için yük testi yapılmadı.
+- **Köprü:** 200 mm düz rayı `kopru_taban` üstüne ortala. **Ayaklı:** iki `kopru_kafes`, her 200 mm'de bir `kopru_ayak_60`–`240` (20 mm adım), üstte `kopru_baslik`, altta iki `kopru_pabuc`. Uçtaki ayak tablanın ucundan 34 mm içeride, ek yerindeki ayak tam ortadadır. Başlığı tablaya M3 × 16 ile bağla; tabladaki delikler iki ayak yerine de uyar. Ayak yüksekliği zeminden tablanın altınadır. **Uzun, ayaksız:** iki `kopru_kafes_uzun`; her ekte iç ve dış yüze dört `kopru_ek`, altta ve üstte M3 × 16. İki uç kıyıya en az 25 mm oturmalı. Dayanım hesaplanmadı ve denenmedi: önce masada, trenin iki katı ağırlıkla sehim ölç.
 - **Depo:** İki alın, iki yan, iki çatı yarısı ve bir düz ray. Yanları alınların arasına yapıştır, çatıyı sökülebilir bırak. Açıklık 142 × 174 mm, tek bölüm iç uzunluğu 200 mm. 300 mm lokomotif için iki bölüm kullan, ortadaki alınları çıkar. Önizlemede komşu 200 mm bölümlerin çatı payları örtüşebilir; fiziksel birleştirmede ara saçakları kısalt.
 
 ## Üretici kaynakları

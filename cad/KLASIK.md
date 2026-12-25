@@ -46,8 +46,10 @@ Hiçbiri henüz basılıp denenmedi. `python cad/buhar.py`, `python cad/oyun.py`
 
 - **Buhar:** [kazan](out/klasik/lok_kazan_buhar.stl), [baca](out/klasik/lok_baca_buhar.stl), [su kapağı](out/klasik/lok_su_kapagi.stl), [depo](out/klasik/buhar_depo.stl), [depo kapağı](out/klasik/buhar_kapak.stl), [disk halkası](out/klasik/buhar_halka.stl). Depoyu PETG, 5 duvar ve %100 dolguyla bas. Montaj ve su uyarıları `docs/SAHA.md` içinde.
 - **Radar:** [servo kaidesi](out/klasik/radar_servo_kaide.stl), [tabla](out/klasik/radar_servo_tabla.stl), [çanak](out/klasik/radar_sensor_canak.stl). Eski N20'li kaide, tabla ve çanağın yerine geçer; direk aynı kalır.
-- **Oyun vagonları:** ortak 250 platformuna alttan dört M3 × 8 ile takılır. [Boş](out/klasik/oyun_izgara.stl), [Şişe](out/klasik/oyun_sise.stl), [Damper şasisi](out/klasik/oyun_damper_ayak.stl), [kasası](out/klasik/oyun_damper_kasa.stl), [servo dişlisi](out/klasik/oyun_damper_servo_disli.stl), [kasa dişlisi](out/klasik/oyun_damper_kasa_disli.stl), [rafı](out/klasik/oyun_damper_raf.stl) ve [çatısı](out/klasik/oyun_damper_cati.stl), [İkram tepsisi](out/klasik/oyun_tepsi.stl) ve [kasesi](out/klasik/oyun_kase.stl), [Telefon](out/klasik/oyun_telefon.stl). İki uca birer [TrenBus tutucusu](out/klasik/radar_on_yuva.stl) gerekir.
+- **Oyun vagonları:** ortak 250 platformuna alttan dört M3 × 8 ile takılır. [Boş](out/klasik/oyun_lego_taban.stl), [Şişe](out/klasik/oyun_sise.stl), [Damper şasisi](out/klasik/oyun_damper_ayak.stl), [kasası](out/klasik/oyun_damper_kasa.stl), [servo dişlisi](out/klasik/oyun_damper_servo_disli.stl), [kasa dişlisi](out/klasik/oyun_damper_kasa_disli.stl), [rafı](out/klasik/oyun_damper_raf.stl) ve [çatısı](out/klasik/oyun_damper_cati.stl), [İkram tepsisi](out/klasik/oyun_tepsi.stl) ve [kasesi](out/klasik/oyun_kase.stl), [Telefon](out/klasik/oyun_telefon.stl). İki uca birer [TrenBus tutucusu](out/klasik/radar_on_yuva.stl) gerekir.
+- **LEGO uyumlu taban:** 24 × 10 düğme, 8 mm aralık. Önce [numuneyi](out/klasik/oyun_lego_numune.stl) aynı filament ve ayarla bas; kenardaki 1, 2, 3 çentik 4,7, 4,8 ve 4,9 mm çaptır. Parça ne düşmeli ne zorlanmalı. Gerekirse `cad/oyun.py` içindeki `STUD` değerini değiştirip yeniden üret. Düğmeler yukarı, 0,12 mm katman, ütüleme kapalı. LEGO®, LEGO Group'un markasıdır; bu proje onunla bağlantılı değildir.
 - **Damper montajı:** Arkada M4 × 16 vida, önde kasa dişlisinin mili ve M3 × 25 çekme vidası. Servonun çift kolunu 25 mm'ye kısaltıp servo dişlisinin yuvasına vidala. Dişlileri 0,12 mm katman ve %100 dolguyla bas. İlk yük en çok 200 g.
+- **İnce şişe:** [Ø58](out/klasik/oyun_sise_ince_58.stl) veya [Ø53](out/klasik/oyun_sise_ince_53.stl) halkayı yuvaya indir. Altı esnek yaprak şişeyi ortalar. Şişen farklıysa `cad/oyun.py` içindeki `slim(çap)` değerini değiştir.
 - Dolu 500 ml şişe yaklaşık 0,55 kg'dır. İki şişe, N20 lokomotifin çekişini ve virajdaki dengeyi zorlar. Önce boş şişeyle, sonra tek 330 ml kutuyla dene.
 
 ## Yerleştirme
@@ -79,7 +81,7 @@ Hiçbiri henüz basılıp denenmedi. `python cad/buhar.py`, `python cad/oyun.py`
 <img src="renders/klasik_ses250.webp" width="48%" alt="Ses"><img src="renders/klasik_sarj250.webp" width="48%" alt="Şarj">
 
 - **Ses:** [Kapıları](out/klasik/ses_kapi.stl) dört yuvaya ve [halkaları](out/klasik/ses_cerceve.stl) ızgaralara ortala. [Gövde](out/klasik/ses_govde.stl) ve [amfi kızağı](out/klasik/ses_kizak.stl) ayrı basılır. Kızağı kanal yukarı bakacak ve uzun yönü raylara paralel olacak şekilde platformun merkezine sabitle.
-- **Şarj:** [Tek panoyu](out/klasik/sarj_pano.stl) kol cebinin **karşısına**, platformdan 19 mm yukarıya ortala. İstasyon tarafını boş bırak.
+- **Şarj:** [Düz kasa](out/klasik/sarj_govde_duz.stl), [delikli platform](out/klasik/sarj_platform_kizak.stl) ve [kızak](out/klasik/sarj_kizak.stl) eski kollu parçaların yerine geçer. [Panoyu](out/klasik/sarj_pano.stl) USB-C ağzı olmayan yandaki düz yüze, platformdan 19 mm yukarıya ortala.
 
 <img src="renders/klasik_radar250.webp" width="48%" alt="Radar">
 

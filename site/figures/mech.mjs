@@ -13,7 +13,7 @@ const COLOURS = {
   "m-water": ["#6fa3bd", "#80b2ca", "#93c1d6", "#a6cfe0", "#b9dcea"],
 };
 const css = Object.entries(COLOURS).map(([name, c]) => `.${name}>.iso-fill{fill:${c[2]}}` + c.slice(0, 4).map((v, i) => `.${name}>.iso-shade[data-shade="${i}"]{fill:${v}}`).join("") + `.${name}>.iso-top{fill:${c[4]}}`).join("") +
-  ".m-puff{fill:#fff;stroke:#998d6a;stroke-width:.6}.m-beam{stroke:#b3262a;stroke-width:1.6;fill:none;stroke-dasharray:4 3}.m-route{stroke:#b3262a;stroke-width:3;fill:none;stroke-linecap:round;opacity:.75}.m-drop{fill:#4f8abb}.m-hit{fill:#b3262a}.m-bead{fill:#ecc24f;stroke:#6b4d0b;stroke-width:.6}";
+  ".m-puff{fill:#fff;stroke:#998d6a;stroke-width:.6}.m-beam{stroke:#b3262a;stroke-width:1.6;fill:none;stroke-dasharray:4 3}.m-route{stroke:#b3262a;stroke-width:3;fill:none;stroke-linecap:round;opacity:.75}.m-wire{stroke:#53545b;stroke-width:2.4;fill:none}.m-live{fill:#3f9a2e}.m-off{fill:#b9ae8c}.m-drop{fill:#4f8abb}.m-hit{fill:#b3262a}.m-bead{fill:#ecc24f;stroke:#6b4d0b;stroke-width:.6}";
 const source = readFileSync(fileURLToPath(new URL("./mech-runtime.mjs", import.meta.url)), "utf8").replace(/^import .*$/gm, "").replace(/^export /gm, "");
 
 export function mechanism(id, { fig, title, hint, aria, label, keys, caption, corners, view, D, start, tour, still, paint, step, read, width = 640, height = 420 }) {

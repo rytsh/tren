@@ -1,8 +1,9 @@
 import partsJson from "./generated/parts.json";
 import field from './generated/saha.json';
 import { PLAY_PARTS } from './playParts';
+import { bridgeRuns, graphOf } from './layout';
 import klasik from './generated/klasik.json';
-import { counts, encode, type Piece, type PieceKind } from "./track";
+import { LONG_BRIDGE, counts, encode, type Piece, type PieceKind } from "./track";
 
 export interface PrintedPart {
   id: string;
@@ -111,9 +112,19 @@ export function billOf(track: Piece[] | Counts, consist: Consist): Line[] {
     const name=key.replaceAll('_',' ');
     lines.push({key:`saha/${key}`,name,group:'ray',qty,file:`saha/${key}.stl`,massG:field[key].volume*qty*.00129,note:'Saha prototipi · montaj ve baskı testi gerekli'});
   };
-  for(const [kind,parts] of Object.entries({signal:{sinyal_ayak:1,sinyal_kafa:1},bridge:{kopru_taban:1,kopru_kafes:2},crossing:{gecit_rampa:2,gecit_orta:1,bariyer_kol:1,servo_sehpa:1},shed:{depo_portal:2,depo_yan:2,depo_cati:2}})) {
+  for(const [kind,parts] of Object.entries({signal:{sinyal_ayak:1,sinyal_kafa:1},station:{sarj_yay_yatagi:1,sarj_kutu:1,sarj_kutu_kapak:1},bridge:{kopru_taban:1},crossing:{gecit_rampa:2,gecit_orta:1,bariyer_kol:1,servo_sehpa:1},shed:{depo_portal:2,depo_yan:2,depo_cati:2}})) {
     for (const [file,n] of Object.entries(parts)) accessory(file as keyof typeof field,(trackCounts[kind as PieceKind]??0)*n);
   }
+  const runs = layout.length ? bridgeRuns(graphOf(layout)) : [], long = runs.filter((r) => r[0].lift === LONG_BRIDGE);
+  const spans = long.reduce((n, r) => n + r.length, 0), joints = long.reduce((n, r) => n + r.length - 1, 0);
+  accessory('kopru_kafes_uzun', spans * 2);
+  accessory('kopru_kafes', ((trackCounts.bridge ?? 0) - spans) * 2);
+  accessory('kopru_ek', joints * 4);
+  const piers = new Map<number, number>();
+  for (const r of runs) if (r[0].lift !== LONG_BRIDGE) piers.set(r[0].lift!, (piers.get(r[0].lift!) ?? 0) + r.length + 1);
+  for (const [h, n] of [...piers].sort((a, b) => a[0] - b[0])) accessory(`kopru_ayak_${h}` as keyof typeof field, n);
+  const legs = [...piers.values()].reduce((a, b) => a + b, 0);
+  accessory('kopru_baslik', legs); accessory('kopru_pabuc', legs * 2);
   let switches = 0;
   for (const [kind, side] of [["turnoutLeft", "sol"], ["turnoutRight", "sag"]] as const) {
     const count = trackCounts[kind] ?? 0;
@@ -121,6 +132,7 @@ export function billOf(track: Piece[] | Counts, consist: Consist): Line[] {
     for (const part of ["on", "arka", "dil_duz", "dil_yay", "cubuk", "kutu"]) accessory(`makas_${side}_${part}` as keyof typeof field, count);
   }
   const buy = (key: string, name: string, qty: number, note: string) => { if (qty) lines.push({ key, name, qty, massG: 0, note, group: "satın alma" }); };
+  buy("bridge_screw", "M3 × 16 cıvata + somun", legs * 4 + joints * 16, "Köprü: ayak başına 4, uzun kafesin her ekinde 16");
   buy("points_servo", "9 g mikro servo (SG90 ölçüsü)", switches, "Makas motoru; metal dişli MG90S de sığar");
   buy("points_switch", "Mini limit anahtarı, 9,5 mm delik aralığı", switches * 2, "Dillerin iki son konumunu doğrular");
   buy("points_screw", "M2 × 8 vida", switches * 8, "Servo 2, dil bağlantısı 2, anahtarlar 4");

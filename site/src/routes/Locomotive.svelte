@@ -35,7 +35,7 @@
         <div class="seg" role="group" aria-label="Model görünümü">
           {#each ["Çizim", "3D model", "Anatomy"] as v}<button class:active={view === v} aria-pressed={view === v} onclick={() => (view = v)} disabled={(v === "Anatomy" && !model.anatomy) || (v === '3D model' && !model.assembly)}>{v}</button>{/each}
         </div>
-        {#if view === "Çizim"}<div class="seg"><button class:active={lit} aria-pressed={lit} onclick={() => (lit = !lit)}>Işık {lit ? "açık" : "kapalı"}</button></div>{/if}
+        <div class="seg"><button class:active={lit && view === "Çizim"} aria-pressed={lit} disabled={view !== "Çizim" || model.lights === "yok"} title={model.lights === "yok" ? "Bu araçta ışık yok" : view !== "Çizim" ? "Işık yalnız Çizim görünümünde açılır" : "Işıkları aç/kapat"} onclick={() => (lit = !lit)}>Işık {lit ? "açık" : "kapalı"}</button></div>
       </div>
       <div class="view" class:viewer={view === '3D model'} class:anat={view === "Anatomy"}>
         {#if view === "Çizim"}<img src={`figures/${model.image}${lit ? "-lit" : ""}.svg`} alt={model.description} width="800" height="500" />
@@ -59,7 +59,7 @@
         <a class="arrow-link" href="/kilavuz?bolum=kuplor" use:link>Bağlantının hareketini izle</a>
       {/if}
       {#if model.anatomy === "coupler"}<p class="desc">Anatomy sekmesi 250 vagonların ortak bağlantısını (kanca, halka ve TrenBus ara kablosu) gösterir; vagonun kendi ayrıştırması henüz yok.</p>{/if}
-      {#if model.anatomy === "charging-station"}<p class="desc">Anatomy sekmesi vagonun istasyonda kollarını açıp şarj olmasını gösterir. 3D montajda kollar açık konumdadır; istasyon tutucusu ayrı bir parçadır (Hat tasarla sayfasında istasyon rayının yanında görünür).</p>{/if}
+      {#if model.anatomy === "charging-station"}<p class="desc">Anatomy sekmesi vagonun istasyonda durup şarja başlamasını gösterir. Rayların arasındaki yaylar Hat tasarla sayfasında istasyon rayında görünür.</p>{/if}
       {#if model.id === 'bd-040'}<a class="arrow-link" href="/kilavuz?bolum=buhar" use:link>Buharın nasıl çıktığını izle</a>{/if}
       {#if !model.anatomy}<p class="desc">Bu modelin Anatomy ayrıştırması henüz yok.{model.assembly ? " Çizim ve 3D CAD montajı kullanılabilir." : ""}</p>{/if}
       {#if !hasBody(model.id)}<p class="desc pending"><span class="label">Gövde CAD'i sırada</span> 3D sekmesi ve parça dosyaları ortak 250 mm şasiyi (boji, platform, kanca, halka) gösterir; gövde henüz modellenmedi, çizim açıklayıcıdır.</p>{/if}
@@ -110,16 +110,15 @@
   .drawing { display: grid; }
   .tabs { padding: 6px; }
   .view { display: grid; place-items: center; min-height: 420px; padding: 44px 24px 36px; }
-  .view.anat { place-items: stretch; height: 520px; padding: 44px 8px 30px; }
+  .view.anat { place-items: stretch; min-height: 520px; padding: 44px 8px 30px; }
   .view > img { width: 100%; max-height: 480px; object-fit: contain; }
   .view > img { height:auto; }
   .tabs .seg { flex-wrap:wrap; }
   .tabs { flex-wrap: wrap; }
   @media (max-width: 1200px) { .drawing > .corner[data-at="tl"] { display:none; } }
   .view :global(.figure) { width: 100%; }
-  .view.viewer { padding: 40px 0 0; }
-  .view :global(.mv) { width: 100%; height: 480px; }
-  .view :global(.mv.open) { height: auto; }
+  .view.viewer { place-items: stretch; padding: 0; }
+  .view :global(.mv) { min-height: 520px; }
   .specs { padding: 38px 18px 18px; display: flex; flex-direction: column; gap: 14px; }
   .desc { font-size: 13px; color: var(--muted); }
   .couple { display:grid; gap:6px; font-size:14px; font-weight:600; }
@@ -156,9 +155,9 @@
     .tabs { position: static !important; padding: 34px 8px 0; }
     .drawing > .corner[data-at="tl"] { display: none; }
     .view { min-height: 240px; padding: 14px 6px 34px; }
-    .view :global(.mv) { height: 340px; }
-    .view :global(.mv.open) { height: auto; }
-    .view.anat { height: 300px; padding: 8px 4px 30px; }
+    .view.viewer { padding: 0; }
+    .view :global(.mv) { min-height: 340px; }
+    .view.anat { min-height: 0; height: 300px; padding: 8px 4px 30px; }
     .cta { grid-template-columns: 1fr; }
   }
 </style>

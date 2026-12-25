@@ -15,6 +15,11 @@
   const model = $derived(modelById(selected));
   const featured = $derived([...PARTS.filter((p) => model.featured.includes(p.id)), ...modelParts(model.id).filter((p) => !model.featured.includes(p.id))].slice(0, 8));
   const catalog = $derived(MODELS.filter((m) => (category === "Tümü" || (category === "Çekiş" ? m.family === "Lokomotif" || m.family === "Tender" : category === "Oyun" ? m.family === "Oyun" : m.family === "Vagon")) && `${m.name} ${m.kind} ${m.functions.map((f) => f.name).join(" ")}`.toLocaleLowerCase("tr").includes(query)));
+  const FIGURES: Record<string, [string, string]> = {
+    "n20-drive": ["N20 motor ve dişliler", "1:1 düz dişli · temsili"], trenbus: ["TrenBus", "kablo testi"], coupler: ["Kanca + halka + ara kablo", "güç + veri · temsili"],
+    "charging-station": ["Kızaklı istasyon şarjı", "temsili"], "damper-drive": ["Damper tahriki", "servo ve dişliler · temsili"], "radar-sweep": ["Radar taraması", "19 yön · temsili"],
+  };
+  const figure = $derived(FIGURES[model.anatomy ?? ""] ?? FIGURES["n20-drive"]);
   const img = (m: typeof model) => `figures/${m.image}${lit ? '-lit' : ''}.svg`;
   const pad = (n: number) => String(n).padStart(2, "0");
   const steps = [
@@ -58,7 +63,7 @@
       {:else}
         <div class="art anat">{#key model.anatomy}<AnatomyFigure id={model.anatomy ?? "n20-drive"} title="{model.name}: mekanizma" stageOnly />{/key}</div>
       {/if}
-      <div class="corner drawing-caption" data-at="bl"><strong>{view === "model" ? model.name : model.anatomy === 'trenbus' ? 'TrenBus' : model.anatomy === "coupler" ? "Kanca + halka + ara kablo" : model.anatomy === "charging-station" ? "Döner şarj kolları" : "N20 motor ve dişliler"}</strong> · {view === "model" ? `${model.length} × ${model.width} mm` : model.anatomy === 'trenbus' ? 'kablo testi' : model.anatomy === "coupler" ? "güç + veri · temsili" : model.anatomy === "charging-station" ? "istasyon şarjı · temsili" : "1:1 düz dişli · temsili"}</div>
+      <div class="corner drawing-caption" data-at="bl"><strong>{view === "model" ? model.name : figure[0]}</strong> · {view === "model" ? `${model.length} × ${model.width} mm` : figure[1]}</div>
       <span class="corner" data-at="br">{lit && view === 'model' ? `Işık: ${model.lights} · temsili` : 'Açıklayıcı çizim · ölçeksiz'}</span>
     </div>
 

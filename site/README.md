@@ -29,7 +29,7 @@ Görsel hazırlıkta ImageMagick `convert` ve `identify` kullanılır. GitHub Ac
 - `#/lokomotif?model=bd-040` (veya `tender-160`, `sarj-250`, `yolcu-250` …): çizim, tek 3D model sekmesi ve Anatomy. 3D sekmesinde **Kabloları göster** ile iç yerleşimi, yuva düğmeleriyle pinleri incele. `cad/klasik_render.py` CAD ve STL parçalarından GLB üretir; `src/lib/wiring3d.ts` önerilen yerleşimi tarayıcıda ekler.
 - `#/kilavuz?bolum=elektrik&model=yolcu-250`: enerjisiz süreklilik testi, araç içi bağlantılar, CAN ve ilk kontrol. Görselleştirme donanım doğrulaması yapmaz.
 - `#/parcalar`: model filtreli STL / 3MF / STEP ve hazır bileşen tablosu.
-- `#/kilavuz`: ilk baskı, ray birleştirme, kanca + halka ve TrenBus ara kablosu, döner kollu şarj (basılacaklar ve montaj sırası).
+- `#/kilavuz`: ilk baskı, ray birleştirme, kanca + halka ve TrenBus ara kablosu, kızaklı şarj (basılacaklar ve montaj sırası).
 - `#/tasarla`: 3D hat düzeni, hazır kapalı hatlar, modül ekleme/değiştirme/silme, tren adedi, yerel kayıt, URL paylaşımı ve CSV parça listesi.
 
 GitHub Pages `base: './'` ve hash router ile çalışır; alt sayfa yenilemesi sunucu rewrite istemez. `.github/workflows/pages.yml` `main` push ve elle tetikleme için hazırdır. **Bu dosyanın varlığı sitenin yayımlandığı anlamına gelmez.** Repo ayarlarında Pages kaynağı GitHub Actions seçilmeli ve workflow çalışmalıdır.
@@ -50,7 +50,7 @@ Modeller `src/lib/catalog.ts` içinde tanımlı; hat önizlemesindeki yerleşim 
 - Hat önizlemesindeki araçlar CAD montaj 3MF'leridir (`src/lib/vehicles.ts`). Her araç kendi dingil veya boji pivotlarına oturur; araç aralığı bağlantıdan gelir (lokomotif–tender 44 mm çeki kolu pim aralığı; tender–250 ve 250–250 kanca–halkada kirişler arası 40 mm; 250 vagonlar arası adım 290 mm). Şarj 250'nin kolları seyirde kapalı gösterilir.
 - Lokomotif artık **BD 2-4-0**; kayıtlı hatları bozmamak için model id'si `bd-040` olarak kalır. Motor/silindir/kollar ile küçük ön araba ayrı gruplardır ve ray önizlemesinde ayrı döner. Pimlerin gövde orijinine göre asimetrisi yerleşimde hesaba katılır. Kol takımının ayrı krank animasyonu olmadığı için lokomotifin tekerlekleri kollardan bağımsız döndürülmez. Bu önizleme fiziksel ray temas testi değildir; CAD salınım testi `python3 cad/verify_loco.py --cad` ile yapılır.
 - 250 vagon ailesinin her ucunda artık **tek akslı döner taşıyıcı** var; toplam 4 tekerlek (eski 8 değil). Sahnede her uç kendi ray teğetine yönlenir; lokomotifin yan depoları ise gövdeye sabittir ve motor bojisiyle dönmez. Eski 220 prototipin iki akslı bojileri korunur.
-- İstasyon rayı BOM'da bir düz ray, bir `sarj_istasyon` tutucusu, iki pirinç lama, iki işaret mıknatısı ve bir istasyon beslemesi sayılır. Besleme devresi seçilmedi.
+- İstasyon rayı BOM'da bir düz ray, bir yay yatağı, bir elektronik kutusu, üç kontak yayı ve bir 5 V besleme sayılır.
 - Aksesuar hattı (ışıklı vagonlar) ve şarj kontakları ayrı tasarlanır. Gerilim, konektör, akım sınırı açık kararlardır. 2S paket tam dolu 8,4 V'tur.
 - Sonsuz vida geri sürüşü azaltabilir; sürtünme/baskı malzemesine bağlı kendinden kilitlenme, park freni garantisi değildir.
 

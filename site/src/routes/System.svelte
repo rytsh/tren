@@ -55,7 +55,7 @@
       {/each}
       {#each TRAIN as car, i (car.id)}
         <path class="drop" d={`M${mid(i)} 288V304`} /><rect x={mid(i) - 25} y="304" width="50" height="43" class="plug" />
-        <text x={mid(i)} y="330" class="tag" text-anchor="middle">{car.id === 'bd-040' || car.id === 'gozlem-250' ? '120 Ω' : 'R2'}</text>
+        <text x={mid(i)} y="330" class="tag" text-anchor="middle">{car.id === 'bd-040' || car.id === 'gozlem-250' ? '120 Ω' : 'R3'}</text>
       {/each}
       <text x={camera + 34} y="362" class="tag">TrenBus: vagonlarda dört damar, lokomotife yalnız CAN</text>
 

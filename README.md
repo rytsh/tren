@@ -8,7 +8,7 @@
 
 **Durum:** dijital prototip. CAD dosyaları üretilmiştir; hiçbir parça fiziksel olarak basılıp denenmemiştir. TrenBus konnektörü, elektronik kontrol ve otomatik şarj henüz uygulanmış donanım değildir.
 
-CAD'i hazır olanlar: BD 2-4-0 (arkada motor bojisi, önde tek akslı döner araba), Tender 160, ortak 250 vagon şasisi (platform, boji, tampon, kanca, halka) ve altı 250 vagonun hepsi (Yolcu, Enerji, Radar, Şarj, Ses, Gözlem), şarj istasyonu kontak tutucusu.
+CAD'i hazır olanlar: BD 2-4-0 (arkada motor bojisi, önde tek akslı döner araba), Tender 160, ortak 250 vagon şasisi (platform, boji, tampon, kanca, halka) ve altı 250 vagonun hepsi (Yolcu, Enerji, Radar, Şarj, Ses, Gözlem), kızaklı şarj istasyonu.
 
 **[Klasik seri · X2D baskı ve montaj rehberi](cad/KLASIK.md)** — Sekiz araç için kollu tekerlekler, iki renkli kabartmalar ve altı toplu baskı tablası. Web atölyesinde **3D model** sekmesinden döndürülebilir modeli, **Parçalar → Klasik seri** bölümünden [baskı dosyalarını](cad/out/klasik/) açabilirsin.
 
@@ -27,7 +27,7 @@ Güncel görünüm, paylaşılan tank lokomotifli yolcu treni fotoğrafından es
 | Yolcu 250 | iç aydınlatma | tüketir |
 | Enerji 250 | ek pil + gösterge | besler |
 | Radar 250 | dönen anten, mesafe sensörü | tüketir |
-| Şarj 250 | döner şarj kolları, şarj durumu | ayrı devre |
+| Şarj 250 | alt kontak kızağı, şarj durumu | ayrı devre |
 | Ses 250 | hoparlör, düdük | tüketir |
 | Gözlem 250 | kamera kubbesi, balkon | tüketir |
 
@@ -68,7 +68,7 @@ SolidCraft CLI `PATH`'te aranır (`solidcraft-cli`); `SOLIDCRAFT_CLI` ile deği�
 
 ## Ortak standart ve açık işler
 
-200 mm düz ray, R750 / 15° viraj, 45 mm ray açıklığı, 4 mm aks, 250 × 90 mm vagon şasisi. Elektrik raylardan alınmaz. TrenBus pinleri: BAT+, CAN-H, CAN-L, GND (alın duvarındaki 4 pinli yuva + ara kablo). Şarj kontakları bu hattan ayrıdır: Şarj 250 iki döner kolla istasyondaki üst (+) ve alt (−) pirinç lamaya basar (`docs/standart.md` §5).
+200 mm düz ray, R750 / 15° viraj, 45 mm ray açıklığı, 4 mm aks, 250 × 90 mm vagon şasisi. Elektrik raylardan alınmaz. TrenBus pinleri: BAT+, CAN-H, CAN-L, GND (alın duvarındaki 4 pinli yuva + ara kablo). Şarj kontakları bu hattan ayrıdır: Şarj 250, altındaki kızakla istasyonda rayların arasındaki üç yaya değer; yalnız 5 V geçer (`docs/standart.md` §5).
 
 Öncelikli fiziksel doğrulamalar: tolerans kuponu, ray ekleri, N20 yuvası ve dişli kavraması, kanca–halka bağlanması ve çözülmesi, TrenBus konnektörü, R750'de kancanın halka içindeki payı ve boji hareketi. N20 redüktörü park freni kabul edilmez.
 

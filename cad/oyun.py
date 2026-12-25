@@ -43,12 +43,30 @@ def base(t=2.4):
     return out
 
 
+STUD, STUD_H, PITCH = 4.8, 1.7, 8    # LEGO uyumlu düğme; çapı numuneyle ayarla
+
+
+def studs(nx, ny, z, d=STUD, x=0, y=0):
+    one = C.circle(d/2, 32)
+    # Kök tabana 0,4 mm gömülür; üst kenarda 0,2 mm pah.
+    stud = one.extrude(STUD_H+.2).translate([0, 0, z-.4])+M.cylinder(.2, d/2, d/2-.2, 32).translate([0, 0, z+STUD_H-.2])
+    return add([stud.translate([x+(a-(nx-1)/2)*PITCH, y+(b-(ny-1)/2)*PITCH, 0]) for a in range(nx) for b in range(ny)])
+
+
 def grid():
-    """Boş 250: 20 mm aralıklı M3 deliklerle kendi yükünü vidala."""
-    out = base(4)
-    for x in range(-90, 91, 20):
-        for y in (-30, -10, 10, 30):
-            out -= rod(x, y, 3.4, Z-1, Z+9)
+    """Boş 250: 24 x 10 düğmeli, LEGO uyumlu kesintisiz taban."""
+    out = base(5.6)+studs(24, 10, Z+5.6)
+    assert len(out.slice(Z+6.6).decompose()) == 24*10+4, 'Düğme eksik veya bitişik'
+    return out
+
+
+def stud_sample():
+    """Üç çapta 2 x 2 düğme; kenardaki çentik sayısı: 1 = 4,7, 2 = 4,8, 3 = 4,9 mm."""
+    out = slab(56, 18, 2, 0, 3.2)
+    for i, d in enumerate((4.7, 4.8, 4.9)):
+        out += studs(2, 2, 3.2, d, (i-1)*18)
+        for n in range(i+1):
+            out -= box((i-1)*18+(n-i/2)*3-.6, (i-1)*18+(n-i/2)*3+.6, -10, -8, -1, 5)
     return out
 
 
@@ -62,6 +80,16 @@ def bottle():
         out = (out+tube)-rod(x, 0, 70, Z+5.6, Z+80)
         window = C.circle(20, 64).translate([x, Z+44])+C.square((40, 20)).translate([x-20, Z+24])
         out -= window.extrude(120).rotate([90, 0, 0]).translate([0, 60, 0])
+    return out
+
+
+def slim(inner, x=0):
+    """Ø70 yuvaya inen halka; altı esnek yaprak, üst kenarda çekme dudağı."""
+    out = rod(x, 0, 69.2, Z+5.8, Z+76)+rod(x, 0, 73.6, Z+78.2, Z+80.2)
+    out += M.cylinder(2.21, 34.6, 36.8, 72).translate([x, 0, Z+75.995])
+    out -= rod(x, 0, inner, Z+7.8, Z+90)
+    for a in range(0, 180, 45):
+        out -= box(-40, 40, -1.5, 1.5, Z+7.8, Z+58).rotate([0, 0, a+22.5]).translate([x, 0, 0])
     return out
 
 
@@ -225,7 +253,7 @@ def placed(kind):
     if kind == 'bos250':
         return {'OyIzgara': grid()}
     if kind == 'sise250':
-        return {'OySise': bottle()}
+        return {'OySise': bottle(), **{f'OyInce{d}_{i}': slim(d+1.5, x) for d in (58, 53) for i, x in enumerate((-49, 49))}}
     if kind == 'damper250':
         return {'OyDamperAyak': tipper_frame(), 'OyKasa': bucket(), 'OyDamperRaf': tipper_shelf(), 'OyDamperCati': tipper_roof(), **tipper_gears()}
     if kind == 'ikram250':
@@ -239,7 +267,7 @@ def placed(kind):
 KINDS = ('bos250', 'sise250', 'damper250', 'ikram250', 'telefon250')
 
 if __name__ == '__main__':
-    printed = {'oyun_izgara': grid(), 'oyun_sise': bottle(), 'oyun_damper_ayak': tipper_frame(), 'oyun_damper_kasa': bucket(),
+    printed = {'oyun_lego_taban': grid(), 'oyun_lego_numune': stud_sample(), 'oyun_sise': bottle(), 'oyun_sise_ince_58': slim(59.5), 'oyun_sise_ince_53': slim(54.5), 'oyun_damper_ayak': tipper_frame(), 'oyun_damper_kasa': bucket(),
                'oyun_damper_raf': tipper_shelf(), 'oyun_damper_cati': tipper_roof().rotate([180, 0, 0]), 'oyun_damper_servo_disli': drive_gear(), 'oyun_damper_kasa_disli': tub_gear(),
                'oyun_tepsi': snack_frame(), 'oyun_kase': bowl(), 'oyun_telefon': phone(),
                'radar_servo_kaide': radar_base().rotate([180, 0, 0]), 'radar_servo_tabla': radar_table().rotate([180, 0, 0]), 'radar_sensor_canak': radar_dish().rotate([180, 0, 0])}

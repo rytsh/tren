@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chainOf, closeFrom, enter, fromLegacy, graphOf, join, joining, readLayout, writeLayout } from "../src/lib/layout";
+import { billOf } from "../src/lib/bom";
+import { bridgeRuns, weld, weldToLine, chainOf, closeFrom, enter, fromLegacy, graphOf, join, joining, readLayout, writeLayout } from "../src/lib/layout";
 import { decode, endOf, overlaps, PRESETS, type Piece } from "../src/lib/track";
 
 const home = { x: 0, y: 0, heading: 0 };
@@ -55,6 +56,37 @@ describe("Serbest hat", () => {
     expect(again.diverge.size).toBe(1);
     expect(graphOf(again.pieces).open).toHaveLength(1);
     expect(readLayout("x_1,2:SS_0,0,0:?")).toEqual({ pieces: [], diverge: new Set() });
+  });
+  it("yakın ama oturmayan uçları birkaç ray değiştirip birleştirir", () => {
+    for (const [dx, dy, deg] of [[4, 3, 0], [-25, 12, 0], [30, -40, 4], [-60, 55, -6], [10, 90, 0]]) {
+      const a = chainOf(decode("SSSSSS"), home), b = chainOf(decode("SSSSSS"), { x: 1200 + dx, y: dy, heading: (deg * Math.PI) / 180 });
+      const pieces = [...a, ...b], open = graphOf(pieces).open;
+      const from = open.find((o) => o.piece === a.at(-1)!.id)!, to = open.find((o) => o.piece === b[0].id)!;
+      const found = weld(pieces, from, to)!;
+      expect(found, `${dx},${dy},${deg}`).toBeTruthy();
+      const graph = graphOf(found.pieces);
+      expect(graph.groups).toBe(1); expect(graph.open).toHaveLength(2); expect(overlaps(found.pieces).size).toBe(0);
+    }
+  });
+  it("ana hattın yanına gelen yan hat, makas açılarak bağlanır", () => {
+    const main = chainOf(["straight", "straight", "turnoutLeft", ...decode("SSSSSSSSSSSS")], home);
+    const exit = graphOf(main).open.find((o) => o.end === 2)!;
+    for (const tail of ["RRSSSRR", "RRSSSSR", "RRSSSR", "RRSSS"]) {
+      const pieces = [...main, ...chainOf(decode(tail), exit.pose)], before = graphOf(pieces), last = pieces.at(-1)!;
+      const found = weldToLine(pieces, before.open.find((o) => o.piece === last.id)!, 900)!;
+      expect(found, tail).toBeTruthy();
+      const graph = graphOf(found.pieces);
+      expect(graph.open).toHaveLength(before.open.length - 1); expect(graph.groups).toBe(1);
+      expect(found.pieces.filter((p) => p.kind.startsWith("turnout"))).toHaveLength(2);
+      expect(overlaps(found.pieces).size).toBe(0);
+    }
+  });
+  it("köprü ayakları adreste ve malzeme listesinde doğru sayılır", () => {
+    const read = readLayout("0,0,0:SK120K120K120S_0,900,0:SK1K1S_0,1800,0:SKS");
+    expect(bridgeRuns(graphOf(read.pieces)).map((r) => r.length)).toEqual([3, 2]);
+    expect(readLayout(writeLayout(read.pieces, read.diverge)).pieces.map((p) => p.lift)).toEqual(read.pieces.map((p) => p.lift));
+    const bill = billOf(read.pieces, {}), qty = (key: string) => bill.find((l) => l.key === `saha/${key}`)?.qty;
+    expect([qty("kopru_ayak_120"), qty("kopru_pabuc"), qty("kopru_kafes_uzun"), qty("kopru_kafes"), qty("kopru_ek"), qty("kopru_taban")]).toEqual([4, 8, 4, 8, 4, 6]);
   });
   it("bin parçalık hatta hızlı kalır", () => {
     const pieces = Array.from({ length: 40 }, (_, i) => chainOf(PRESETS[0].kinds, { x: (i % 8) * 1700, y: Math.floor(i / 8) * 1700, heading: 0 })).flat();

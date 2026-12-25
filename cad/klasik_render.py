@@ -10,6 +10,7 @@ from PIL import Image
 import buhar
 import n20
 import oyun
+import sarj
 from klasik import ROOT, OUT, BASE
 from klasik_ek import as_mesh
 
@@ -47,7 +48,7 @@ def render(vehicle, width, tmp):
                               'diffuse_reflectance':{'type':'rgb','value':rgb}}}
 
     play = vehicle in oyun.KINDS
-    swap = {'lokomotif': {'Boiler', 'Chimney', 'SandDome'}, 'radar250': {'RdBase', 'RdTable', 'RdDish'}}.get(vehicle, set())
+    swap = {'lokomotif': {'Boiler', 'Chimney', 'SandDome'}, 'radar250': {'RdBase', 'RdTable', 'RdDish'}, 'sarj250': {'SjBody', 'SjDeck', 'SjArm', 'SjServo'}}.get(vehicle, set())
     if play:
         swap = {'Y5Body', 'Roof250'}
     assembly = trimesh.load(ROOT / 'out/3mf' / f'{"yolcu250" if play else vehicle}_montaj.3mf')
@@ -89,10 +90,14 @@ def render(vehicle, width, tmp):
             for mask, material in [(top,gold),(~top,colour)]:
                 add(mesh.submesh([mask],append=True,repair=False), material,name)
 
+    extras = []
     if swap:
-        made = buhar.placed() if vehicle == 'lokomotif' else oyun.placed(vehicle)
+        made = buhar.placed() if vehicle == 'lokomotif' else sarj.wagon() if vehicle == 'sarj250' else oyun.placed(vehicle)
         for name, shape in made.items():
-            add(as_mesh(shape).apply_translation([0, 0, 34.015]), 'edb754' if name in ('SandDome', 'RdTable', 'OyKasa', 'OyServoDisli', 'OyKasaDisli') else dark, name)
+            if name.startswith('OyInce'):
+                extras.append((name, shape))
+                continue
+            add(as_mesh(shape).apply_translation([0, 0, 34.015]), 'edb754' if name.startswith('SjSerit') else green if name == 'SjBody' else 'edb754' if name in ('SandDome', 'RdTable', 'OyKasa', 'OyIzgara', 'OyServoDisli', 'OyKasaDisli') else dark, name)
     if play:
         for side in (1, -1):
             holder = trimesh.load(OUT/'radar_on_yuva.stl')
@@ -136,6 +141,10 @@ def render(vehicle, width, tmp):
         for sign in (-1, 1):
             detail('ses_kapi',30*sign,39.5,60.5,'863e29')
             detail('ses_cerceve',80*sign,40,62)
+    for name, shape in extras:    # stüdyo görselinde yok, sitede seçilince görünür
+        mesh = as_mesh(shape).apply_translation([0, 0, 34.015])
+        mesh.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(baseColorFactor=[237, 183, 84, 255]))
+        model.add_geometry(mesh, geom_name=f'{name}_part{len(model.geometry)}')
     # glTF: metre ve Y yukarı. Zemin yalnızca stüdyo görselinde.
     model.apply_transform(trimesh.transformations.rotation_matrix(-np.pi/2,[1,0,0]))
     model.apply_scale(.001)

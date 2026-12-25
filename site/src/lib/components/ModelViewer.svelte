@@ -14,6 +14,8 @@
   let chosen = $state(-1);
   let dots = $state<HTMLButtonElement[]>([]);
   let apply: () => void = () => {};
+  const SIZES = [[68, 'Kalın şişe, kutu'], [58, 'İnce uzun şişe'], [53, 'İnce kutu']] as const;
+  let bottle = $state(68);
   let resetView: () => void = () => {};
   const toggle = () => { inside = !inside; chosen = -1; coupling = false; apply(); resetView(); };
   const choose = (i: number) => { chosen = chosen === i ? -1 : i; resetView(); };
@@ -78,7 +80,7 @@
       frame = requestAnimationFrame(tick);
 
       const [{ loadClassic, isLid }, { harness, jumper }] = await Promise.all([import('../classicModel'), import('../wiring3d')]);
-      const { Steam, radarHead, tipper, tipCycle } = await import('../motion3d');
+      const { Steam, radarHead, tipper, tipCycle, bottles } = await import('../motion3d');
       const offset = -(param('t_len')/2 + param('cpl_gap') + param('car_len')/2);
       const train = new THREE.Group(), electronics = new THREE.Group();
       const list: typeof parts = [];
@@ -115,7 +117,7 @@
       const cut = [new THREE.Plane(new THREE.Vector3(0, 0, -1), -.35)];
       const loco = assembly === 'lokomotif';
       const body: { mesh: Mesh; lid: boolean; whole: boolean }[] = [];
-      train.traverse(o => { if (o instanceof THREE.Mesh && o.userData.body) body.push({ mesh: o, lid: isLid(o.name), whole: loco ? /^(Pilot|FootplateR)/.test(o.name) : /^(Wheel|Axle|K|OyI|OyKas|OyServo|OyT|SjDeck|Bogie|TDeck|TFrame|Ring)/.test(o.name) }); });
+      train.traverse(o => { if (o instanceof THREE.Mesh && o.userData.body) body.push({ mesh: o, lid: isLid(o.name), whole: loco ? /^(Pilot|FootplateR)/.test(o.name) : /^(Wheel|Axle|K|OyI|OyKas|OyServo|OyT|SjDeck|SjKizak|SjSerit|Bogie|TDeck|TFrame|Ring)/.test(o.name) }); });
       const copies = new Map<object, { clone: () => object; dispose: () => void }>();
       const clipped = <M extends { clone: () => object; dispose: () => void }>(material: M): M => {
         if (!copies.has(material)) { const copy = material.clone() as M; Object.assign(copy, { clippingPlanes: cut }); copies.set(material, copy); }
@@ -123,10 +125,12 @@
       };
       cleanups.push(() => copies.forEach(m => m.dispose()));
       const originals = new Map<Object3D, object>();
+      const loads = assembly === 'sise250' ? SIZES.map(([d]) => { const load = bottles(d); cleanups.push(load.dispose); scene.add(load.group); return { d, group: load.group }; }) : [];
       apply = () => {
         electronics.visible = inside;
+        for (const load of loads) load.group.visible = load.d === bottle;
         for (const { mesh, lid, whole } of body) {
-          mesh.visible = !(inside && lid);
+          mesh.visible = !(inside && lid) && (!mesh.name.startsWith('OyInce') || mesh.name.startsWith(`OyInce${bottle}`));
           if (whole) continue;
           for (const o of [mesh, ...mesh.children] as Mesh[]) {
             if (!originals.has(o)) originals.set(o, o.material as object);
@@ -138,18 +142,30 @@
       };
       apply();
       const box = new THREE.Box3().setFromObject(train);
+      if (assembly === 'sise250') box.max.y += 150;
       const center = box.getCenter(new THREE.Vector3());
-      const radius = box.getSize(new THREE.Vector3()).length() / 2;
+      const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(i => new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+      /** Kutunun sekiz köşesini kadraja sığdıran en kısa uzaklık; hedefi görüntünün ortasına kaydırır. */
+      const fitted = (direction: Vector3, vertical: number, horizontal: number, focus: Vector3) => {
+        const back = direction.clone().normalize(), right = new THREE.Vector3(0, 1, 0).cross(back).normalize(), up = back.clone().cross(right);
+        const [tx, ty] = [Math.tan(horizontal / 2) * .93, Math.tan(vertical / 2) * .86];
+        const range = (axis: Vector3, tan: number) => {
+          const p = corners.map(c => c.clone().sub(center)), high = Math.max(...p.map(c => c.dot(axis) + c.dot(back) * tan)), low = Math.max(...p.map(c => -c.dot(axis) + c.dot(back) * tan));
+          return { distance: (high + low) / 2 / tan, shift: (high - low) / 2 };
+        };
+        const x = range(right, tx), y = range(up, ty);
+        focus.addScaledVector(right, x.shift).addScaledVector(up, y.shift);
+        return Math.max(x.distance, y.distance);
+      };
       resetView = () => {
         const part = inside ? parts[chosen] : undefined;
         const vertical = THREE.MathUtils.degToRad(camera.fov);
         const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * camera.aspect);
         const narrow = Math.tan(Math.min(vertical, horizontal) / 2);
-        const fit = Math.max(.72, Math.min(1, 1.14 / camera.aspect));
         const port = part && /yuva|girişi/.test(part.name) && !/durumu/.test(part.name) ? Math.sign(part.at.x - center.x) : 0;
         const direction = coupling ? new THREE.Vector3(-.12,.3,1) : port ? new THREE.Vector3(port,.5,.7) : part?.name === 'N20 motor' ? new THREE.Vector3(.35,1.5,.75) : part ? new THREE.Vector3(.25,.8,1) : inside ? new THREE.Vector3(.2,.62,1) : new THREE.Vector3(.57,.48,.95);
-        const focus = part ? part.at : coupling ? new THREE.Vector3(-param('t_len')/2-22, inside ? 74 : 47, 0) : center;
-        const distance = coupling ? (inside ? 230 : 135) : part ? part.size / narrow * .85 : radius / Math.sin(Math.min(vertical, horizontal) / 2) * (inside ? .92 : 1.05) * fit;
+        const focus = part ? part.at : coupling ? new THREE.Vector3(-param('t_len')/2-22, inside ? 74 : 47, 0) : center.clone();
+        const distance = coupling ? (inside ? 230 : 135) : part ? part.size / narrow * .85 : fitted(direction, vertical, horizontal, focus);
         controls.target.copy(focus);
         camera.position.copy(focus).addScaledVector(direction.normalize(), distance);
         controls.update();
@@ -180,6 +196,7 @@
           <button class:active={coupling} aria-pressed={coupling} onclick={() => {coupling=!coupling;chosen=-1;resetView();}}>{coupling ? 'Tümünü gör' : trailer ? 'Bağlantıya yaklaş' : 'Arka halka'}</button>
         {/if}
       </div>
+      {#if assembly === 'sise250'}<div class="seg sizes" role="group" aria-label="Şişe kalınlığı">{#each SIZES as [d, label]}<button class:active={bottle === d} aria-pressed={bottle === d} onclick={() => { bottle = d; apply(); }}>{label} · Ø{d}</button>{/each}</div>{/if}
       <div class="seg reset"><button onclick={() => {chosen=-1; coupling=false; resetView();}}>Görünümü sıfırla</button></div>
     {/if}
   </div>
@@ -195,10 +212,9 @@
 </div>
 
 <style>
-  .mv { width: 100%; height: 100%; min-height: 280px; display: flex; flex-direction: column; }
-  .scene { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-  .mv.open { height: auto; }
-  .mv.open .scene { flex: none; height: 480px; }
+  .mv { width: 100%; min-height: 280px; display: flex; flex-direction: column; }
+  .scene { position: relative; flex: 1; min-height: 340px; overflow: hidden; }
+  .mv.open .scene { min-height: 480px; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   canvas:active { cursor: grabbing; }
   .dot { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--ink); background: var(--plate); font: 600 11px var(--mono); }
@@ -206,7 +222,8 @@
   .state { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 25px; font-size: 14px; color: #665c40; pointer-events: none; text-align: center; }
   .loader { height: 13px; width: 13px; border: 2px solid #e7d9a8; border-top-color: #8a6a12; border-radius: 50%; animation: spin 900ms linear infinite; }
   .reset { position: absolute; bottom: 8px; right: 12px; }
-  .wires { position:absolute; top:8px; left:12px; max-width:calc(100% - 24px); flex-wrap:wrap; }
+  .wires { position:absolute; top:44px; left:12px; max-width:calc(100% - 24px); flex-wrap:wrap; }
+  .sizes { position:absolute; bottom:44px; left:12px; max-width:calc(100% - 24px); flex-wrap:wrap; }
   .wiring { padding: 12px 14px 40px; border-top: 1px solid var(--hair); font-size: 14px; }
   .wiring p { margin: 12px 0; min-height: 3em; max-width: 70ch; line-height: 1.5; }
   .parts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -216,7 +233,7 @@
   .parts i { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; border: 1px solid var(--ink); background: var(--plate); font: 600 11px var(--mono); }
   .keys { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 12px; color: var(--muted); }
   .keys span::before { content: ''; display: inline-block; width: 14px; height: 5px; margin-right: 5px; vertical-align: middle; background: var(--c); border: 1px solid var(--ink); }
-  @media (max-width: 680px) { .mv.open .scene { height: 340px; } }
+  @media (max-width: 680px) { .mv.open .scene { min-height: 340px; } .wires { top: 8px; } }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .loader { animation: none; } }
 </style>

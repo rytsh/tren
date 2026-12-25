@@ -2,8 +2,8 @@
   import { onMount, untrack } from "svelte";
   import { router, replace } from "svelte-spa-router";
   import { TrackScene } from "../lib/scene";
-  import { KIND_LABEL, PRESETS, bounds, decode, encode, endOf, isCurve, isTurnout, layToward, overlaps, partner, portsOf, totalLength, type Piece, type PieceKind, type Pose } from "../lib/track";
-  import { MAX_PIECES, chainOf, closeFrom, fromLegacy, graphOf, join, joining, newId, readLayout, writeLayout, type Port } from "../lib/layout";
+  import { KIND_LABEL, LIFT_MAX, LIFT_MIN, LIFT_STEP, LONG_BRIDGE, PRESETS, bounds, decode, encode, endOf, isCurve, isTurnout, layToward, overlaps, partner, portsOf, totalLength, type Piece, type PieceKind, type Pose } from "../lib/track";
+  import { MAX_PIECES, bridgeRuns, chainOf, closeFrom, fromLegacy, graphOf, join, joining, newId, readLayout, weld, weldToLine, writeLayout, type Port, type Weld } from "../lib/layout";
   import { billOf, filament, tr, tr0, type Consist } from "../lib/bom";
   import { MODELS } from "../lib/catalog";
   import Topbar from "../lib/components/Topbar.svelte";
@@ -24,7 +24,7 @@
     let at = portsOf(pieces.at(-1)!)[1];
     for (let i = 0; i < 3; i++) {
       const [points] = chainOf(["turnoutLeft"], at), exits = portsOf(points);
-      const siding = chainOf([...Array(8 - 3 * i).fill("straight"), i ? "signal" : "bridge", "straight"] as PieceKind[], exits[1]);
+      const siding = chainOf([...Array(8 - 3 * i).fill("straight"), i ? "signal" : "bridge", "straight"] as PieceKind[], exits[1]).map((p) => (p.kind === "bridge" ? { ...p, lift: 120 } : p));
       const climb = chainOf(["curveRight", "curveRight"], exits[2]);
       pieces.push(points, ...siding, ...climb);
       at = portsOf(climb[1])[1];
@@ -163,7 +163,19 @@
     selected = null;
     requestAnimationFrame(() => scene?.reveal(portsOf(last)[chosen!.end]));
   }
+  let lift = $state<number | undefined>(120);
+  const fresh = (p: Piece): Piece => (p.kind === "bridge" ? { ...p, lift } : p);
+  const span = $derived(picked?.kind === "bridge" ? (bridgeRuns(graph).find((r) => r.some((p) => p.id === picked.id)) ?? [picked]) : []);
+  /** Bitişik köprüler birlikte değişir; yükseklikleri hep aynı kalır. */
+  function setLift(value: number | undefined, first = true) {
+    if (!span.length) return;
+    const ids = new Set(span.map((p) => p.id));
+    lift = value;
+    if (first) mark();
+    pieces = pieces.map((p) => (ids.has(p.id) ? { ...p, lift: value } : p));
+  }
   function add(kind: PieceKind) {
+    if (kind === "bridge" && port) { const near = graph.byId.get(port.piece)!; if (near.kind === "bridge") lift = near.lift; }
     if (full(1)) return;
     if (picked) {
       if (isTurnout(kind)) {
@@ -173,8 +185,8 @@
       notice = isTurnout(kind) ? "Makas iki düz rayın yerine geçer. Yan yana iki düz ray olan bir yer seç." : "Bu rayın yerine konamaz. Seçimi bırakıp açık bir uca ekle.";
       return;
     }
-    if (port) { mark(); attach(chainOf([kind], port.pose)); return; }
-    if (!pieces.length) { mark(); attach(chainOf([kind], HOME)); return; }
+    if (port) { mark(); attach(chainOf([kind], port.pose).map(fresh)); hint(); return; }
+    if (!pieces.length) { mark(); attach(chainOf([kind], HOME).map(fresh)); return; }
     // Açık uç yok: bütün hatlar kapalı.
     if (isTurnout(kind)) {
       const spot = pieces.find((p) => p.kind === "straight" && plain(p) && pair(p));
@@ -189,8 +201,8 @@
   }
   function swap(old: Piece, kind: PieceKind) {
     mark();
-    pieces = pieces.map((p) => (p.id === old.id ? { ...p, kind, size: undefined } : p));
-    selected = null;
+    pieces = pieces.map((p) => (p.id === old.id ? fresh({ ...p, kind, size: undefined, lift: undefined }) : p));
+    selected = kind === "bridge" ? old.id : null;
   }
   function fork([a, b]: [Piece, Piece], kind: PieceKind) {
     mark();
@@ -230,9 +242,38 @@
     chosen = near ?? null;
     selected = null;
   }
+  const mateOf = (p: Port) => graph.open.filter((o) => !(o.piece === p.piece && o.end === p.end)).map((o) => ({ o, d: Math.hypot(o.pose.x - p.pose.x, o.pose.y - p.pose.y) })).sort((a, b) => a.d - b.d)[0];
+  /** Ucun yanından geçen, kendi hattının son rayları olmayan düz ray. */
+  function lineNear(p: Port, reach: number) {
+    const own = new Set([p.piece]);
+    for (let link = graph.links.get(p.piece)![1 - p.end], n = 0; link && n < 3; link = graph.links.get(link.piece)![1 - link.end] ?? null, n++) own.add(link.piece);
+    return pieces.some((q) => q.kind === "straight" && !own.has(q.id) && Math.hypot(q.start.x - p.pose.x, q.start.y - p.pose.y) < reach);
+  }
+  function hint() {
+    requestAnimationFrame(() => { if (port && !notice && ((mateOf(port)?.d ?? 1e9) < 160 || lineNear(port, 180))) notice = "Bu uç başka bir hatta çok yakın. “Uçları bağla” aradaki farkı kapatır."; });
+  }
+  function useWeld(found: Weld) {
+    pieces = found.pieces; selected = null; chosen = null;
+    const kept = new Set(found.pieces.map((p) => p.id));
+    diverge = new Set([...diverge].filter((id) => kept.has(id)));
+    notice = `${found.turnout ? "Yanındaki hatta makas açıldı ve uç bağlandı." : "Uçlar birleşti."}${found.removed ? ` Farkı kapatmak için ${found.removed} ray değişti.` : ""}${found.custom ? ` ${found.custom} ray ölçüye göre basılacak.` : ""}`;
+  }
+  /** Yan yana duran ama oturmayan ilk uç çifti; seçili uç uzaktaysa önce bunlar kapanır. */
+  function nearPair(): [Port, Port] | null {
+    let best: { pair: [Port, Port]; d: number } | null = null;
+    for (const a of graph.open) { const m = mateOf(a); if (m && m.d < 160 && Math.cos(m.o.pose.heading - a.pose.heading) < 0 && (!best || m.d < best.d)) best = { pair: [a, m.o], d: m.d }; }
+    return best?.pair ?? null;
+  }
   function closeLoop() {
     if (!port) return;
+    const mate = mateOf(port), pair = graph.open.length < 400 && !(mate && mate.d < 160) ? nearPair() : null;
+    if (pair) { const found = weld(pieces, ...pair); if (found) { mark(); useWeld(found); return; } }
+    const beside = lineNear(port, 450);
+    // Yakın uç varsa önce o; yoksa yanından geçen hatta makas aç.
+    const patch = mate && mate.d < 700 ? weld(pieces, port, mate.o) : beside ? weldToLine(pieces, port) : null;
+    if (patch) { mark(); useWeld(patch); requestAnimationFrame(() => scene?.frameAll()); return; }
     const found = closeFrom(pieces, port);
+    if (!found) { const line = weldToLine(pieces, port, 1500); if (line) { mark(); useWeld(line); return; } }
     if (!found) { notice = graph.open.length < 2 ? "Bağlanacak ikinci bir açık uç yok." : "Bu iki uç arasında yol bulunamadı. Uçları biraz uzaklaştırıp yeniden dene."; return; }
     if (full(found.pieces.length)) return;
     mark();
@@ -285,7 +326,13 @@
     if (!moved) return;
     mark(before);
     const mates = graphOf(pieces).open.filter((o) => !(o.piece === made.at(-1)!.id && o.end === 1)).map((o) => ({ o, d: Math.hypot(o.pose.x - at.x, o.pose.y - at.y) })).filter((m) => m.d < 150).sort((a, b) => a.d - b.d);
-    if (!mates.length || made.length < 1) return;
+    if (made.length < 1) return;
+    if (!mates.length) {
+      const tip: Port = { piece: made.at(-1)!.id, end: 1, pose: portsOf(made.at(-1)!)[1] };
+      const line = lineNear(tip, 170) ? weldToLine(pieces, tip, 450) : null;
+      if (line) useWeld(line);
+      return;
+    }
     let best: { pieces: Piece[]; cost: number; custom: number } | null = null;
     for (let cut = 0; cut <= Math.min(9, made.length); cut++) {
       const kept = made.slice(0, made.length - cut), all = [...base, ...kept];
@@ -295,7 +342,9 @@
       const cost = found.custom * 6 + found.pieces.length + cut * .5;
       if (!best || cost < best.cost) best = { pieces: [...all, ...found.pieces], cost, custom: found.custom };
     }
-    if (best) { pieces = best.pieces; notice = `Uçlar birleşti.${best.custom ? ` ${best.custom} ray ölçüye göre basılacak.` : ""}`; }
+    const other = best ? null : weld(pieces, { piece: made.at(-1)!.id, end: 1, pose: portsOf(made.at(-1)!)[1] }, mates[0].o);
+    if (other) useWeld(other);
+    else if (best) { pieces = best.pieces; notice = `Uçlar birleşti.${best.custom ? ` ${best.custom} ray ölçüye göre basılacak.` : ""}`; }
     else notice = "Buradan temiz bir birleşme çıkmadı. “Uçları bağla” daha geniş bir yol arar.";
   }
 
@@ -457,6 +506,19 @@
         {/each}
       </div>
       {#if picked}
+        {#if picked.kind === "bridge"}
+          <div class="seg legs" role="group" aria-label="Köprü türü">
+            <button class:active={(picked.lift ?? 0) > LONG_BRIDGE} aria-pressed={(picked.lift ?? 0) > LONG_BRIDGE} onclick={() => setLift(120)}>Ayaklı</button>
+            <button class:active={picked.lift === LONG_BRIDGE} aria-pressed={picked.lift === LONG_BRIDGE} onclick={() => setLift(LONG_BRIDGE)}>Uzun, ayaksız</button>
+            <button class:active={!picked.lift} aria-pressed={!picked.lift} onclick={() => setLift(undefined)}>Düz zemin</button>
+          </div>
+          {#if (picked.lift ?? 0) > LONG_BRIDGE}
+            <label class="speed"><span>Ayak yüksekliği <output class="tabular">{picked.lift} mm</output></span><input type="range" min={LIFT_MIN} max={LIFT_MAX} step={LIFT_STEP} value={picked.lift} oninput={(e) => setLift(Number(e.currentTarget.value), false)} onpointerdown={() => mark()} /></label>
+            <p class="fact">{span.length} köprü, {span.length + 1} ayak. Yükseklik, dere tabanından köprünün altınadır.</p>
+          {:else if picked.lift === LONG_BRIDGE}
+            <p class="fact">{span.length * 200} mm tek açıklık. {span.length > 5 ? "1 metreden uzun. Ayaklı köprü kullan veya araya destek koy." : "Yüksek yan kafes yükü iki kıyıya taşır. Önce boş vagonla, yavaşça dene."}</p>
+          {/if}
+        {/if}
         {#if isTurnout(picked.kind)}
           <div class="row"><button class="btn" onclick={() => toggle(picked.id)}>{diverge.has(picked.id) ? "Düz yola çevir" : "Ayrılan yola çevir"}</button></div>
         {/if}
@@ -522,7 +584,7 @@
       <h2>Bu hat için</h2>
       <p class="big tabular">{tr0.format(fil.withWaste / 1000 < 1 ? fil.withWaste : fil.withWaste / 1000)}<small>{fil.withWaste / 1000 < 1 ? " g" : " kg"}</small></p>
       <p>%100 dolu PETG hacmi, %8 ek payla. Gerçek filament miktarı, maliyet ve süre değildir; duvar, dolgu ve desteklere göre dilimleyiciden alınmalı.</p>
-      <p>Her istasyon rayı bir düz ray, bir şarj kontak tutucusu, iki pirinç lama ve iki işaret mıknatısı sayılır. İstasyon şarj beslemesi seçilmedi.</p>
+      <p>Her istasyon rayı bir düz ray, bir yay yatağı, bir elektronik kutusu ve üç kontak yayı sayılır.</p>
       <p>Raylar tasarım bütün hatlarıyla sayılır. Ölçülü ara rayları <code>python cad/ara_ray.py</code> ve listedeki kodla üret. Makas ve saha parçaları prototiptir. Bir saha kartı şimdilik tek makas yönetir.</p>
       <button class="btn" data-tone="ink" onclick={downloadCsv}>CSV indir</button>
     </div>
@@ -588,6 +650,7 @@
   .piece svg { width: 28px; height: 28px; }
   .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: end; margin-top: 10px; }
   .btn:disabled { opacity: .45; pointer-events: none; }
+  .legs { flex-wrap: wrap; margin-top: 10px; }
   .presets { display: grid; box-shadow: 0 0 0 1px var(--hair); }
   .presets li + li { border-top: 1px solid var(--line-soft); }
   .presets button { width: 100%; text-align: left; display: grid; gap: 1px; padding: 8px 10px; transition: background-color var(--t-hover); }

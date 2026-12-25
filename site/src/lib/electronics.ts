@@ -119,7 +119,7 @@ export class Kit {
     return { v5: pin(1, 1), gnd: pin(1, 2), v33: pin(1, 4), tx: pin(-1, 5), rx: pin(-1, 6), io6: pin(-1, 7), io7: pin(-1, 8), io0: pin(1, 8), io1: pin(1, 9), io3: pin(1, 7), io10: pin(-1, 10), gnd2: pin(-1, 3), gnd3: pin(-1, 12) };
   }
 
-  /** Ortak kart R2: parçalar Ket yerleşimindeki yerlerinde. */
+  /** Ortak kart R3: parçalar Ket yerleşimindeki yerlerinde. */
   r2(at: Point) {
     const g = this.board(at, 64, 42, 0x1c6b4f, [-28, 28].flatMap((x) => [-17, 17].map((y): [number, number] => [x, y])), 6);
     this.xh(g, -27, 0, 4, true); this.xh(g, 27, 0, 4, true); this.xh(g, -12, -9.5, 3); this.xh(g, -17, 13.5, 2);
@@ -127,11 +127,11 @@ export class Kit {
     this.pins(g, 15.73, 6, 2, 2.54); this.pins(g, 15.73, -10, 2, 2.54);
     this.box(g, [17, 6, 6.5], [5, 2.4, 5], this.mat(0x2d62b0)); this.box(g, [17, -10, 6.5], [5, 2.4, 5], this.mat(0x2d62b0));
     this.chip(g, 3, 5, 4.9, 3.9, 'HVD230', 4);
-    this.box(g, [-18, 4.2, 2], [3.2, 1.6, .8], this.mat(0x3c8a55));
+    this.box(g, [-18, 4.3, 2.3], [4.6, 3.2, 1.4], this.mat(0x3c8a55));
     for (const [x, y, w, d] of [[-17, 8.1, 4.4, 2.8], [-9.5, -3.5, 4.4, 2.6], [-18, -1, 1.5, 2.9]]) this.box(g, [x, y, 2.6], [w, d, 2], this.mat(BLACK));
     for (const [x, y] of [[17, 2], [-4, 8], [17, -5], [17, -2.5], [-12.5, 1.5], [-8.8, 10.6]]) this.smd(g, x, y, 1.6, .8, BLACK, .5);
     for (const [x, y] of [[-1, -10], [9, 1.5], [3, -1], [11, -3]]) this.smd(g, x, y, 2, 1.25);
-    this.text(g, [0, -13.6, 1.66], 18, 2, 'TRENBUS 45 R2'); this.text(g, [0, 13.4, 1.66], 20, 1.5, '5V G 3V3 TX RX A B C');
+    this.text(g, [0, -13.6, 1.66], 18, 2, 'TRENBUS 45 R3'); this.text(g, [0, 13.4, 1.66], 20, 1.5, '5V G 3V3 TX RX A B C');
     this.text(g, [-17, 18, 1.66], 7, 1.6, '− PİL +'); this.text(g, [17, 8.9, 1.66], 5, 1.6, '120R');
     const p = (x: number, y: number, z = 11): Point => [at[0] + x, at[1] + y, at[2] + z];
     const row = (y: number) => Array.from({ length: 8 }, (_, i) => p(-8.89 + i * 2.54, y, 8.6));

@@ -135,14 +135,6 @@
     ],
     "volume": 2416.8
   },
-  "oyun_izgara": {
-    "size": [
-      232.0,
-      84.0,
-      8.0
-    ],
-    "volume": 70751.2
-  },
   "oyun_kase": {
     "size": [
       64.0,
@@ -151,6 +143,22 @@
     ],
     "volume": 32369.6
   },
+  "oyun_lego_numune": {
+    "size": [
+      56.0,
+      18.0,
+      4.9
+    ],
+    "volume": 3554.5
+  },
+  "oyun_lego_taban": {
+    "size": [
+      232.0,
+      84.0,
+      8.0
+    ],
+    "volume": 105573.8
+  },
   "oyun_sise": {
     "size": [
       232.0,
@@ -158,6 +166,22 @@
       78.0
     ],
     "volume": 233357.7
+  },
+  "oyun_sise_ince_53": {
+    "size": [
+      73.6,
+      73.6,
+      74.4
+    ],
+    "volume": 103452.0
+  },
+  "oyun_sise_ince_58": {
+    "size": [
+      73.6,
+      73.6,
+      74.4
+    ],
+    "volume": 74092.5
   },
   "oyun_telefon": {
     "size": [
@@ -198,5 +222,29 @@
       5.3
     ],
     "volume": 14218.9
+  },
+  "sarj_govde_duz": {
+    "size": [
+      232.0,
+      80.0,
+      47.0
+    ],
+    "volume": 66797.5
+  },
+  "sarj_kizak": {
+    "size": [
+      116.0,
+      32.0,
+      44.5
+    ],
+    "volume": 24451.5
+  },
+  "sarj_platform_kizak": {
+    "size": [
+      90.0,
+      250.0,
+      20.0
+    ],
+    "volume": 85289.9
   }
 }

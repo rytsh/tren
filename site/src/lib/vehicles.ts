@@ -19,8 +19,6 @@ export interface VehicleGeometry {
   link: "fork" | "hook";
   /** Arka uç bağlantısı farklıysa (tender: önde çatal, arkada halka). */
   rearLink?: "fork" | "hook";
-  /** Montajda açık modellenen şarj kolu: önizlemede kapatılır. */
-  arm?: { mesh: string; x: number; y: number; swing: number };
   /** 2-4-0: motor ve ön araba ayrı gruplar olarak Z/yukarı ekseni çevresinde döner. */
   articulated?: { drivePin: number; driveCentre: number; pilotPin: number; pilotAxle: number; limit: number };
   singleAxleTrucks?: { centres: [number, number]; limit: number };
@@ -52,7 +50,7 @@ export const VEHICLES: Record<string, VehicleGeometry> = {
       pilotPin: param("lt_pin_x"), pilotAxle: param("lt_axle_x"), limit: param("lb_stop_deg") } },
   "tender-160": { file: "tender_montaj", cadCentreX: param("track_len") / 2, pivots: [-param("wheelbase") / 2, param("wheelbase") / 2], front: TENDER_PIN, rear: -param("t_len") / 2, link: "fork", rearLink: "hook" },
   "yolcu-250": car250("yolcu250_montaj"),
-  "sarj-250": car250("sarj250_montaj", { arm: { mesh: "SjArm", x: param("sj_px"), y: param("sj_py"), swing: param("sj_swing") } }),
+  "sarj-250": car250("sarj250_montaj"),
   "enerji-250": car250("enerji250_montaj"),
   "ses-250": car250("ses250_montaj"),
   "gozlem-250": car250("gozlem250_montaj"),

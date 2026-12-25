@@ -41,6 +41,22 @@ export class Steam {
   dispose() { this.texture.dispose(); this.puffs.forEach((p) => (p.sprite.material as T.SpriteMaterial).dispose()); }
 }
 
+/** Şişe vagonuna örnek yük: çapa göre kola şişesi, ince uzun şişe veya ince kutu. */
+export function bottles(diameter: number) {
+  const group = new T.Group(), r = diameter / 2, base = param('axle_h') + param('rail_h') + param('tie_t') + param('fp_z') + param('fp_t') + (diameter > 60 ? 5.8 : 8);
+  const tall = diameter > 60 ? 225 : diameter > 55 ? 190 : 134, can = diameter < 55;
+  const outline = can ? [[0, 0], [r - 4, 0], [r, 5], [r, tall - 9], [r - 4, tall], [0, tall]] : [[0, 0], [r - 3, 0], [r, 5], [r, tall * .5], [r * .93, tall * .58], [r * .62, tall * .76], [13, tall * .9], [12.5, tall], [0, tall]];
+  const drink = new T.MeshStandardMaterial({ color: can ? 0xb3262a : 0x4d2317, roughness: .25 }), red = new T.MeshStandardMaterial({ color: 0xb3262a, roughness: .5 });
+  for (const x of [-49, 49]) {
+    const body = new T.Mesh(new T.LatheGeometry(outline.map(([a, b]) => new T.Vector2(a, b)), 48), drink); body.position.set(x, base, 0); group.add(body);
+    if (can) continue;
+    const cap = new T.Mesh(new T.CylinderGeometry(15, 15, 13, 32), red); cap.position.set(x, base + tall + 3, 0); group.add(cap);
+    const label = new T.Mesh(new T.CylinderGeometry(r + .3, r + .3, tall * .2, 48, 1, true), red); label.position.set(x, base + tall * .4, 0); group.add(label);
+  }
+  group.traverse((o) => { if (o instanceof T.Mesh) o.castShadow = true; });
+  return { group, dispose: () => { group.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose(); }); drink.dispose(); red.dispose(); } };
+}
+
 /** Radarın dönen üst takımı, servo mili çevresinde tek gruba alınır. */
 export function radarHead(body: T.Object3D) {
   const head = new T.Group(), x = param('rd_x');

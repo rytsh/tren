@@ -28,7 +28,7 @@ const J4 = ['5V', 'GND', '3V3', 'TX', 'RX', 'A', 'B', 'C'].map((n, i) => `J4.${i
 const J5 = ['5V', '3V3', 'GND', 'GND', 'A', 'B', 'C', 'VF'].map((n, i) => `J5.${i + 1} ${n}`);
 const busPins = (plug: string) => BUS.map((pin) => `${plug}.${pin}`);
 
-/** Ortak kart R2 kullanan bütün vagonlarda aynı olan bölüm. */
+/** Ortak kart R3 kullanan bütün vagonlarda aynı olan bölüm. */
 function r1(cpu: 'C3' | 'S3', blocks: Block[], wires: Wire[], used: ('A' | 'B' | 'C')[] = []): Diagram {
   const s3 = cpu === 'S3';
   const [tx, rx] = s3 ? ['GPIO5 (D4)', 'GPIO6 (D5)'] : ['GPIO4', 'GPIO5'];
@@ -39,7 +39,7 @@ function r1(cpu: 'C3' | 'S3', blocks: Block[], wires: Wire[], used: ('A' | 'B' |
       { id: 'front', title: 'TrenBus ön yuva', sub: 'JST-XH 4P', col: 0, right: BUS },
       { id: 'rear', title: 'TrenBus arka yuva', sub: 'JST-XH 4P', col: 0, right: BUS },
       { id: 'reg', title: '5 V regülatör', sub: 'Harici modül', col: 0, right: ['Giriş +', 'GND', 'Çıkış 5V'] },
-      { id: 'r1', title: 'Ortak kart R2', sub: 'CAN, sigorta, korumalar', col: 1, left: [...busPins('J1'), ...busPins('J2'), 'J3.1 VF', 'J3.2 GND', 'J3.3 5V', 'J6.1 PİL+', 'J6.2 GND'], right: [...J4, ...J5] },
+      { id: 'r1', title: 'Ortak kart R3', sub: 'CAN, sigorta, korumalar', col: 1, left: [...busPins('J1'), ...busPins('J2'), 'J3.1 VF', 'J3.2 GND', 'J3.3 5V', 'J6.1 PİL+', 'J6.2 GND'], right: [...J4, ...J5] },
       { id: 'cpu', title: s3 ? 'XIAO ESP32S3 Sense' : 'ESP32-C3-DevKitM-1', sub: 'İşlemci', col: 2, left: ['5V', 'GND', '3V3', tx, rx, ...used.map((n) => io[n])], right: s3 ? ['Kamera şeridi'] : [] },
       ...blocks,
     ],
@@ -60,21 +60,21 @@ function r1(cpu: 'C3' | 'S3', blocks: Block[], wires: Wire[], used: ('A' | 'B' |
   };
 }
 
-const R1_PARTS = ['Ortak kart R2', 'ESP32-C3-DevKitM-1', '5 V regülatör', '2 TrenBus yuvası'];
+const R1_PARTS = ['Ortak kart R3', 'ESP32-C3-DevKitM-1', '5 V regülatör, en az 1,5 A', '2 TrenBus yuvası'];
 /** J6 yalnız pil taşıyan araçlarda kullanılır. Gerilim bölücü kartın üstünde, JP2 ile GPIO0'a bağlanır. */
 const packIn = (title: string, sub: string): [Block, Wire[]] => [
   { id: 'pack', title, sub, col: 0, right: ['Artı', 'Eksi'] },
   [['pack:Artı', 'r1:J6.1 PİL+', 'bat', 'Karttaki diyot geri akımı engeller'], ['pack:Eksi', 'r1:J6.2 GND', 'gnd']],
 ];
 const [spare, spareWires] = packIn('Yedek 2S paket', 'Sigorta ve anahtar sonrası');
-const [branch, branchWires] = packIn('Aksesuar kolu', 'Dağıtımdan, 1,5 A sigortalı');
+const [branch, branchWires] = packIn('Aksesuar kolu', 'Dağıtımdan, 2 A sigortalı');
 
 export const NODES: SystemNode[] = [
   {
     id: 'gozlem-250', name: 'Gözlem 250', image: 'car-gozlem', role: 'Kamera', bus: 'CAN 6', target: 'gozlem', state: 'kod hazır',
-    parts: ['Ortak kart R2', 'XIAO ESP32S3 Sense', 'Kamera ve Wi-Fi anteni', '5 V regülatör', '2 TrenBus yuvası'],
+    parts: ['Ortak kart R3', 'XIAO ESP32S3 Sense', 'Kamera ve Wi-Fi anteni', '5 V regülatör', '2 TrenBus yuvası'],
     diagrams: [r1('S3', [{ id: 'cam', title: 'Kamera', sub: 'Sense kartının üstünde', col: 3, left: ['Şerit konnektör'] }], [['cpu:Kamera şeridi', 'cam:Şerit konnektör', 'sig', 'Kendi şerit kablosu, lehim yok']])],
-    notes: ['Görüntü CAN hattından geçmez. Kamera, lokomotifin Wi-Fi ağına bağlanır.', 'Son araç buysa R2 üzerindeki JP1 takılı olmalı. Bu, hattın ikinci 120 Ω direncidir.'],
+    notes: ['Görüntü CAN hattından geçmez. Kamera, lokomotifin Wi-Fi ağına bağlanır.', 'Son araç buysa R3 üzerindeki JP1 takılı olmalı. Bu, hattın ikinci 120 Ω direncidir.'],
   },
   {
     id: 'radar-250', name: 'Radar 250', image: 'car-radar', role: 'Engel haritası', bus: 'CAN 7', target: 'radar', state: 'kod hazır',
@@ -91,28 +91,36 @@ export const NODES: SystemNode[] = [
     diagrams: [r1('C3', [
       { id: 'servo', title: 'MG90S servo', sub: 'Kasayı 30:21 dişliyle çevirir', col: 2, left: ['5V', 'GND', 'Sinyal'] },
     ], [['r1:J5.1 5V', 'servo:5V', 'v5', 'Servoya yakın 470 µF kondansatör'], ['r1:J5.3 GND', 'servo:GND', 'gnd'], ['r1:J5.5 A', 'servo:Sinyal', 'sig', '50 Hz']], ['A'])],
-    notes: ['Yalnız tren dururken çalışır. Kasa düzelmeden tren hareket etmez.', 'Kilitlenince veya komut kesilince kasa kendiliğinden düzelir.', 'Kasanın konumu ölçülmez; ekrandaki bilgi verilen komuttur.', 'İlk denemeyi boş kasayla, sonra en çok 200 g yükle yap. Vagon sigortası 0,5 A tutar; servo zorlanırsa atabilir.'],
+    notes: ['Yalnız tren dururken çalışır. Kasa düzelmeden tren hareket etmez.', 'Kilitlenince veya komut kesilince kasa kendiliğinden düzelir.', 'Kasanın konumu ölçülmez; ekrandaki bilgi verilen komuttur.', 'İlk denemeyi boş kasayla, sonra en çok 200 g yükle yap. Vagon sigortası 1,1 A taşır; sıkışan servoda ısınıp atabilir, soğuyunca kendini sıfırlar.'],
   },
   {
     id: 'sarj-250', name: 'Şarj 250', image: 'car-sarj', role: 'Şarj durumu', bus: 'CAN 5', target: 'sarj', state: 'kod hazır',
-    parts: [...R1_PARTS, 'IP2326 USB-C 2S şarj modülü', '2 × PC817 optokuplör'],
+    parts: [...R1_PARTS, 'IP2326 USB-C 2S şarj modülü', '2 × PC817 optokuplör', 'Alt kızak ve 3 pirinç şerit', 'SS54 diyot'],
     diagrams: [
       r1('C3', [{ id: 'chg', title: 'Optokuplörler', sub: 'Şarj modülünden durum', col: 2, left: ['Ortak uç', 'Şarj ışığı', 'USB var'] }], [
         ['r1:J5.3 GND', 'chg:Ortak uç', 'gnd'], ['r1:J5.6 B', 'chg:Şarj ışığı', 'sig', 'Yanıyorsa şarj, yanıp sönüyorsa hata'], ['r1:J5.7 C', 'chg:USB var', 'sig', 'USB 5 V takılı'],
       ], ['B', 'C']),
       { title: 'Şarj akımı, TrenBus’tan ayrı', blocks: [
-        { id: 'usb', title: 'USB adaptör', sub: '5 V, en az 2 A', col: 0, right: ['5V', 'GND'] },
-        { id: 'charger', title: 'IP2326 modülü', sub: 'USB-C giriş, 2S denge', col: 1, left: ['VIN', 'GND'], right: ['B+', 'BM', 'B−'] },
-        { id: 'pack', title: 'Tek 2S paket', sub: 'Trenden ayrılmış, BMS’li', col: 2, left: ['Artı', 'Orta uç', 'Eksi'] },
-      ], wires: [['usb:5V', 'charger:VIN', 'v5'], ['usb:GND', 'charger:GND', 'gnd'], ['charger:B+', 'pack:Artı', 'bat'], ['charger:BM', 'pack:Orta uç', 'sig', 'Denge ucu, hücrelerin birleştiği nokta'], ['charger:B−', 'pack:Eksi', 'gnd']] },
+        { id: 'skid', title: 'Alt kızak', sub: 'Üç pirinç şerit', col: 0, right: ['Orta şerit', 'Yan şeritler'] },
+        { id: 'guard', title: 'SS54 diyot', sub: 'USB’den geri akımı keser', col: 1, left: ['Giriş +', 'Geçiş −'], right: ['Çıkış +', 'Geçiş −'] },
+        { id: 'charger', title: 'IP2326 modülü', sub: 'USB-C girişi de burada', col: 2, left: ['VIN', 'GND'], right: ['B+', 'BM', 'B−'] },
+        { id: 'pack', title: 'Tek 2S paket', sub: 'BMS’li, ayrı şarj fişi', col: 3, left: ['Artı', 'Orta uç', 'Eksi'] },
+      ], wires: [['skid:Orta şerit', 'guard:Giriş +', 'v5'], ['skid:Yan şeritler', 'guard:Geçiş −', 'gnd', 'İki yan şerit birbirine bağlı'], ['guard:Çıkış +', 'charger:VIN', 'v5'], ['guard:Geçiş −', 'charger:GND', 'gnd'], ['charger:B+', 'pack:Artı', 'bat'], ['charger:BM', 'pack:Orta uç', 'sig', 'Denge ucu, hücrelerin birleştiği nokta'], ['charger:B−', 'pack:Eksi', 'gnd']] },
+      { title: 'İstasyon kutusu', blocks: [
+        { id: 'usb', title: 'USB adaptör', sub: '5 V, 3 A', col: 0, right: ['5V', 'GND'] },
+        { id: 'fuse', title: '3 A sigorta', sub: 'Kutunun girişinde', col: 1, left: ['Giriş', 'Geçiş −'], right: ['Çıkış', 'Geçiş −'] },
+        { id: 'fet', title: 'P-MOSFET anahtarı', sub: '5 V ile açılan, en az 5 A', col: 2, left: ['Source', 'GND'], right: ['Drain', 'GND a', 'Gate', 'GND b', 'Sensör 5V'] },
+        { id: 'bed', title: 'Yaylı şeritler', sub: 'Rayların arasında', col: 3, left: ['Orta +', 'Yanlar −'] },
+        { id: 'hall', title: 'A3144 hall sensörü', sub: 'Kızaktaki mıknatısı görür', col: 3, left: ['Çıkış', 'GND', 'VCC'] },
+      ], wires: [['usb:5V', 'fuse:Giriş', 'v5'], ['usb:GND', 'fuse:Geçiş −', 'gnd'], ['fuse:Çıkış', 'fet:Source', 'v5'], ['fuse:Geçiş −', 'fet:GND', 'gnd'], ['fet:Drain', 'bed:Orta +', 'v5', 'Vagon yokken enerjisiz'], ['fet:Gate', 'hall:Çıkış', 'sig', '10 kΩ ile 5 V’a çek; mıknatıs gelince GND’ye iner'], ['fet:GND a', 'bed:Yanlar −', 'gnd'], ['fet:GND b', 'hall:GND', 'gnd'], ['fet:Sensör 5V', 'hall:VCC', 'v5']] },
     ],
-notes: ['Telefon adaptörü yeter. Modül 5 V’u yükseltir, iki hücreyi dengeler ve dolunca durur.', 'Paket trenden ayrılınca TrenBus enerjisiz kalır. Durumu izlemek için kontrol kartına ayrı besleme gerekir.', 'Yan kollar sonraki adım. İstasyonda yalnız aynı 5 V olacak, pil gerilimi açıkta durmayacak.'],
+notes: ['İstasyonda işlemci yok. Kızaktaki mıknatıs gelince anahtar açılır, vagon gidince şeritler enerjisiz kalır.', 'Şeritlerde yalnız 5 V bulunur. Pil gerilimi açığa çıkmaz.', 'İlk denemede paketi trenden ayır. Tren üstünde denerken çekiş anahtarını kapat.', 'USB-C takılıyken vagonu istasyona sokma.'],
   },
   {
     id: 'enerji-250', name: 'Enerji 250', image: 'car-enerji', role: 'Yedek pil', bus: 'CAN 4', target: 'enerji', state: 'kod hazır',
-    parts: [...R1_PARTS, 'Korumalı 2S yedek paket', '1,5 A paket sigortası', 'Paket anahtarı'],
+    parts: [...R1_PARTS, 'Korumalı 2S yedek paket', '2 A paket sigortası', 'Paket anahtarı'],
     diagrams: [r1('C3', [spare], spareWires, ['B'])],
-    notes: ['R2’deki diyot sayesinde iki paket birbirini şarj etmez. Gerilimi yüksek olan paket vagonları besler.', 'Motoru beslemez, motor yalnız Tender’den güç alır.', 'JP2 takılı olmalı. Gerilim ölçümünü GPIO0’a bağlar.', 'Bu paket açıkken Tender kesicisi vagonları kapatmaz. İlk denemede yalnız Tender’i kullan.'],
+    notes: ['R3’teki diyot sayesinde iki paket birbirini şarj etmez. Gerilimi yüksek olan paket vagonları besler.', 'Motoru beslemez, motor yalnız Tender’den güç alır.', 'JP2 takılı olmalı. Gerilim ölçümünü GPIO0’a bağlar.', 'Bu paket açıkken Tender kesicisi vagonları kapatmaz. İlk denemede yalnız Tender’i kullan.'],
   },
   {
     id: 'ses-250', name: 'Ses 250', image: 'car-ses', role: 'Ses çalma', bus: 'CAN 2', target: 'ses', state: 'kod hazır',
@@ -130,18 +138,18 @@ notes: ['Telefon adaptörü yeter. Modül 5 V’u yükseltir, iki hücreyi denge
       { id: 'fet', title: 'Işık anahtarı', sub: 'N-MOSFET', col: 2, left: ['5V geçişi', 'Source', 'Gate'], right: ['5V geçişi', 'Drain'] },
       { id: 'led', title: 'LED şerit', sub: '5 V, sabit gerilim', col: 3, left: ['Şerit +', 'Şerit −'] },
     ], [['r1:J5.1 5V', 'fet:5V geçişi', 'v5'], ['r1:J5.3 GND', 'fet:Source', 'gnd'], ['r1:J5.5 A', 'fet:Gate', 'sig', '100 Ω seri, gate’ten GND’ye 10 kΩ'], ['fet:5V geçişi', 'led:Şerit +', 'v5'], ['fet:Drain', 'led:Şerit −', 'motor']], ['A'])],
-    notes: ['Birden çok Yolcu vagonu için her karta farklı CAN numarası ver.', 'Vagonun sigortası 0,5 A tutma akımlıdır. Şeridi ona göre kısa tut ve akımını ölç.'],
+    notes: ['Birden çok Yolcu vagonu için her karta farklı CAN numarası ver.', 'Vagonun sigortası 1,1 A taşır. Şeridi ona göre kısa tut ve akımını ölç.'],
   },
   {
     id: 'tender-160', name: 'Tender 160', image: 'tender', role: 'Ana pil', bus: 'CAN 3', target: 'tender', state: 'kod hazır',
-    parts: ['Korumalı 2S ana paket', '3 A ana sigorta ve DC kesici', '2 A çekiş kolu sigortası', '1,5 A aksesuar kolu sigortası', ...R1_PARTS],
+    parts: ['Korumalı 2S ana paket', '3 A ana sigorta ve DC kesici', '2 A çekiş kolu sigortası', '2 A gecikmeli aksesuar sigortası', ...R1_PARTS],
     diagrams: [
       { title: 'Güç dağıtımı', blocks: [
         { id: 'pack', title: '2S ana paket', sub: 'BMS dahil, 7,4 V', col: 0, right: ['Paket +', 'Paket −'] },
         { id: 'main', title: 'Sigorta ve DC kesici', sub: '3 A, pakete yakın', col: 1, left: ['Giriş +', 'Giriş −'], right: ['Çıkış +', 'Çıkış −'] },
         { id: 'dist', title: 'Dağıtım noktası', sub: 'Her kola ayrı sigorta', col: 2, left: ['Giriş +', 'Giriş −'], right: ['Çekiş +', 'Çekiş −', 'Aksesuar +', 'Aksesuar −'] },
         { id: 'trac', title: 'Çekiş fişi', sub: '2 A, lokomotife', col: 3, left: ['Güç +', 'Güç −'] },
-        { id: 'acc', title: 'Ortak kart R2, J6', sub: '1,5 A, vagonlara', col: 3, left: ['J6.1 PİL+', 'J6.2 GND'] },
+        { id: 'acc', title: 'Ortak kart R3, J6', sub: '2 A, vagonlara', col: 3, left: ['J6.1 PİL+', 'J6.2 GND'] },
       ], wires: [
         ['pack:Paket +', 'main:Giriş +', 'bat'], ['pack:Paket −', 'main:Giriş −', 'gnd'],
         ['main:Çıkış +', 'dist:Giriş +', 'bat', 'Sigorta ve kesici artı hatta'], ['main:Çıkış −', 'dist:Giriş −', 'gnd'],
@@ -223,7 +231,7 @@ export const TRAIN = NODES.filter((node) => node.id !== 'saha');
 export const OPEN: [string, string][] = [
   ['N20 motorunun etiketi', 'Gerilimini ve devrini öğrenmemiz gerekiyor. 6 V ve 150–330 dev/dk uygundur.'],
   ['Çekiş ağırlığı', 'Lokomotif hafif kalırsa tekerlekler patinaj yapar. Dört tekerlekte lastik halka var. Önce iki vagonla deneyip gerekirse kazana ağırlık koyacağız.'],
-  ['İkinci pil', 'R2 kartı iki paketi diyotla ayırıyor. Isınma ve iki kaynaklı kapatma gerçek kartta denenecek.'],
+  ['İkinci pil', 'R3 kartı iki paketi diyotla ayırıyor. Isınma ve iki kaynaklı kapatma gerçek kartta denenecek.'],
   ['Buhar', 'Disk contası, fitil ve su kapağının sızdırmadığı önce masada, elektroniksiz denenecek.'],
   ['Çok makas', 'Bir saha kartı tek makas yönetiyor. Büyük hat için her makasa numara veren yazılım gerekiyor.'],
 ];

@@ -14,12 +14,15 @@ export interface Piece {
   start: Pose;
   /** Ölçüye göre ara ray: düzde mm, virajda derece. */
   size?: number;
+  /** Köprü: ayak yüksekliği (mm). LONG_BRIDGE ayaksız uzun kafes, boşsa düz zeminde. */
+  lift?: number;
   /** Selected or unused path of a turnout; undefined on ordinary rail. */
   turnout?: boolean;
   slide?: string;
   sidingEnd?: boolean;
 }
 
+export const LONG_BRIDGE = 1, LIFT_MIN = 60, LIFT_MAX = 240, LIFT_STEP = 20;
 export interface Layout {
   name: string;
   pieces: Piece[];

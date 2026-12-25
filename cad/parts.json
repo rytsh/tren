@@ -1289,9 +1289,9 @@
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Ters basılır; ortak 250 platformu + platform altında servo pedleri (2× M2) ve servo açıklığı",
+      "notes_tr": "ESKİ kollu tasarım; yerine sarj_platform_kizak. Ters basılır; ortak 250 platformu + platform altında servo pedleri (2× M2) ve servo açıklığı",
       "qty_by_model": {
-        "sarj-250": 1
+        "sarj-250": 0
       }
     },
     {
@@ -1317,9 +1317,9 @@
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Alt yüzü yatakta; +y yanında kol cebi (kol göbeği tavandaki yuvaya yandan girer), ışık çubuğu yarığı, iki alın duvarında 4 pinli TrenBus yuvası",
+      "notes_tr": "ESKİ kollu tasarım; yerine sarj_govde_duz. Alt yüzü yatakta; +y yanında kol cebi (kol göbeği tavandaki yuvaya yandan girer), ışık çubuğu yarığı, iki alın duvarında 4 pinli TrenBus yuvası",
       "qty_by_model": {
-        "sarj-250": 1
+        "sarj-250": 0
       }
     },
     {
@@ -1373,9 +1373,9 @@
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Yan yatırılır; göbek içinden iki tel iner, uçlarda yaprak yay şerit yuvası, altta servo kolu yuvası",
+      "notes_tr": "ESKİ kollu tasarım, artık kullanılmaz. Yan yatırılır; göbek içinden iki tel iner, uçlarda yaprak yay şerit yuvası, altta servo kolu yuvası",
       "qty_by_model": {
-        "sarj-250": 1
+        "sarj-250": 0
       }
     },
     {
@@ -1821,8 +1821,7 @@
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Arka yüzü yatakta; iki pirinç lama ön yüzdeki ceplere, uçları direk yarığına bükülür. İstasyon rayı başına 1",
-      "qty_per_station": 1
+      "notes_tr": "ESKİ kollu tasarım; yerine sarj_yay_yatagi. Arka yüzü yatakta; iki pirinç lama ön yüzdeki ceplere, uçları direk yarığına bükülür. İstasyon rayı başına 1"
     }
   ],
   "review_assemblies": [
@@ -2275,7 +2274,7 @@
       "qty_per_tender": 1,
       "qty_per_coach": 0,
       "qty_per_track_piece": 0,
-      "spec": "1,5 A; tender dağıtımından ortak kart J6 girişine"
+      "spec": "2 A gecikmeli; tender dağıtımından ortak kart J6 girişine"
     },
     {
       "id": "cable_tie_25",
@@ -2447,8 +2446,8 @@
     },
     {
       "id": "bus_board",
-      "name_tr": "TrenBus ortak vagon kartı R2 (isteğe bağlı)",
-      "spec": "64 × 42 mm; cad/designs/trenbus_kart.ket. Üretilmedi, denenmedi.",
+      "name_tr": "TrenBus ortak vagon kartı R3 (isteğe bağlı)",
+      "spec": "64 × 42 mm, vagon başına 1,1 A; cad/designs/trenbus_kart.ket. Üretilmedi, denenmedi.",
       "qty_by_model": {
         "tender-160": 1,
         "enerji-250": 1,
@@ -2470,33 +2469,33 @@
       }
     },
     {
-      "id": "servo_mg90s",
-      "name_tr": "Mikro servo MG90S (metal dişli) VARSAYIM",
-      "spec": "Kol göbeği servo kısa koluna yapıştırılır; 2× M2 ile platform altındaki pedlere",
+      "id": "sj_strip",
+      "name_tr": "Pirinç şerit 6 × 0,3 mm, 100 mm",
+      "spec": "Kızağın altına; uçları yarıklara bükülür. Orta +, yanlar −",
       "qty_by_model": {
-        "sarj-250": 1
+        "sarj-250": 3
       }
     },
     {
-      "id": "screw_m2x8",
-      "name_tr": "M2×8 vida (plastiğe)",
-      "spec": "Servo kulakları",
-      "qty_by_model": {
-        "sarj-250": 2
-      }
-    },
-    {
-      "id": "sj_leaf",
-      "name_tr": "Fosfor bronz / pirinç şerit 5×0,3 mm, 20 mm",
-      "spec": "Kol uçlarındaki yuvaya yapıştırılır, dışarı yay gibi kıvrılır; telleri lehimlenir",
+      "id": "sj_magnet",
+      "name_tr": "Neodim mıknatıs 6 × 3 mm",
+      "spec": "Kızakta, ikisi de aynı kutup aşağı",
       "qty_by_model": {
         "sarj-250": 2
       }
     },
     {
-      "id": "sj_wire",
-      "name_tr": "Silikon tel 2×0,5 mm² (kırmızı/siyah), 150 mm",
-      "spec": "Kol üstü kanaldan göbek deliğine, servo yanından şarj kartına; dönüşe yetecek gevşeklik",
+      "id": "sj_screw",
+      "name_tr": "M3 × 10 vida (plastiğe)",
+      "spec": "Kızak, platformun üstünden",
+      "qty_by_model": {
+        "sarj-250": 4
+      }
+    },
+    {
+      "id": "sj_diode",
+      "name_tr": "SS54 Schottky diyot",
+      "spec": "Orta şerit ile modülün VIN ucu arasına",
       "qty_by_model": {
         "sarj-250": 1
       }
@@ -2521,14 +2520,6 @@
       "id": "sj_lightpipe",
       "name_tr": "Işık borusu Ø4 / LED çubuğu (10 kademe)",
       "spec": "Kasa yanındaki yarığa",
-      "qty_by_model": {
-        "sarj-250": 1
-      }
-    },
-    {
-      "id": "hall_a3144_car",
-      "name_tr": "A3144 hall sensörü (vagon altı)",
-      "spec": "Yaklaşma ve durma mıknatıslarını görür",
       "qty_by_model": {
         "sarj-250": 1
       }
@@ -2681,33 +2672,39 @@
     {
       "id": "battery_2s_en",
       "name_tr": "2S Li-ion paket + BMS + ideal diyot (enerji vagonu)",
-      "spec": "Pil rafına; kendi anahtarı ve 1,5 A sigortasıyla ortak kart R2 J6 girişine",
+      "spec": "Pil rafına; kendi anahtarı ve 2 A sigortasıyla ortak kart R3 J6 girişine",
       "qty_by_model": {
         "enerji-250": 1
       }
     },
     {
       "id": "st_strip",
-      "name_tr": "İstasyon pirinç lama 6×1 mm, 100 mm",
-      "spec": "Üst (+) ve alt (−); uçları direk yarığına 90° bükülür",
-      "qty_per_station": 2
-    },
-    {
-      "id": "st_magnet",
-      "name_tr": "Neodim mıknatıs 6×3 mm (istasyon işareti)",
-      "spec": "Yaklaşma ve durma; traversler arasına",
-      "qty_per_station": 2
+      "name_tr": "Fosfor bronz şerit 5 × 0,3 mm, 125 mm",
+      "spec": "İstasyon yayları; ortası 16 mm yüksekliğe bükülür",
+      "qty_per_station": 3
     },
     {
       "id": "st_screw",
-      "name_tr": "M3×16 vida + dübel (istasyon tabanı)",
-      "spec": "Tutucuyu zemine sabitler",
-      "qty_per_station": 2
+      "name_tr": "M2 × 6 vida + M3 × 12 vida",
+      "spec": "Yay başına iki M2; yatak başına dört M3",
+      "qty_per_station": 6
+    },
+    {
+      "id": "st_hall",
+      "name_tr": "A3144 hall sensörü + 10 kΩ",
+      "spec": "Yay yatağının ortasında; kızaktaki mıknatısı görür",
+      "qty_per_station": 1
+    },
+    {
+      "id": "st_switch",
+      "name_tr": "Lojik seviyeli P-MOSFET, en az 5 A + 3 A sigorta",
+      "spec": "Vagon yokken yayları enerjisiz tutar",
+      "qty_per_station": 1
     },
     {
       "id": "st_supply",
-      "name_tr": "İstasyon beslemesi: 5 V 2 A USB adaptör + anahtar",
-      "spec": "Lamalar yalnız 5 V taşır, pili vagondaki modül doldurur. Kol testi bitene kadar enerjisiz",
+      "name_tr": "İstasyon beslemesi: 5 V 3 A USB adaptör",
+      "spec": "Yaylara yalnız 5 V gider, pili vagondaki modül doldurur",
       "qty_per_station": 1
     }
   ]

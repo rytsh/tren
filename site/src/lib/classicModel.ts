@@ -10,8 +10,8 @@ const isDrive = (name: string) => /^(Motor(?!Cap)|SjServo)/.test(name);
 
 const colourOf = (name: string, source?: number) =>
   /^(Pilot)?Wheel/.test(name) ? 0xc52c32 :
-  /^(KRing|KHook|SjArm|RdTable|SafetyValve|MotorPinion|MotorGear|MotorIdler)/.test(name) ? 0xe9b824 :
-  /^Oy(Servo|Kasa)Disli/.test(name) ? 0xb3262a : /^OyKase|^OyKasa/.test(name) ? 0xe9b824 : /^Buhar/.test(name) ? 0x9fc1d6 : /^RdDish/.test(name) ? 0xf6ebcc :
+  /^(KRing|KHook|SjSerit|RdTable|SafetyValve|MotorPinion|MotorGear|MotorIdler)/.test(name) ? 0xe9b824 :
+  /^Oy(Servo|Kasa)Disli/.test(name) ? 0xb3262a : /^OyKase|^OyKasa|^OyIzgara|^OyInce/.test(name) ? 0xe9b824 : /^Buhar/.test(name) ? 0x9fc1d6 : /^RdDish/.test(name) ? 0xf6ebcc :
   /^Coal/.test(name) ? 0x544d3d : /^GzDome/.test(name) ? 0x3c5465 :
   /^MotorCap/.test(name) ? 0xb3262a : /^(Axle|SideRod|MainRod|CrankPin|Crosshead)/.test(name) ? 0xc4c3bb :
   /^(Frame|Bogie|PilotFrame|TFrame|KBuffer|RingPin)/.test(name) ? 0xb9a981 :
@@ -48,6 +48,7 @@ export async function loadClassic(file: string): Promise<ClassicModel> {
       continue;
     }
     const mesh = new T.Mesh(shape, paint(colourOf(name, old.color?.getHex())));
+    if (/^OyInce/.test(name)) mesh.visible = false;    // isteğe bağlı ince şişe halkası
     mesh.name = name; mesh.castShadow = mesh.receiveShadow = true;
     mesh.userData[isDrive(name) ? 'drive' : 'body'] = true;
     if (/^(Pilot)?Wheel|^Motor(Gear|Pinion|Idler)/.test(name)) {

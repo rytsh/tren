@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { loadAssembly, type LoadedAssembly } from "./cadAssembly";
 import { param, RAIL_CENTRE, STRAIGHT } from "./params";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { isLid, loadClassic } from "./classicModel";
@@ -8,8 +7,8 @@ import { harness } from "./wiring3d";
 import { Steam, radarHead } from "./motion3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import points from "./generated/makas.json";
-import { enter, graphOf, type Graph, type Port, type Step } from "./layout";
-import { isCurve, isTurnout, legsOf, lengthOf, pointAlong, type Piece, type Pose } from "./track";
+import { bridgeRuns, enter, graphOf, type Graph, type Port, type Step } from "./layout";
+import { LONG_BRIDGE, isCurve, isTurnout, legsOf, lengthOf, pointAlong, type Piece, type Pose } from "./track";
 import { linkGap, vehicleOf, type VehicleGeometry } from "./vehicles";
 
 const TIE_W = param("tie_w");
@@ -109,22 +108,6 @@ function sweep(shape: THREE.Shape, piece: Piece, offset: number, steps: number) 
 const TIE_GEOMETRY = new THREE.BoxGeometry(TIE_W, TIE_T, TIE_LEN);
 const END_TIE_GEOMETRY = new THREE.BoxGeometry(param("end_tie_w"), TIE_T, TIE_LEN);
 SHARED.add(TIE_GEOMETRY).add(END_TIE_GEOMETRY);
-
-/**
- * Şarj kolu montajda açık (+y) modellenir; seyirdeki trende kapalı gösterilir: göbek ekseni
- * etrafında 90° döner, kol cebe girer (docs/standart.md §5). CAD +z ekseni sahnede +Y'dir.
- */
-function stowArm(body: THREE.Object3D, arm: { mesh: string; x: number; y: number; swing: number }) {
-  const mesh = body.getObjectByName(arm.mesh);
-  if (!mesh || !mesh.parent) return;
-  const pivot = new THREE.Group();
-  pivot.position.set(arm.x, 0, -arm.y);
-  mesh.parent.add(pivot);
-  mesh.position.x -= arm.x;
-  mesh.position.z += arm.y;
-  pivot.add(mesh);
-  pivot.rotation.y = THREE.MathUtils.degToRad(arm.swing);
-}
 
 /** Geometry is already in vehicle coordinates. Reparent without changing its straight pose. */
 function groupLocoBogies(body: THREE.Object3D, geo: VehicleGeometry) {
@@ -237,6 +220,9 @@ export class TrackScene {
     pebble: new THREE.MeshStandardMaterial({ color: 0x9d927d, roughness: 1, flatShading: true }),
     clash: new THREE.MeshStandardMaterial({ color: 0xc52c32, roughness: 0.8 }),
     selectTie: new THREE.MeshStandardMaterial({ color: COLOURS.select, roughness: 0.8 }),
+    bank: new THREE.MeshStandardMaterial({ color: 0xb9a981, roughness: 1 }),
+    water: new THREE.MeshStandardMaterial({ color: 0x8fb9cc, roughness: .25 }),
+    opening: new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp }),
     port: new THREE.MeshStandardMaterial({ color: 0xf6ebcc, roughness: 0.6 }),
     ghost: new THREE.MeshBasicMaterial({ color: COLOURS.ghost, transparent: true, opacity: 0.45 }),
     loco: new THREE.MeshStandardMaterial({ color: COLOURS.loco, roughness: 0.45, metalness: 0.15 }),
@@ -244,7 +230,7 @@ export class TrackScene {
 
   constructor(private options: SceneOptions) {
     const { canvas } = options;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -285,13 +271,15 @@ export class TrackScene {
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.5;
     ground.receiveShadow = true;
+    ground.renderOrder = -1;
     this.scene.add(ground);
     const grid = new THREE.GridHelper(20000, 100, 0xd3c59c, 0xddd1ad);
     (grid.material as THREE.Material).opacity = 0.35;
     (grid.material as THREE.Material).transparent = true;
+    for (const m of [ground.material, grid.material as THREE.Material]) Object.assign(m, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
     this.scene.add(grid);
 
-    this.scene.add(this.trackGroup, this.ghost, this.marks, this.train, this.steam.group);
+    this.scene.add(this.trackGroup, this.valleys, this.ghost, this.marks, this.train, this.steam.group);
 
     this.resizer = new ResizeObserver(() => this.resize());
     this.resizer.observe(canvas);
@@ -368,9 +356,8 @@ export class TrackScene {
 
   private templates = new Map<string, THREE.Group>();
   private loading = new Set<string>();
-  private loaded: Pick<LoadedAssembly, "dispose">[] = [];
+  private loaded: { dispose: () => void }[] = [];
   private order: string[] = [];
-  private stationTemplate: THREE.Group | null = null;
   private fieldModels = new Map<string,Promise<THREE.Group>>();
 
   private field(group:THREE.Group,file:string,pose:Pose) {
@@ -422,23 +409,6 @@ export class TrackScene {
     }
   }
 
-  private async ensureStation() {
-    if (this.stationTemplate || this.loading.has("sarj_istasyon")) return;
-    this.loading.add("sarj_istasyon");
-    try {
-      const assembly = await loadAssembly("sarj_istasyon_yerinde", "workshop", { x: 0, y: 0 });
-      if (this.disposed) { assembly.dispose(); return; }
-      this.stationTemplate = assembly.group;
-      this.stationTemplate.traverse((o) => { o.userData.shared = true; });
-      this.loaded.push(assembly);
-      for (const { group } of this.pieceMeshes.values()) if (group.userData.station) this.addHolder(group, group.userData.station);
-    } catch {
-      // istasyon tutucusu yoksa yalnız peron gösterilir
-    } finally {
-      this.loading.delete("sarj_istasyon");
-    }
-  }
-
   /** Araç sırası, model id'leriyle: ["bd-040", "tender-160", "yolcu-250", ...]. */
   setConsist(order: string[]) {
     this.order = [...order];
@@ -464,7 +434,6 @@ export class TrackScene {
       car.add(body, wires);
       car.userData.electronics = wires;
       car.userData.lids = body.children.filter((o) => isLid(o.name));
-      if (geo.arm) stowArm(body, geo.arm);
       car.userData.bogies = groupLocoBogies(body, geo);
       car.userData.axleTrucks = groupCarAxles(body, geo);
       car.userData.geo = geo;
@@ -524,16 +493,6 @@ export class TrackScene {
   }
   setPoints(diverge: Set<number>) { this.diverge = diverge; this.trim(); }
 
-  private addHolder(g: THREE.Group, p: Pose) {
-    if (!this.stationTemplate) { this.ensureStation(); return; }
-    if (g.userData.held) return;
-    g.userData.held = true;
-    const holder = this.stationTemplate.clone(true);
-    holder.position.set(p.x, 0, -p.y);
-    holder.rotation.y = p.heading;
-    g.add(holder);
-  }
-
   /** Yalnız değişen parçalar yeniden çizilir; büyük hatlar düzenlerken takılmaz. */
   setPieces(pieces: Piece[], selected: number | null, graph: Graph, clash: Set<number>) {
     const before = this.graph;
@@ -543,12 +502,13 @@ export class TrackScene {
     for (const piece of pieces) {
       keep.add(piece.id);
       const { x, y, heading } = piece.start;
+      const piers = this.piersOf(piece, graph);
       const look = isTurnout(piece.kind) ? "" : piece.id === selected ? "s" : clash.has(piece.id) ? "c" : "";
-      const key = [piece.kind, x.toFixed(2), y.toFixed(2), heading.toFixed(4), piece.size ?? "", look].join();
+      const key = [piece.kind, x.toFixed(2), y.toFixed(2), heading.toFixed(4), piece.size ?? "", piece.lift ?? "", piers.join("/"), look].join();
       const old = this.pieceMeshes.get(piece.id);
       if (old?.key !== key) {
         if (old) this.dropPiece(piece.id);
-        const group = this.buildPiece(piece, look === "s" ? this.mats.selectTie : look === "c" ? this.mats.clash : this.mats.tie);
+        const group = this.buildPiece(piece, look === "s" ? this.mats.selectTie : look === "c" ? this.mats.clash : this.mats.tie, piers);
         this.trackGroup.add(group);
         this.pieceMeshes.set(piece.id, { key, group });
         this.stale = true;
@@ -560,6 +520,7 @@ export class TrackScene {
       const strip = new THREE.Mesh(sweep(MARK_SHAPE, leg, 0, isCurve(leg.kind) ? 20 : 1), piece.id === selected ? this.mats.station : this.mats.clash);
       this.marks.add(strip);
     }
+    this.digValleys(graph);
     // Trenin altındaki raylar değişmediyse yolculuk sürer.
     const same = this.path.length && this.path.every((step) => {
       const a = before.byId.get(step.piece), b = graph.byId.get(step.piece);
@@ -568,6 +529,48 @@ export class TrackScene {
     if (same) this.trim(); else this.restart();
   }
   private marks = new THREE.Group();
+
+  /** Ek yerinde iki köprü tek ayağı paylaşır; uçlarda ayak 34 mm içeridedir. */
+  private piersOf(piece: Piece, graph: Graph): number[] {
+    if (piece.kind !== "bridge" || !piece.lift || piece.lift === LONG_BRIDGE) return [];
+    return [0, 1].flatMap((end) => {
+      const link = graph.links.get(piece.id)![end], mate = link && graph.byId.get(link.piece)!;
+      if (mate?.kind === "bridge" && mate.lift === piece.lift) return mate.id > piece.id ? [end] : [];
+      return [end ? 1 - 34 / STRAIGHT : 34 / STRAIGHT];
+    });
+  }
+  private valleys = new THREE.Group();
+  private valleyKey = "";
+  /** Köprünün altındaki dere yatağı. Zemin, açıklığın olduğu yerde şablonla çizilmez. */
+  private digValleys(graph: Graph) {
+    const runs = bridgeRuns(graph);
+    const key = runs.map((r) => [r[0].start.x.toFixed(1), r[0].start.y.toFixed(1), r[0].start.heading.toFixed(3), r.length, r.at(-1)!.start.x.toFixed(1), r[0].lift].join()).join(";") + (runs.length ? [...graph.byId.values()].reduce((sum, p) => sum + p.start.x * 3 + p.start.y * 7, graph.byId.size).toFixed(0) : "");
+    if (key === this.valleyKey) return;
+    this.valleyKey = key;
+    this.stale = true;
+    for (const g of [...this.valleys.children]) { this.valleys.remove(g); g.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); }
+    for (const run of runs) {
+      const long = run[0].lift === LONG_BRIDGE, depth = 5 + (long ? 140 : run[0].lift!), first = pointAlong(run[0], .5), last = pointAlong(run.at(-1)!, .5);
+      const length = run.length * STRAIGHT - (long ? 50 : 0), half = long ? 120 : 92 + .17 * run[0].lift!;
+      // Yatak iki yana genişler ki ayaklar görünsün; komşu rayın altına girmez.
+      const cos = Math.cos(run[0].start.heading), sin = Math.sin(run[0].start.heading), ox = (first.x + last.x) / 2, oy = (first.y + last.y) / 2, mine = new Set(run.map((p) => p.id));
+      const wide = [half + depth * 2.2, half + depth * 2.2];
+      for (const p of graph.byId.values()) if (!mine.has(p.id)) for (const leg of legsOf(p)) for (let i = 0; i <= 6; i++) {
+        const q = pointAlong(leg, i / 6), dx = q.x - ox, dy = q.y - oy, along = dx * cos + dy * sin, side = dy * cos - dx * sin;
+        if (Math.abs(along) < length / 2 + 60 && Math.abs(side) > 60) { const s = side > 0 ? 1 : 0; wide[s] = Math.max(half, Math.min(wide[s], Math.abs(side) - 75)); }
+      }
+      const [near, far] = wide, mid = (near - far) / 2, broad = near + far;
+      const g = new THREE.Group();
+      g.position.set((first.x + last.x) / 2, 0, -(first.y + last.y) / 2); g.rotation.y = run[0].start.heading;
+      const flat = (w: number, d: number, y: number, m: THREE.Material) => { const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); mesh.position.set(0, y, mid); mesh.receiveShadow = true; g.add(mesh); return mesh; };
+      flat(length, broad, -.4, this.mats.opening).renderOrder = -2;
+      flat(length, broad, -depth, this.mats.bank);
+      flat(Math.max(40, Math.min(length - 150, 260)), broad, -depth + 1, this.mats.water);
+      const wall = (w: number, x: number, z: number, turn: number) => { const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, depth), this.mats.bank); mesh.position.set(x, -depth / 2, z); mesh.rotation.y = turn; g.add(mesh); };
+      wall(length, 0, -far, 0); wall(length, 0, near, Math.PI); wall(broad, -length / 2, mid, Math.PI / 2); wall(broad, length / 2, mid, -Math.PI / 2);
+      this.valleys.add(g);
+    }
+  }
 
   private dropPiece(id: number) {
     const group = this.pieceMeshes.get(id)?.group;
@@ -582,11 +585,11 @@ export class TrackScene {
     this.points.delete(id);
   }
 
-  private buildPiece(piece: Piece, tieMat: THREE.Material) {
+  private buildPiece(piece: Piece, tieMat: THREE.Material, piers: number[] = []) {
     const g = new THREE.Group();
     g.userData.pieceId = piece.id;
     const lay = (shape: THREE.BufferGeometry, material: THREE.Material) => { const mesh = new THREE.Mesh(shape, material); mesh.receiveShadow = true; g.add(mesh); return mesh; };
-    for (const leg of legsOf(piece)) {
+    if (!piece.lift) for (const leg of legsOf(piece)) {
       lay(sweep(BED_SHAPE, leg, 0, isCurve(leg.kind) ? (isTurnout(piece.kind) ? 24 : 12) : 1), this.mats.bed);
       const count = isTurnout(piece.kind) ? 120 : 90;
       const stones = new THREE.InstancedMesh(PEBBLE, this.mats.pebble, count), spot = new THREE.Matrix4();
@@ -600,7 +603,11 @@ export class TrackScene {
       g.add(stones);
     }
     if (isTurnout(piece.kind)) { this.field(g, piece.kind === "turnoutLeft" ? "makas_sol" : "makas_sag", piece.start); return g; }
-    if (["signal", "shed", "crossing", "bridge"].includes(piece.kind)) this.field(g, piece.kind, pointAlong(piece, .5));
+    if (["signal", "shed", "crossing"].includes(piece.kind)) this.field(g, piece.kind, pointAlong(piece, .5));
+    if (piece.kind === "bridge") {
+      this.field(g, piece.lift === LONG_BRIDGE ? "bridge_long" : "bridge", pointAlong(piece, .5));
+      for (const t of piers) this.field(g, `kopru_ayak_${piece.lift}`, pointAlong(piece, t));
+    }
     const len = lengthOf(piece.kind, piece.size), n = Math.max(2, Math.round(len / TIE_PITCH));
     const ties: THREE.BufferGeometry[] = [];
     for (let i = 0; i <= n; i++) {
@@ -616,7 +623,7 @@ export class TrackScene {
     rails.forEach((r) => r.dispose());
     if (piece.kind === "station") {
       const p = pointAlong(piece, 0.5), nx = -Math.sin(p.heading), ny = Math.cos(p.heading);
-      // Peron, kontak tutucusunun arkasında; tutucu (CAD: sarj_istasyon) ray kenarında
+      // Şarj yayları rayların arasında, peron yanda.
       const platform = new THREE.Mesh(new THREE.BoxGeometry(STRAIGHT * 0.9, 40, 64), this.mats.platform);
       platform.position.set(p.x + nx * 112, 20, -(p.y + ny * 112));
       platform.rotation.y = p.heading;
@@ -625,8 +632,7 @@ export class TrackScene {
       line.position.set(0, 20.3, 25);
       platform.add(line);
       g.add(platform);
-      g.userData.station = p;
-      this.addHolder(g, p);
+      this.field(g, 'sarj_ray', p);
     }
     return g;
   }

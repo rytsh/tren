@@ -117,7 +117,7 @@ describe("CAD kaynaklı parça listesi", () => {
   it("istasyon rayı düz ray ve şarj kontak tutucusu sayar, araç parçası eklemez", () => {
     const result=billOf({straight:3,station:2,curveLeft:12,curveRight:12},{});
     expect(result.find(l=>l.key==="ray_duz_200")?.qty).toBe(5); expect(result.find(l=>l.key==="ray_viraj_r750_15")?.qty).toBe(24);
-    expect(result.find(l=>l.key==="sarj_istasyon")?.qty).toBe(2); expect(result.find(l=>l.key==="st_strip")?.qty).toBe(4);
+    expect(result.find(l=>l.key==="saha/sarj_yay_yatagi")?.qty).toBe(2); expect(result.find(l=>l.key==="st_strip")?.qty).toBe(6);
     expect(result.filter(l=>l.group==="araç")).toHaveLength(0);
   });
   it("250 vagonlar kanca, halka ve ortak şasi alır, eski 220 vagon parçası almaz", () => {
@@ -125,8 +125,8 @@ describe("CAD kaynaklı parça listesi", () => {
     expect(result.find(l=>l.key==="kanca_250")?.qty).toBe(2); expect(result.find(l=>l.key==="halka_250")?.qty).toBe(2);
     expect(result.find(l=>l.key==="bus_jumper")?.qty).toBe(2); expect(result.find(l=>l.key==="tekerlek_test_d42")?.qty).toBe(8);
     expect(result.find(l=>l.key==="bearing_684zz")?.qty).toBe(8); expect(result.find(l=>l.key==="axle_4mm")?.qty).toBe(4);
-    expect(result.find(l=>l.key==="vagon_platform_250")?.qty).toBe(1); expect(result.find(l=>l.key==="sarj_platform")?.qty).toBe(1);
-    expect(result.find(l=>l.key==="sarj_kol")?.qty).toBe(1); expect(result.find(l=>l.key==="servo_mg90s")?.qty).toBe(1);
+    expect(result.find(l=>l.key==="vagon_platform_250")?.qty).toBe(1); expect(result.find(l=>l.key==="klasik/sarj_platform_kizak")?.qty).toBe(1);
+    expect(result.find(l=>l.key==="sarj_kol")).toBeUndefined(); expect(result.find(l=>l.key==="klasik/sarj_kizak")?.qty).toBe(1);
     expect(result.find(l=>l.key==="vagon_govde")).toBeUndefined(); expect(result.find(l=>l.key==="ceki_kolu")).toBeUndefined();
     expect(result.find(l=>l.key==="klasik/radar_servo_tabla")?.qty).toBe(1); expect(result.find(l=>l.key==="radar_tof")?.qty).toBe(1); expect(result.find(l=>l.key==="radar_tabla")).toBeUndefined();
   });

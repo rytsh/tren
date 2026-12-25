@@ -55,7 +55,7 @@ Pin sırası (dışarıdan yuvaya bakarken kanal üstte, soldan sağa; kablo tar
 | `yolcu-250` | Yolcu 250 | iç aydınlatma, pencere ışıkları | tüketir, CAN |
 | `enerji-250` | Enerji vagonu | ek 2S paket + BMS, gerilim göstergesi | BAT+ besler, CAN |
 | `radar-250` | Radar vagonu | dönen anten tablası, mesafe sensörü | tüketir, CAN |
-| `sarj-250` | Şarj vagonu | döner şarj kolları, şarj durumu ışık çubuğu | kendi devresi, CAN |
+| `sarj-250` | Şarj vagonu | alt kontak kızağı, şarj durumu ışık çubuğu | kendi devresi, CAN |
 | `ses-250` | Ses vagonu | hoparlör, düdük ve anons | tüketir, CAN |
 | `gozlem-250` | Gözlem vagonu | kamera kubbesi, gözlem pencereleri | tüketir, CAN |
 
@@ -66,30 +66,27 @@ Hepsi 250 mm şasi, iki **tek akslı döner taşıyıcı** (toplam dört tekerle
 | `yolcu-250` | `yolcu_govde`, `yolcu_cati` | ≈ 131 mm |
 | `enerji-250` | `enerji_govde`, `enerji_cati` | ≈ 128 mm |
 | `radar-250` | `radar_kabin`, `radar_cati`, `radar_kaide`, `radar_tabla`, `radar_direk`, `radar_anten` | çanak ≈ 147 mm |
-| `sarj-250` | `sarj_platform`, `sarj_govde`, `sarj_cati`, `sarj_kol` | ≈ 100 mm |
+| `sarj-250` | `sarj_platform_kizak`, `sarj_govde_duz`, `sarj_cati`, `sarj_kizak` | ≈ 100 mm |
 | `ses-250` | `ses_govde`, `ses_cati` | ≈ 129 mm |
 | `gozlem-250` | `gozlem_govde`, `gozlem_cati`, `gozlem_kubbe` | kubbe ≈ 134 mm |
 
-## 5. İstasyon şarjı: döner kollar
+## 5. İstasyon şarjı: alt kızak
 
-**Durum: tasarım önerisi, CAD'i üretildi** (`cad/README.md` Faz 4, `sarj250_montaj`). Servo, yaprak yay ve lama ölçüleri varsayımdır; temas direnci ve akım denenmedi.
+**Durum: tasarım önerisi, CAD'i üretildi** (`cad/sarj.py`). Eski döner kollar (`sarj_kol`, `sarj_istasyon`) kullanılmaz. Temas direnci, yay ömrü ve ısınma denenmedi.
 
-| | Değer | Parametre |
-|---|---|---|
-| Kol cebi | +y yan duvarında, 35 × 10 × 27 mm (boy × derinlik × yükseklik) | `sj_pk_*` |
-| Mil ekseni | x = 12, y = 35 (araç merkezinden) | `sj_px`, `sj_py` |
-| Kol boyu | milden tutucu ucuna 22 mm, yaprak yay +4 mm | `sj_arm_len`, `sj_shoe_out` |
-| Yay stroku | 1,5 mm (istasyon lamasının bastırdığı) | `sj_travel` |
-| Kutup | üst kol **+**, alt kol **−**; eksenler arası 18 mm | `sj_up_z`, `sj_lo_z` |
-| İstasyon lama yüzü | ray ekseninden 59,5 mm | `sj_st_face` |
-| Lama eksenleri | zeminden 72 mm (−) ve 90 mm (+) (ray üstünden ≈ 59 ve 77) | `sj_st_z_lo`, `sj_st_z_up` |
-| Lama boyu | 90 mm temas yüzü (6 × 1 mm pirinç, 100 mm kesilir) | `sj_st_len` |
+| | Değer |
+|---|---|
+| Kızak alt yüzü | ray üstünden 2,5 mm yukarıda, 116 × 32 mm |
+| Şeritler | üç pirinç, 6 × 0,3 mm; eksenler -11 / 0 / +11 mm |
+| Kutup | orta **+5 V**, iki yan **GND**; vagon ters dönse de aynı |
+| Yaylar | fosfor bronz 5 × 0,3 mm, serbest tepe zeminden 16,2 mm; yaklaşık 1 mm ezilir |
+| Anahtar | A3144, kızaktaki mıknatısı görünce P-MOSFET ile 5 V'u açar |
+| Durma payı | mıknatısın sensörü gördüğü yaklaşık birkaç mm; ölçülecek |
 
-- **Vagon tarafı.** Tek parça döner kol: dikey göbek ve ona bağlı alt ve üst kol. Platform altındaki tek mikro servo (MG90S sınıfı) göbeği çeyrek tur döndürür, iki kol birlikte kapı gibi açılır. Kapalıyken kollar cebin içinde −x yönüne yatar ve gövde dış yüzünün içinde kalır.
-- **Kol ucu.** Tutucudaki yuvaya fosfor bronz/pirinç yaprak yay şerit (5 × 0,3 mm) yapıştırılır ve dışarı kıvrılır. Lamaya servo kuvvetiyle değil yayla bastırır; servo açık konumda durur.
-- **İstasyon tarafı.** `sarj_istasyon` tutucusu traverslerle aynı zemine oturur: iki direk ve üst üste iki taşıyıcı. Lamalar taşıyıcıların ray tarafındaki cebe girer, yüzleri plastiğin 0,5 mm önündedir; uçları direk yarığına bükülür. Lamalar 90 mm olduğu için vagonun ±40 mm kayık durması temasa engel olmaz.
-- **Akış.** Mıknatıslar ve hall sensörüyle durulur, kollar açılır ve temas doğrulanana kadar lamalar enerjisiz kalır. Şarj biter, kollar cebe döner. Vagon ancak kollar kapandıktan sonra kalkar (servo konumu veya cepte bir uç anahtarı, öneri).
-- **Koruma.** Vagon girişinde ters kutup koruması ve sigorta bulunur, BMS 2S paketi korur.
+- **Neden kızak:** Servo, dönen kablo ve hassas yanaşma yok. Tek oynayan parça istasyondaki yaydır.
+- **Güvenlik:** Vagon yokken yaylar enerjisizdir. Yalnız 5 V taşınır, girişte 3 A sigorta vardır. Vagondaki SS54, USB-C takılıyken kızağa gerilim çıkmasını önler.
+- **Boşluk:** CAD'de lokomotifin en alçak parçası (`lok_on_boji`) zeminden 17,0 mm, yay tepesi 16,2 mm. Pay 0,8 mm'dir; ilk baskıda ölç.
+- **Yazılım:** Tren istasyonda kendiliğinden durmaz; vagonu telefondan mıknatısın üstüne getir.
 
 ## 6. Görsel dil
 
