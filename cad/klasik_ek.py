@@ -135,7 +135,9 @@ def radar_cab():
     opening = trimesh.creation.box([6, 6, 10]).apply_translation([-half+11.5, 0, 4])
     routed = trimesh.boolean.difference([result, opening])
     assert 200 < result.volume-routed.volume < 220
-    return routed
+    # Ön duvarın dibinde kablo kapağının (oyun.radar_covers) girdiği çentik.
+    notch = trimesh.creation.box([6, 20.6, 9.3]).apply_translation([half, -16, 2.65])
+    return trimesh.boolean.difference([routed, notch])
 
 
 def socket_sample():
@@ -171,6 +173,10 @@ def radar_socket():
     # Ön köprü, arka açıklık Ø8 deliğe hizalı. Üstte 10 mm köprü kalır.
     pad.append(trimesh.creation.box([4,12,bottom+.5]).apply_translation([-2,0,(bottom+.5)/2]))
     result = trimesh.boolean.union([shell,*pad])
+    # Teller fişin arkasından doğruca ayakların arasına iner, tabandaki kanala girer.
+    drop = V['wall_t']+V['hold_d']-V['bus_conn_d']
+    result = trimesh.boolean.difference([result, trimesh.creation.box([drop+1, V['conn_wire_w'], z-bottom+1]).apply_translation(
+        [-depth+drop/2-.5, 0, (z+bottom-1)/2])])
     assert V['car_body_l']/2 - depth > V['rd_x'] + V['rd_k_x']
     return result
 

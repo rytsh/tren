@@ -117,7 +117,7 @@
       const cut = [new THREE.Plane(new THREE.Vector3(0, 0, -1), -.35)];
       const loco = assembly === 'lokomotif';
       const body: { mesh: Mesh; lid: boolean; whole: boolean }[] = [];
-      train.traverse(o => { if (o instanceof THREE.Mesh && o.userData.body) body.push({ mesh: o, lid: isLid(o.name), whole: loco ? /^(Pilot|FootplateR)/.test(o.name) : /^(Wheel|Axle|K|OyI|OyKas|OyServo|OyT|SjDeck|SjKizak|SjSerit|Bogie|TDeck|TFrame|Ring)/.test(o.name) }); });
+      train.traverse(o => { if (o instanceof THREE.Mesh && o.userData.body) body.push({ mesh: o, lid: isLid(o.name), whole: loco ? /^(Pilot|FootplateR)/.test(o.name) : /^(Wheel|Axle|K|OyKas|OyServo|OyTapa|SjDeck|SjKizak|SjSerit|Bogie|TDeck|TFrame|Ring)/.test(o.name) }); });
       const copies = new Map<object, { clone: () => object; dispose: () => void }>();
       const clipped = <M extends { clone: () => object; dispose: () => void }>(material: M): M => {
         if (!copies.has(material)) { const copy = material.clone() as M; Object.assign(copy, { clippingPlanes: cut }); copies.set(material, copy); }

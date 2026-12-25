@@ -190,6 +190,8 @@ export function makeCar(api, kind) {
     if (kind === "bos") {
       const top = D + 5.6;
       box("grid", [-100, -42, D], [100, 42, top], { tone: "hi", className: "tc-signal" }, { r: 3, extra: Array.from({ length: 24 }, (_, i) => Array.from({ length: 10 }, (_, j) => k.solidSvg(k.cylinder((i - 11.5) * 8, (j - 4.5) * 8, 2.4, top, 1.7, P, 14), { tone: "mid", className: "tc-signal" })).join("")).join("") });
+      box("outlet", [99, 17, D], [115.5, 28.4, D + 16], { tone: "hi", className: "tc-signal" }, { r: 1 });
+      box("outlet.cap", [99.1, 16.9, D + 16], [115.5, 28.3, D + 18], { tone: "hi", className: "rt-red" }, { r: 1 });
       label = "Boş 250: tabanı 24 × 10 LEGO uyumlu düğmeyle kaplı, üstü açık vagon.";
     } else if (kind === "sise") {
       const windows = [-49, 49].map((x) => `<path class="tc-hole" d="${rectY(P, 42, x - 20, x + 20, D + 24, D + 64, 18)}"/><path class="tc-glass" d="${rectY(P, 42, x - 17, x + 17, D + 27, D + 61, 15)}"/>`).join("");

@@ -2,7 +2,7 @@
   import { onMount, untrack } from "svelte";
   import { router, replace } from "svelte-spa-router";
   import { TrackScene } from "../lib/scene";
-  import { KIND_LABEL, LIFT_MAX, LIFT_MIN, LIFT_STEP, LONG_BRIDGE, PRESETS, bounds, decode, encode, endOf, isCurve, isTurnout, layToward, overlaps, partner, portsOf, totalLength, type Piece, type PieceKind, type Pose } from "../lib/track";
+  import { KIND_LABEL, LIFT_MAX, LIFT_MIN, LIFT_STEP, LONG_BRIDGE, PRESETS, YARDS, bounds, decode, encode, endOf, isCurve, isTurnout, layToward, overlaps, partner, portsOf, totalLength, type Piece, type PieceKind, type Pose } from "../lib/track";
   import { MAX_PIECES, bridgeRuns, chainOf, closeFrom, fromLegacy, graphOf, join, joining, newId, readLayout, weld, weldToLine, writeLayout, type Port, type Weld } from "../lib/layout";
   import { billOf, filament, tr, tr0, type Consist } from "../lib/bom";
   import { MODELS } from "../lib/catalog";
@@ -15,6 +15,8 @@
   const yards: Record<string, string> = { depot: "6BSLLITSD", twin: "2ASRRSD.7BSLLIGTK" };
   const presetPlan = (id: string): Plan => {
     if (id === "yard") return yardPlan();
+    const ready = YARDS.find((y) => y.id === id);
+    if (ready) return readLayout(ready.text);
     const p = PRESETS.find((x) => x.id === (Object.hasOwn(yards, id) ? "long" : id)) ?? PRESETS[1];
     return fromLegacy(p.kinds, yards[id] ?? "");
   };
@@ -536,7 +538,7 @@
         <li><button onclick={()=>load('yard')}><strong>Park alanı</strong><span>Art arda üç makas, dört yol. Açık uçlardan devam et.</span></button></li>
         <li><button onclick={()=>load('depot')}><strong>Depo çıkışı</strong><span>Kapalı oval, sağ makas ve istasyonlu yan hat.</span></button></li>
         <li><button onclick={()=>load('twin')}><strong>Çift makas</strong><span>İçte park hattı, dışta istasyonlu servis hattı.</span></button></li>
-        {#each PRESETS as p}
+        {#each [...YARDS, ...PRESETS] as p}
           <li><button onclick={() => load(p.id)}><strong>{p.name}</strong><span>{p.note}</span></button></li>
         {/each}
       </ul>

@@ -1,6 +1,7 @@
 """Oyun vagonları ve radar tarama takımı. Araç koordinatları: X ön, Z yukarı, aks z = 0, platform üstü 29.
 
-Hepsi ortak 250 platformuna alttan dört M3 x 8 ile bağlanır; TrenBus iki uçtaki tutucudan geçer.
+Hepsi ortak 250 platformuna alttan dört M3 x 8 ile bağlanır; TrenBus iki uçtaki tutucudan girer,
+tabanın altındaki kapalı kanaldan geçer; platformun altına inmez.
 """
 from manifold3d import CrossSection as C, Manifold as M, OpType
 
@@ -43,6 +44,23 @@ def base(t=2.4):
     return out
 
 
+# --- TrenBus kanalı: tabanın altından açık, platform kapatır. Boji pimlerinin yanından dolaşır. ---
+DUCT_W, DUCT_H, DUCT_Y = 8, 3.4, -13
+DUCT = ((104, 0), (92, 0), (80, DUCT_Y), (-80, DUCT_Y), (-92, 0), (-104, 0))
+
+
+def path(points, width):
+    dots = [C.circle(width/2, 32).translate(p) for p in points]
+    return C.batch_boolean([C.batch_hull([a, b]) for a, b in zip(dots, dots[1:])], OpType.Add)
+
+
+def duct(shape, points=DUCT, ends=(1, -1)):
+    """Kanalı açar; uçtaki dil tutucuya kadar uzanıp kabloyu örter."""
+    for s in ends:
+        shape += box(min(s*99, s*103.4), max(s*99, s*103.4), -7, 7, Z, Z+5.6)
+    return shape-path(points, DUCT_W).extrude(DUCT_H+1).translate([0, 0, Z-1])
+
+
 STUD, STUD_H, PITCH = 4.8, 1.7, 8    # LEGO uyumlu düğme; çapı numuneyle ayarla
 
 
@@ -55,9 +73,34 @@ def studs(nx, ny, z, d=STUD, x=0, y=0):
 
 def grid():
     """Boş 250: 24 x 10 düğmeli, LEGO uyumlu kesintisiz taban."""
-    out = base(5.6)+studs(24, 10, Z+5.6)
-    assert len(out.slice(Z+6.6).decompose()) == 24*10+4, 'Düğme eksik veya bitişik'
+    out = duct(base(5.6)+studs(24, 10, Z+5.6))
+    out = outlet(out)
+    assert len(out.slice(Z+6.6).decompose()) == 24*10+5, 'Düğme eksik veya bitişik'
     return out
+
+
+OUTLET = (107.3, 22.1)
+
+
+def outlet_shape(gap=0):
+    w, h, key = V['bus_conn_w']-gap, V['bus_conn_h']-gap, V['conn_key_h']
+    return rect(w, h)+rect(V['conn_key_w']-gap, key+.5, y=h/2+key/2-.25)
+
+
+def outlet(out):
+    """Yukarı bakan aksesuar yuvası; altında ek odası, tabanda sigorta cebi. Hat kesilmeden fiş takılır."""
+    x, y = OUTLET
+    out += box(99, x+8.2, y-5.1, y+6.3, Z, Z+16)
+    out -= outlet_shape().extrude(9).translate([x, y, Z+8])
+    out -= box(x-3, x+3, y-1.5, y+1.5, Z+5, Z+9)
+    out -= box(x-6.2, x+6.2, y-3.1, y+4.3, Z-1, Z+6)
+    return out-box(84, x, y-3.1, y+6, Z-1, Z+DUCT_H)-box(86, 94, 0, y, Z-1, Z+DUCT_H)
+
+
+def outlet_cap():
+    """Boş yuvanın kapağı, takılı konumda: z = 0 yuvanın ağzı, dil aşağıda."""
+    w, h, t = V['bus_conn_w']+4, V['bus_conn_h']+4, V['conn_key_h']
+    return rect(w, h+t, y=t/2, r=1).extrude(2)+outlet_shape(.3).extrude(6).translate([0, 0, -5.9])
 
 
 def stud_sample():
@@ -80,7 +123,7 @@ def bottle():
         out = (out+tube)-rod(x, 0, 70, Z+5.6, Z+80)
         window = C.circle(20, 64).translate([x, Z+44])+C.square((40, 20)).translate([x-20, Z+24])
         out -= window.extrude(120).rotate([90, 0, 0]).translate([0, 60, 0])
-    return out
+    return duct(out)
 
 
 def slim(inner, x=0):
@@ -140,7 +183,10 @@ def tipper_frame():
         out -= box(x0-1, x0+4, sy*22-9, sy*22+9, Z+30, Z+42)
         out -= box(x0+16, x1-16, sy*41-3, sy*41+3, Z+30, Z+42)
     out -= box(x0-1, x0+4, -8, 8, Z+8, Z+20)+box(x1-4, x1+1, -8, 8, Z+3.6, Z+12)
-    return pockets(out)
+    # Ön tutucudan kulübeye kapalı tünel; kulübenin içinde tabandan yukarı açılır.
+    way = (*DUCT[:3], (-62, DUCT_Y))
+    out += path(way, DUCT_W+4).extrude(5.6).translate([0, 0, Z]) ^ box(-54, 99.5, -50, 50, Z, Z+6)
+    return pockets(duct(out, way, (1,)))
 
 
 def tipper_shelf():
@@ -198,7 +244,7 @@ def pockets(shape):
 
 
 def snack_frame():
-    return pockets(base(3)+slab(200, 84, 4, Z+2, Z+16)-slab(195.2, 79.2, 3, Z+7, Z+20))
+    return pockets(duct(base(3)+slab(200, 84, 4, Z+2, Z+16)-slab(195.2, 79.2, 3, Z+7, Z+20)))
 
 
 def bowl(x=0):
@@ -212,12 +258,24 @@ def phone():
     block -= box(-6.5, 6.5, -41, 41, 0, 60).rotate([0, -8, 0]).translate([48, 0, Z+7])
     for x in (-60, -20):
         block -= box(x-13, x+13, 14, 34, Z+6, Z+40)+box(x-13, x+13, -34, -14, Z+6, Z+40)
-    return pockets(block)
+    return pockets(duct(block))
 
 
 # --- Radar 250 tarama takımı: servo doğrudan tablanın altında, mesafe sensörü çanağın ortasında ---
 RX = V['rd_x']
 TOP = V['rd_plate_top']
+
+
+COVER_Y, COVER_W, COVER_H = -16, 20, 7     # vida kulaklarının yanından geçer
+
+
+def radar_covers():
+    """Kaide–kabin ve ön tutucu–kaide arasındaki kablo kapakları; uçları duvar çentiklerine girer."""
+    y0, y1 = COVER_Y-COVER_W/2, COVER_Y+COVER_W/2
+    rear = box(-42.2, 16.2, y0, y1, Z, Z+COVER_H)-box(-50, 20, y0+2, y1-2, Z-1, Z+COVER_H-2)
+    front = box(83.8, 103.4, y0, y1, Z, Z+COVER_H)+box(95, 103.4, y0, 7, Z, Z+COVER_H)
+    front -= box(80, 101.4, y0+2, y1-2, Z-1, Z+COVER_H-2)+box(97, 101.4, y0+2, 5, Z-1, Z+COVER_H-2)
+    return {'RdKanalArka': rear, 'RdKanalOn': front-box(100, 110, -5, 5, Z-1, Z+COVER_H-2)}
 
 
 def radar_base():
@@ -232,6 +290,7 @@ def radar_base():
         x = cx+s*V['sv_hole_s']/2
         out += rod(x, 0, 6, TOP-2.4, TOP+1.4)-rod(x, 0, 1.7, TOP-4, TOP+2)
     out -= box(cx-11.7, cx+11.7, -6.4, 6.4, TOP-4, TOP+2)
+    out -= box(x0-1, x1+1, COVER_Y-COVER_W/2-.3, COVER_Y+COVER_W/2+.3, Z-1, Z+COVER_H+.3)
     return out-rod(20, -32, 7, TOP-4, TOP+1)
 
 
@@ -251,7 +310,8 @@ def radar_dish():
 
 def placed(kind):
     if kind == 'bos250':
-        return {'OyIzgara': grid()}
+        x, y = OUTLET
+        return {'OyIzgara': grid(), 'OyTapa': outlet_cap().translate([x, y, Z+16])}
     if kind == 'sise250':
         return {'OySise': bottle(), **{f'OyInce{d}_{i}': slim(d+1.5, x) for d in (58, 53) for i, x in enumerate((-49, 49))}}
     if kind == 'damper250':
@@ -261,16 +321,16 @@ def placed(kind):
     if kind == 'telefon250':
         return {'OyTelefon': phone()}
     dish = radar_dish().rotate([0, 90, 0]).translate([RX+8, 0, V['rd_dish_pin_z']+2])
-    return {'RdBase': radar_base(), 'RdTable': radar_table(), 'RdDish': dish}
+    return {'RdBase': radar_base(), 'RdTable': radar_table(), 'RdDish': dish, **radar_covers()}
 
 
 KINDS = ('bos250', 'sise250', 'damper250', 'ikram250', 'telefon250')
 
 if __name__ == '__main__':
-    printed = {'oyun_lego_taban': grid(), 'oyun_lego_numune': stud_sample(), 'oyun_sise': bottle(), 'oyun_sise_ince_58': slim(59.5), 'oyun_sise_ince_53': slim(54.5), 'oyun_damper_ayak': tipper_frame(), 'oyun_damper_kasa': bucket(),
+    printed = {'oyun_lego_taban': grid(), 'oyun_lego_numune': stud_sample(), 'oyun_priz_kapak': outlet_cap().rotate([180, 0, 0]), 'oyun_sise': bottle(), 'oyun_sise_ince_58': slim(59.5), 'oyun_sise_ince_53': slim(54.5), 'oyun_damper_ayak': tipper_frame(), 'oyun_damper_kasa': bucket(),
                'oyun_damper_raf': tipper_shelf(), 'oyun_damper_cati': tipper_roof().rotate([180, 0, 0]), 'oyun_damper_servo_disli': drive_gear(), 'oyun_damper_kasa_disli': tub_gear(),
                'oyun_tepsi': snack_frame(), 'oyun_kase': bowl(), 'oyun_telefon': phone(),
-               'radar_servo_kaide': radar_base().rotate([180, 0, 0]), 'radar_servo_tabla': radar_table().rotate([180, 0, 0]), 'radar_sensor_canak': radar_dish().rotate([180, 0, 0])}
+               **{f"radar_kablo_{'on' if k.endswith('On') else 'arka'}": m.rotate([180, 0, 0]) for k, m in radar_covers().items()}, 'radar_servo_kaide': radar_base().rotate([180, 0, 0]), 'radar_servo_tabla': radar_table().rotate([180, 0, 0]), 'radar_sensor_canak': radar_dish().rotate([180, 0, 0])}
     for name, shape in printed.items():
         mesh = as_mesh(shape)
         x, y, _ = mesh.bounds.mean(0)

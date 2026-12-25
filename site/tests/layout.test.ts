@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { billOf } from "../src/lib/bom";
 import { bridgeRuns, weld, weldToLine, chainOf, closeFrom, enter, fromLegacy, graphOf, join, joining, readLayout, writeLayout } from "../src/lib/layout";
-import { decode, endOf, overlaps, PRESETS, type Piece } from "../src/lib/track";
+import { decode, endOf, overlaps, PRESETS, YARDS, type Piece } from "../src/lib/track";
 
 const home = { x: 0, y: 0, heading: 0 };
 const shape = (pieces: Piece[]) => pieces.map((p) => [p.kind, Math.round(p.start.x), Math.round(p.start.y), Math.round((p.size ?? 0) * 10)].join()).sort();
@@ -87,6 +87,13 @@ describe("Serbest hat", () => {
     expect(readLayout(writeLayout(read.pieces, read.diverge)).pieces.map((p) => p.lift)).toEqual(read.pieces.map((p) => p.lift));
     const bill = billOf(read.pieces, {}), qty = (key: string) => bill.find((l) => l.key === `saha/${key}`)?.qty;
     expect([qty("kopru_ayak_120"), qty("kopru_pabuc"), qty("kopru_kafes_uzun"), qty("kopru_kafes"), qty("kopru_ek"), qty("kopru_taban")]).toEqual([4, 8, 4, 8, 4, 6]);
+  });
+  it("makaslı hazır hatlarda açık uç ve çakışma yoktur", () => {
+    for (const yard of YARDS) {
+      const { pieces } = readLayout(yard.text), graph = graphOf(pieces);
+      expect(graph.open, yard.name).toHaveLength(0); expect(graph.groups).toBe(1); expect(overlaps(pieces).size).toBe(0);
+      expect(pieces.filter((p) => p.kind.startsWith("turnout"))).toHaveLength(2);
+    }
   });
   it("bin parçalık hatta hızlı kalır", () => {
     const pieces = Array.from({ length: 40 }, (_, i) => chainOf(PRESETS[0].kinds, { x: (i % 8) * 1700, y: Math.floor(i / 8) * 1700, heading: 0 })).flat();

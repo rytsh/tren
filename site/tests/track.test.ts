@@ -137,6 +137,10 @@ describe("CAD kaynaklı parça listesi", () => {
     expect(result.find(l=>l.key==="halka_250")?.qty).toBe(4);
     expect(result.find(l=>l.key==="ring_pin_2mm")?.qty).toBe(4);
   });
+  it("boş vagon üç fiş, priz kapağı ve priz sigortası alır", () => {
+    const result=billOf(counts([]),{"bos-250":1}), qty=(key:string)=>result.find(l=>l.key===key)?.qty;
+    expect([qty("bus_conn"),qty("outlet_fuse"),qty("klasik/oyun_priz_kapak")]).toEqual([3,1,1]);
+  });
   it("boş hatta satın alma veya kütle eklemez", () => {
     const result=billOf(counts([]),{}); expect(result).toHaveLength(0); expect(filament(result).grams).toBe(0);
   });

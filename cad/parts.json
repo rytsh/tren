@@ -2369,7 +2369,7 @@
     {
       "id": "bus_conn",
       "name_tr": "TrenBus 4 pinli kutuplu konnektör (JST-XH 4P sınıfı, VARSAYIM)",
-      "spec": "Gövde/depo alın duvarlarındaki yuvalara (her uçta 1); pin sırası BAT+, CAN-H, CAN-L, GND",
+      "spec": "Boş 250'de üçüncüsü aksesuar prizi. Gövde/depo alın duvarlarındaki yuvalara (her uçta 1); pin sırası BAT+, CAN-H, CAN-L, GND",
       "qty_by_model": {
         "yolcu-250": 2,
         "enerji-250": 2,
@@ -2377,7 +2377,7 @@
         "sarj-250": 2,
         "ses-250": 2,
         "gozlem-250": 2,
-        "bos-250": 2,
+        "bos-250": 3,
         "sise-250": 2,
         "damper-250": 2,
         "ikram-250": 2,
@@ -2428,6 +2428,14 @@
         "ikram-250": 1,
         "telefon-250": 1,
         "tender-160": 1
+      }
+    },
+    {
+      "id": "outlet_fuse",
+      "name_tr": "0,5 A kendini sıfırlayan sigorta (PTC, en az 16 V)",
+      "spec": "Priz kolunun BAT+ damarına, tabandaki cebe. Isıyla daralan makaronla yalıt",
+      "qty_by_model": {
+        "bos-250": 1
       }
     },
     {

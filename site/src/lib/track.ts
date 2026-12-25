@@ -269,6 +269,8 @@ const oval = (straights: number): PieceKind[] => {
   return [...run, ...half, ...run, ...half];
 };
 
+const lap = (...parts: string[]): PieceKind[] => parts.flatMap(decode);
+
 export const PRESETS: { id: string; name: string; note: string; kinds: PieceKind[] }[] = [
   { id: "circle", name: "Daire", note: "24 viraj, Ø1,5 m. En küçük kapalı hat.", kinds: Array(24).fill("curveLeft") },
   {
@@ -307,6 +309,18 @@ export const PRESETS: { id: string; name: string; note: string; kinds: PieceKind
       return k;
     })(),
   },
+  { id: "wave", name: "Dalgalı oval", note: "Uzun kenarları S çizen oval, 3,8 × 1,9 m.", kinds: lap("TSRRLLLLRRSSLLLLLLLLLLLL", "SSRRLLLLRRSSLLLLLLLLLLLL") },
+  { id: "square", name: "Yuvarlak kare", note: "Dört eş kenar, 2,1 × 2,1 m. Ortası oyun alanı kalır.", kinds: lap("STSLLLLLL", ...Array(3).fill("SSSLLLLLL")) },
+  { id: "bone", name: "Kemik", note: "İki ucu geniş, ortası dar uzun tur. 4,4 × 1,5 m.", kinds: lap("STSSRRR" + "L".repeat(18) + "RRR", "SSSSRRR" + "L".repeat(18) + "RRR") },
+  { id: "trefoil", name: "Üç yaprak", note: "Üç büyük kol, arada ters virajlar. 3,1 × 3,3 m.", kinds: lap("T" + "L".repeat(12) + "SRRRR", ...Array(2).fill("S" + "L".repeat(12) + "SRRRR")) },
+  { id: "clover", name: "Dört yapraklı yonca", note: "Dört yuvarlak kol, 4 × 4 m. Yaprakların içine ev veya ağaç koy.", kinds: lap("T" + "L".repeat(10) + "SRRRR", ...Array(3).fill("S" + "L".repeat(10) + "SRRRR")) },
+  { id: "star", name: "Altı kollu yıldız", note: "84 parça, 16,5 m. Bahçe için en kıvrımlı tur, 4,7 × 5,2 m.", kinds: lap("TLLLLLLLLSRRRR", ...Array(5).fill("SLLLLLLLLSRRRR")) },
+];
+
+/** Makaslı hazır hatlar, adres biçiminde (layout.ts · readLayout). */
+export const YARDS: { id: string; name: string; note: string; text: string }[] = [
+  { id: "balloon", name: "İki ucu halkalı", note: "Tren uçtaki halkada döner, aynı yoldan geri gelir. Halkadan çıkarken makası çevir. 5,2 × 2,2 m. 6 kısa viraj ölçüye göre basılır.", text: "0,0,0:STSSARRR13.91LLLLLLLLLLLLLLLLLLLL12.67RRR13.77_0,0,180:ARRR13.91LLLLLLLLLLLLLLLLLLLL12.67RRR13.77" },
+  { id: "passing", name: "Karşılaşma yolu", note: "Ovalin dışında ikinci yol. Bir tren beklerken öbürü geçer. 3,9 × 1,7 m, bir ara ray ölçüye göre basılır.", text: "2200,0,180:A_2200,0,0:SLLLLLLLLLLLLSSSSSTSSSSSSLLLLLLLLLLLLSBSSSSSS_575,-100.48,-30:LLSTS100LL" },
 ];
 
 export function encode(kinds: PieceKind[]): string {

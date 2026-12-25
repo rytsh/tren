@@ -31,6 +31,9 @@ export function jumper(carX: number) {
   return { group: kit.root, dispose: () => kit.dispose() };
 }
 
+/** Tutucudan inip tabandaki kapalı kanalda ilerleyen damar; `s` ön (1) veya arka (-1) uç. */
+const ductEnd = (s: number, d: number): Point[] => [[s * 107.4, s * d * 1.3, socketZ], [s * 105.4, d, socketZ - 2], [s * 105.4, d, deck + 5], [s * 103, d, deck + 1.7], [s * 92, d, deck + 1.7], [s * 80, d - 13, deck + 1.7]];
+
 export function harness(assembly: string): Harness {
   const kit = upright(new Kit()), port = upright(new Kit());
   const parts: Part[] = [];
@@ -105,7 +108,7 @@ export function harness(assembly: string): Harness {
 
   if (assembly === 'damper250') {
     // Kulübedeki kartlar 90° dönük: yerel x araç enine, yerel y arkaya bakar.
-    const hut = new Kit(), cx = -78, hole = param('car_bus_x');
+    const hut = new Kit(), cx = -78;
     hut.root.position.set(cx, 0, 0); hut.root.rotation.z = Math.PI / 2; kit.root.add(hut.root);
     const out = ([x, y, z]: Point): Point => [cx - y, x, z];
     const board = hut.r2([0, 0, deck + 9]), cpu = hut.devkit([-16, 0, deck + 30.5]), reg = hut.buck([20, -4, deck + 30.5]);
@@ -117,8 +120,8 @@ export function harness(assembly: string): Harness {
       hut.wire([a, [a[0], 0, deck + 23], [26 + i * 1.5, 13, deck + 29], [b[0] + 1, b[1] + 3, deck + 37], b], color, .55));
     colours.forEach((color, i) => {
       const d = (i - 1.5) * 1.3, a = out(board.j1[i]), b = out(board.j2[i]);
-      kit.wire([[108, d * 1.8, socketZ], [101, d, 41], [100, d, 37], [hole, d, 32], [hole, d, 25], [98, d, 18], [88, 36, 20 + d], [-88, 36, 20 + d], [-98, d, 18], [-hole, d, 25], [-hole, d, 34], [-101, 3 + d * .6, deck + 14], [-97, 12 + d, deck + 20], [b[0], b[1], b[2] + 4], b], color, .6);
-      kit.wire([[-108, -d * 1.8, socketZ], [-102, -3 - d * .6, deck + 16], [-97, -12 - d, deck + 21], [a[0], a[1], a[2] + 4], a], color, .6);
+      kit.wire([...ductEnd(1, d), [-58, d - 13, deck + 1.7], [-68, d - 17, deck + 3.5], [-76 + d, -27, deck + 5], [-76 + d, -36, deck + 8], [-76 + d, -36.5, deck + 17], [a[0], a[1] - 3, a[2] + 5], a], color, .6);
+      kit.wire([[-107.4, -d * 1.3, socketZ], [-102, 3 + d * .6, deck + 16], [-97, 12 + d, deck + 21], [b[0], b[1], b[2] + 4], b], color, .6);
     });
     const blue = kit.mat(0x2f6fb5), shaft = deck + 55 - 25.65, y = -param('sv_shaft_off');
     kit.box(kit.root, [84.75, y, shaft], [22.5, 22.8, 12.2], blue); kit.box(kit.root, [78.85, y, shaft], [2.5, 32.4, 12.2], blue); kit.cyl(kit.root, [71.6, 0, shaft], 2.4, 4, kit.metal(0xd9a93a), 'x');
@@ -136,19 +139,26 @@ export function harness(assembly: string): Harness {
     return { ...base, dispose: () => { base.dispose(); hut.dispose(); } };
   }
   if (/^(bos|sise|ikram|telefon)/.test(assembly)) {
-    const hole = param('car_bus_x');
+    const open = assembly === 'bos250';
     colours.forEach((color, i) => {
       const d = (i - 1.5) * 1.3;
-      kit.wire([[108, d * 1.8, socketZ], [101, d, 41], [100, d, 37], [hole, d, 32], [hole, d, 25], [98, d, 18], [88, 36, 20 + d], [-88, 36, 20 + d], [-98, d, 18], [-hole, d, 25], [-hole, d, 32], [-100, d, 37], [-101, d, 41], [-108, d * 1.8, socketZ]], color, .6);
+      kit.wire([...ductEnd(1, d), ...ductEnd(-1, d).reverse()], color, .6);
+      // Prize giden kol, ana hattan yumuşak bir dönüşle ayrılır.
+      if (open) kit.wire([[91, d, deck + 1.7], [90 + d, 8, deck + 1.7], [92 + d, 19, deck + 1.7], [99, 22 + d, deck + 1.7], [104, 22.1 + d * .5, deck + 2.5], [107.3 + d * 1.4, 22.1, deck + 5], [107.3 + d * 1.4, 22.1, deck + 9]], color, .5);
     });
-    return done(at, 'Bu vagonda elektronik yok. Dört damar platformun altından geçip arkadaki araca devam eder.');
+    if (!open) return done(at, 'Bu vagonda elektronik yok. Dört damar tabanın altındaki kapalı kanaldan geçip arkadaki araca devam eder.');
+    kit.box(kit.root, [90, 13, deck + 1.8], [3.4, 5, 2.4], kit.mat(0xe0a526));
+    colours.forEach((c, i) => port.box(port.root, [107.3 + (i - 1.5) * 2.5, 22.1, deck + 11], [.7, .7, 6], port.metal(0xd9a93a)));
+    part('Aksesuar prizi', 'Işık veya motor eklemek istersen fişini buraya tak. Kablo kesilmez. Kullanmıyorsan kapağını kapat.', [107.3, 22.1, deck + 16], 34);
+    part('Priz sigortası', 'BAT+ damarında 0,5 A sigorta. Prizdeki bir kısa devre bütün treni kapatmaz.', [90, 13, deck + 3], 30);
+    return done(at, 'Dört damar tabanın altındaki kapalı kanaldan geçer. Bir kol yukarı bakan prize çıkar.');
   }
   if (radar) {
-    const hole = param('car_bus_x'), z = deck + 6, board = kit.r2([-78, -14, z]), cpu = kit.devkit([-78, 22, z]), reg = kit.buck([32, 22, deck + 2]);
+    const z = deck + 6, board = kit.r2([-78, -14, z]), cpu = kit.devkit([-78, 22, z]), reg = kit.buck([32, 22, deck + 2]);
     kit.box(kit.root, [-78, 22, deck + 3], [24, 14, 6], kit.mat(0xcdb884));
     colours.forEach((color, i) => {
       const d = (i - 1.5) * 1.3;
-      kit.wire([[108, d * 1.8, socketZ], [101, d, 41], [100, d, 37], [hole, d, 32], [hole, d, 25], [98, d, 18], [88, 36, 20 + d], [-30, 36, 20 + d], [-34, 20, 24 + d], [-36, -10 + d, 34], [-40, -14 + d, 52], [board.j2[i][0] + 4, board.j2[i][1], z + 17], board.j2[i]], color, .6);
+      kit.wire([...ductEnd(1, d).slice(0, 4), [98.5, d - 3, deck + 1.7], [94, d - 14, deck + 1.7], [86, d - 16, deck + 1.7], [-37, d - 16, deck + 1.7], [-42.5, d - 16, deck + 4], [-43.5, d - 15, z + 13], [board.j2[i][0] + 3, board.j2[i][1], z + 17], board.j2[i]], color, .6);
       kit.wire([[-108, -d * 1.8, socketZ], [-112, -d, socketZ + 8], [board.j1[i][0] - 2, board.j1[i][1], z + 18], board.j1[i]], color, .6);
     });
     const servo = [50 + param('sv_shaft_off'), 0, 0] as Point, blue = kit.mat(0x2f6fb5);

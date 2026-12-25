@@ -93,7 +93,7 @@
       84.0,
       64.0
     ],
-    "volume": 111899.4
+    "volume": 111884.2
   },
   "oyun_damper_cati": {
     "size": [
@@ -155,9 +155,17 @@
     "size": [
       232.0,
       84.0,
-      8.0
+      16.0
     ],
-    "volume": 105573.8
+    "volume": 100887.2
+  },
+  "oyun_priz_kapak": {
+    "size": [
+      16.4,
+      11.4,
+      7.9
+    ],
+    "volume": 812.4
   },
   "oyun_sise": {
     "size": [
@@ -165,7 +173,7 @@
       84.0,
       78.0
     ],
-    "volume": 233357.7
+    "volume": 227962.9
   },
   "oyun_sise_ince_53": {
     "size": [
@@ -189,7 +197,7 @@
       84.0,
       30.0
     ],
-    "volume": 320497.6
+    "volume": 315239.0
   },
   "oyun_tepsi": {
     "size": [
@@ -197,7 +205,23 @@
       84.0,
       16.0
     ],
-    "volume": 133470.0
+    "volume": 128075.3
+  },
+  "radar_kablo_arka": {
+    "size": [
+      58.4,
+      20.0,
+      7.0
+    ],
+    "volume": 3504.0
+  },
+  "radar_kablo_on": {
+    "size": [
+      19.6,
+      33.0,
+      7.0
+    ],
+    "volume": 1714.4
   },
   "radar_sensor_canak": {
     "size": [
@@ -213,7 +237,7 @@
       76.0,
       34.4
     ],
-    "volume": 33881.6
+    "volume": 33159.8
   },
   "radar_servo_tabla": {
     "size": [
