@@ -1,0 +1,31 @@
+import { test,expect } from '@playwright/test';
+
+test('telefon paneli: modüller, kilit, hareket ve duruş',async({page})=>{
+  await page.setViewportSize({width:390,height:900});
+  const unexpected:string[]=[];
+  page.on('request',req=>{if(req.url().includes('192.168.')||req.url().endsWith('/cmd'))unexpected.push(req.url());});
+  await page.goto('/#/kumanda');
+  const panel=page.frameLocator('iframe');
+  await expect(panel.locator('#fleet')).toContainText('7.62 V');
+  await expect(panel.locator('#run')).toBeDisabled();
+  await panel.getByText('Kilidi aç').click();
+  await panel.getByText('Vagon ışığı').click();
+  await expect(panel.locator('#fleet')).toContainText('ışık · açık');
+  await panel.getByText('Buhar',{exact:true}).click();
+  await expect(panel.locator('#steam')).toHaveClass(/on/);
+  await expect(panel.locator('#radar circle').first()).toBeVisible();
+  await panel.getByText('Sola dök',{exact:true}).click();
+  await expect(panel.locator('#fleet')).toContainText('sola döküyor');
+  await panel.getByText('Düzelt',{exact:true}).click();
+  await expect(panel.locator('#fleet')).toContainText('Damper · düz');
+  await panel.getByText('Kamera',{exact:true}).click();
+  await expect(panel.locator('img')).toHaveAttribute('src',/car-gozlem.svg/);
+  await panel.getByText('Kamera',{exact:true}).click();
+  await panel.getByText('Yeşil',{exact:true}).click();
+  await panel.locator('#run').hover();await page.mouse.down();
+  await expect(panel.locator('#state')).toContainText('20%');
+  await page.mouse.up();await expect(panel.locator('#state')).not.toContainText('20%');
+  await panel.locator('#stop').click();
+  await expect(panel.locator('#run')).toBeDisabled();
+  expect(unexpected).toEqual([]);
+});

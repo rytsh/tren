@@ -1,0 +1,210 @@
+{
+  "saha_merkezi": {
+    "size": [
+      110.0,
+      74.0,
+      7.5
+    ],
+    "volume": 24517.3
+  },
+  "trenbus_kart_ayak": {
+    "size": [
+      70.0,
+      48.0,
+      8.4
+    ],
+    "volume": 6461.0
+  },
+  "lok_ana_kart": {
+    "size": [
+      54.0,
+      64.0,
+      6.1
+    ],
+    "volume": 9010.6
+  },
+  "sinyal_ayak": {
+    "size": [
+      38.0,
+      28.0,
+      16.0
+    ],
+    "volume": 4991.8
+  },
+  "sinyal_kafa": {
+    "size": [
+      19.0,
+      40.0,
+      7.0
+    ],
+    "volume": 3145.1
+  },
+  "bariyer_kol": {
+    "size": [
+      136.0,
+      10.0,
+      3.6
+    ],
+    "volume": 4256.1
+  },
+  "servo_sehpa": {
+    "size": [
+      61.0,
+      27.0,
+      28.0
+    ],
+    "volume": 11953.4
+  },
+  "gecit_orta": {
+    "size": [
+      84.0,
+      34.0,
+      7.5
+    ],
+    "volume": 21420.0
+  },
+  "gecit_rampa": {
+    "size": [
+      81.0,
+      84.0,
+      12.5
+    ],
+    "volume": 43932.0
+  },
+  "kopru_kafes": {
+    "size": [
+      200.0,
+      54.0,
+      5.0
+    ],
+    "volume": 30182.1
+  },
+  "kopru_taban": {
+    "size": [
+      200.0,
+      146.0,
+      10.0
+    ],
+    "volume": 155600.0
+  },
+  "depo_portal": {
+    "size": [
+      182.0,
+      208.0,
+      6.0
+    ],
+    "volume": 62508.0
+  },
+  "depo_yan": {
+    "size": [
+      200.0,
+      178.0,
+      4.0
+    ],
+    "volume": 120597.8
+  },
+  "depo_cati": {
+    "size": [
+      225.0,
+      105.0,
+      4.8
+    ],
+    "volume": 76167.0
+  },
+  "makas_sol_on": {
+    "size": [
+      214.0,
+      169.43,
+      16.0
+    ],
+    "volume": 105145.8
+  },
+  "makas_sol_arka": {
+    "size": [
+      206.9,
+      161.94,
+      13.0
+    ],
+    "volume": 139304.2
+  },
+  "makas_sol_dil_duz": {
+    "size": [
+      130.0,
+      15.5,
+      7.8
+    ],
+    "volume": 4613.6
+  },
+  "makas_sol_dil_yay": {
+    "size": [
+      130.0,
+      20.12,
+      7.8
+    ],
+    "volume": 4592.1
+  },
+  "makas_sol_cubuk": {
+    "size": [
+      18.5,
+      123.5,
+      7.7
+    ],
+    "volume": 4129.8
+  },
+  "makas_sol_kutu": {
+    "size": [
+      56.0,
+      46.0,
+      40.0
+    ],
+    "volume": 20509.3
+  },
+  "makas_sag_on": {
+    "size": [
+      214.0,
+      169.43,
+      16.0
+    ],
+    "volume": 105145.8
+  },
+  "makas_sag_arka": {
+    "size": [
+      206.9,
+      161.94,
+      13.0
+    ],
+    "volume": 139383.6
+  },
+  "makas_sag_dil_duz": {
+    "size": [
+      130.0,
+      15.5,
+      7.8
+    ],
+    "volume": 4613.6
+  },
+  "makas_sag_dil_yay": {
+    "size": [
+      130.0,
+      20.12,
+      7.8
+    ],
+    "volume": 4592.1
+  },
+  "makas_sag_cubuk": {
+    "size": [
+      18.5,
+      123.5,
+      7.7
+    ],
+    "volume": 4129.8
+  },
+  "makas_sag_kutu": {
+    "size": [
+      56.0,
+      46.0,
+      40.0
+    ],
+    "volume": 20509.3
+  }
+}

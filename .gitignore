@@ -1,2 +1,17 @@
+# Python
 __pycache__/
+.venv/
+
+# PlatformIO ve gerçek ağ parolası
+firmware/.pio/
+firmware/include/secrets.h
+
+# Yedek ve geçici dosyalar
+*.bak
+*.tmp.mjs
+*.log
+.env
+.DS_Store
+
+# Tasarım aracının çalışma çıktıları
 .impeccable/review/

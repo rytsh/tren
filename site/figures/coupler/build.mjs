@@ -134,7 +134,7 @@ function carEnd(σ) {
     box(`beam${tag}.top`, [bx0, -NOTCH, NOTCH_TOP], [bx1, NOTCH, BEAM.z1], { className: "rt-red" }, { r: 0.3, steps: 2 });
   } else box(`beam${tag}`, [bx0, -45, BEAM.z0], [bx1, 45, BEAM.z1], { className: "rt-red" }, { r: 0.5, bevel: 0.3 });
   for (const y of [-BUF.y, BUF.y]) {
-    const F = alongX([face, y, BUF.z], -σ);
+    const F = alongX([face, y, BUF.z], σ);
     disc(`buffer${tag}.stock`, F, 0, BUF.len - BUF.headT, BUF.stock, {}, {});
     disc(`buffer${tag}.head`, F, BUF.len - BUF.headT, BUF.len, BUF.head, {}, { bevel: 0.3 });
   }
@@ -160,6 +160,8 @@ function carEnd(σ) {
   // bogie under the end (one axle shown) with its wheel on the near side
   const wx = pivot - σ * 13;
   box(`bogie${tag}`, [Math.min(wx - 26, wx + 26), 13, Z(-9)], [Math.max(wx - 26, wx + 26), 19, Z(11)], {}, { r: 2, bevel: 0.4, wrap });
+  disc(`axle${tag}`, alongY([wx,19,AXLE]), 0, WHEEL.back-19, 2, {tone:'hi'});
+  box(`pivot${tag}`, [wx-6,13,Z(11)], [wx+6,19,DECK.z0], {}, {r:1,wrap});
   const flange = [[WHEEL.back, WHEEL.flange - 0.7], [WHEEL.back + 0.5, WHEEL.flange], [WHEEL.back + 1.2, WHEEL.flange], [WHEEL.back + 1.8, WHEEL.r + 0.3]];
   const tread = [[WHEEL.back + 1.8, WHEEL.r], [WHEEL.back + WHEEL.width, WHEEL.r - 0.3]];
   const F = alongY([wx, 0, AXLE], 1);
@@ -170,15 +172,20 @@ function carEnd(σ) {
 
   if (σ > 0) {
     // ring hinge: two ears down from the deck, the pin across them
-    for (const s of [-1, 1]) box(`ear${tag}`, [face - EAR.in, s > 0 ? EAR.yi : -EAR.yo, EAR.z0], [face - EAR.out, s > 0 ? EAR.yo : -EAR.yi, DECK.z0 + 0.5], {}, { r: 0.3, steps: 2, bevel: 0.2 });
-    disc(`ringPin${tag}`, alongY([face + RING.pinU, -EAR.yo - 0.8, Z(RING.pinZ)], 1), 0, 2 * EAR.yo + 1.6, 1, { tone: "hi" });
+    for (const s of [-1, 1]) {
+      box(`ear${tag}`, [face - EAR.in, s > 0 ? EAR.yi : -EAR.yo, EAR.z0], [face - BEAM.t, s > 0 ? EAR.yo : -EAR.yi, DECK.z0], {}, { r: 0.3, steps: 2, bevel: 0.2 });
+      // Only the exposed lengths of the hinge pin are visible between the lugs.
+      const axis = alongY([face + RING.pinU,0,Z(RING.pinZ)],s);
+      disc(`ringPin${tag}`,axis,EAR.yo,EAR.yo+.8,1,{tone:'hi'});
+      disc(`ringPin${tag}`,axis,RING.tongue,EAR.yi,1,{tone:'hi'});
+    }
   } else {
     // hook: side profile extruded across, screwed up into the boss under the deck
     const F = G.frameOf([face, -HOOK.w / 2, AXLE], [0, 1, 0], [-1, 0, 0], [0, 0, 1]);
     const hookShape = R.solid(A.prism(F, HOOK_PROFILE, 0, HOOK.w, { name: "hook" }));
     put("hook", [face - 10, 0, Z(11)], S(rtPrism(F, HOOK_PROFILE, 0, HOOK.w, P), { tone: "hi", lit: true, className: "cs-brass" }) +
       Ln(k.segment([face - HOOK.toothU, HOOK.w / 2, Z(HOOK.z)], [face - HOOK.toothU, HOOK.w / 2, Z(HOOK.z + HOOK.toothH)], P), { tone: "lo" }), [hookShape], 0.1);
-    disc(`hookBoss${tag}`, alongZ([face + HOOK.screwIn, 0, 0]), Z(15), DECK.z0 + 0.5, 3.5, {}, { bevel: 0.3 });
+    disc(`hookBoss${tag}`, alongZ([face + HOOK.screwIn, 0, 0]), Z(15), DECK.z0, 3.5, {}, { bevel: 0.3 });
   }
 }
 carEnd(1);
@@ -187,17 +194,21 @@ carEnd(-1);
 // ── the left car's drop ring: drawn live (it rides up the hook's ramp and drops behind the tooth) ──
 const RING_PIECES = [
   { poly: [[-RING.tail, -RING.tongue], [RING.neck, -RING.tongue], [RING.neck, RING.tongue], [-RING.tail, RING.tongue]], s0: -RING.t, s1: 0 },
-  { poly: [[-RING.tail, -RING.tongue], [-4.5, -RING.tongue], [-4.5, RING.tongue], [-RING.tail, RING.tongue]], s0: -RING.t, s1: RING.blockH - RING.t },
+  { poly: [[-RING.tail, -RING.tongue], [-4.5, -RING.tongue], [-4.5, RING.tongue], [-RING.tail, RING.tongue]], s0: 0, s1: RING.blockH - RING.t },
   { poly: [[RING.neck, -RING.ro], [RING.neck + 3, -RING.ro], [RING.neck + 3, RING.ro], [RING.neck, RING.ro]], s0: -RING.t, s1: 0 },
   ...[-1, 1].map((s) => ({ poly: [[RING.neck + 3, s * RING.yi], [RING.inner + RING.bar - RING.ch, s * RING.yi], [RING.inner + RING.bar - RING.ch, s * RING.ro], [RING.neck + 3, s * RING.ro]], s0: -RING.t, s1: 0 })),
-  { poly: [[RING.inner, -RING.yi], [RING.inner + RING.bar, -(RING.ro - RING.ch)], [RING.inner + RING.bar, RING.ro - RING.ch], [RING.inner, RING.yi], [RING.inner + RING.bar - RING.ch, RING.ro], [RING.inner + RING.bar - RING.ch, -RING.ro]].filter((_, i) => i !== 4 && i !== 5).concat([]), s0: -RING.t, s1: 0 },
+  // Split the crossbar at the sides of the hook so it can occlude the far end only.
+  { poly: [[28,-4],[31,-4],[31,4],[28,4]], s0:-RING.t,s1:0 },
+  ...[-1,1].map(s=>({poly:[[28,4*s],[31,4*s],[31,14*s],[28,18*s],[27,18*s],[28,15*s]],s0:-RING.t,s1:0})),
 ];
-// the cross bar with its chamfered corners as one convex outline
-RING_PIECES[RING_PIECES.length - 1].poly = [[RING.inner, -RING.yi], [RING.inner + RING.bar - RING.ch, -RING.ro], [RING.inner + RING.bar - RING.ch + 1, -RING.ro], [RING.inner + RING.bar, -(RING.ro - RING.ch)], [RING.inner + RING.bar, RING.ro - RING.ch], [RING.inner + RING.bar - RING.ch + 1, RING.ro], [RING.inner + RING.bar - RING.ch, RING.ro], [RING.inner, RING.yi]];
 const ringPin = [LEFT.beam + RING.pinU, 0, Z(RING.pinZ)];
 const ringFrame = (φ) => ({ o: ringPin, a: [-Math.sin(φ), 0, Math.cos(φ)], u: [Math.cos(φ), 0, Math.sin(φ)], v: [0, 1, 0] });
 const ringShapes = RING_PIECES.map((p, i) => R.solid(A.prism(G.frameOf(ringPin, [0, 0, 1], [1, 0, 0], [0, 1, 0]), p.poly.map(([u, y]) => [u - RING.pinU, y]), p.s0, p.s1, { name: `ring${i}` })));
-R.put({ name: "ring", at: [LEFT.beam + 14, 0, Z(12.5)], bias: 0.2, svg: `<g data-part="ring"></g>`, shapes: ringShapes, piece: "left", move: [0, 0, 0] });
+ringShapes.forEach((shape,i) => {
+  const poly = RING_PIECES[i].poly;
+  const mean = axis => poly.reduce((sum,p)=>sum+p[axis],0)/poly.length;
+  R.put({name:`ring${i}`, at:[LEFT.beam+mean(0),mean(1),Z(12.5)], svg:`<g data-part="ring${i}"></g>`, shapes:[shape],piece:'left',move:[0,0,0]});
+});
 A.settle(R, P);
 R.items.sort((a, b) => a.key - b.key);
 const items = R.items.map((item) => `<g class="it" data-name="${item.name}"${item.piece === "right" ? " data-right" : ""}>${item.svg}</g>`).join("");
@@ -206,7 +217,7 @@ const DATA = { P, DMAX, DMIN, RING, HOOK, pieces: RING_PIECES.map((p) => ({ poly
 const svg = k.figureSvg({
   width: W,
   height: H,
-  label: "İki 250 vagonun birbirine bakan uçları. Soldaki vagonun arka kirişinin altında menteşeli bir halka, sağdakinin ön kirişinin altında kısa bir kanca var. Sağdaki vagon itilince halka kancanın rampasına biner ve dişin arkasına düşer; sonra iki alın duvarındaki 4 pinli yuvalara ara kablo takılır ve hat açılır. Ayırmak için halka kaldırılır.",
+  label: "İki vagonun kanca ve halkası kilitlenir. Enerji kesikken ara kablo elle takılır. Ayırırken enerji kesilir, fişler çıkarılır, sonra halka kaldırılır.",
   body: [`<defs>${defs.join("")}</defs>`, track, `<g data-part="items">${items}</g>`, `<g data-part="jumper"></g>`],
 });
 
@@ -220,7 +231,7 @@ const sr = document.querySelector("[data-status]");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const part = (name) => svg.querySelector('[data-part="' + name + '"]');
 const moving = [...svg.querySelectorAll('[data-part="items"] > [data-right]')];
-const ringEl = part("ring"), jumper = part("jumper");
+const ringEls = D.pieces.map((_,i)=>part('ring'+i)), jumper = part("jumper");
 const spokes = D.wheels.map((w) => ({ el: part(w.part), x: w.x, moving: w.moving }));
 const fmt = (v, d = 1) => v.toFixed(d).replace(".", ",");
 // gap: how far the right car is from coupled (0 = ring bar against the tooth back, negative = pushed onto the collar)
@@ -253,24 +264,30 @@ function rampAngle(g) {
 const hold = () => Math.asin((H.z + H.toothH + 0.6 - (pinZ - 3)) / (barU - pinU)); // over the tooth
 function phase() {
   if (lift > 0.5) return "halka kalkık";
-  if (coupled && plug > 0.98) return "bağlı · hat açık";
-  if (coupled) return "bağlı";
+  if (coupled && plug > 0.98) return "fişler takılı · enerjisiz";
+  if (coupled && plug > 0.01) return liftTarget ? "fişleri çıkar" : "kabloyu tak";
+  if (coupled) return "halka kilitli";
   if (gap < 12) return "halka rampada";
   return "ayrık";
 }
 function ringSvg(φ) {
   const F = { o: D.pin, a: [-Math.sin(φ), 0, Math.cos(φ)], u: [Math.cos(φ), 0, Math.sin(φ)], v: [0, 1, 0] };
-  return D.pieces.map((p) => solidSvg(rtPrism(F, p.poly, p.s0, p.s1, P), { tone: "hi", lit: true })).join("");
+  D.pieces.forEach((p,i) => ringEls[i].innerHTML=solidSvg(rtPrism(F,p.poly,p.s0,p.s1,P),{tone:'hi',lit:true}));
 }
 function jumperSvg() {
   if (plug < 0.01) return "";
-  const xL = D.plugL - 3, xR = D.plugR + 3 + gap, z = D.SOCK.z, sag = 14 + 6 * (1 - plug);
-  const pts = [];
-  for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push([xL + (xR - xL) * t, 3, z - sag * Math.sin(Math.PI * t)]); }
-  const line = '<path class="vb-jumper" d="' + pathOf(pts.map((p) => iso(p, P))) + '" style="opacity:' + plug.toFixed(2) + '"/>';
-  const plugs = solidSvg(slabOf({ x: D.plugL - 6, y: -6, w: 6, d: 12, r: 1 }, z - 3.5, 7, P, 2, 0.3), { tone: "hi" }) +
-    solidSvg(slabOf({ x: D.plugR + gap, y: -6, w: 6, d: 12, r: 1 }, z - 3.5, 7, P, 2, 0.3), { tone: "hi" });
-  return '<g style="opacity:' + plug.toFixed(2) + '">' + plugs + line + '</g>';
+  const pull = 7*(1-plug), xL = D.plugL + pull + 6, xR = D.plugR + gap - pull - 6, z = D.SOCK.z;
+  const line = ['#c23a2d','#dc9a16','#3685ba','#53545b'].map((color,j) => {
+    const pts = [];
+    for (let i=0;i<=32;i++) {
+      const t=i/32, loop=Math.sin(Math.PI*t)**2;
+      pts.push(iso([xL+(xR-xL)*t, (j-1.5)*2.5+loop*6, z+loop*(14+pull)], P));
+    }
+    return '<path class="vb-jumper" d="'+pathOf(pts)+'" style="stroke:'+color+'"/>';
+  }).join('');
+  const end = x => solidSvg(slabOf({x,y:-6,w:6,d:12,r:1},z-3,6,P,2,.3),{tone:'hi'}) +
+    solidSvg(slabOf({x:x+.7,y:-1.4,w:4.6,d:2.8,r:.3},z+3,1,P,2,.2),{tone:'hi'});
+  return '<g style="opacity:'+plug.toFixed(2)+'">'+end(xL-6)+line+end(xR)+'</g>';
 }
 function ringAngle() {
   const ramp = rampAngle(gap);
@@ -280,12 +297,12 @@ function ringAngle() {
 function draw() {
   const t = translateAlong(P, [gap, 0, 0]);
   for (const el of moving) el.setAttribute("transform", t);
-  ringEl.innerHTML = ringSvg(ringAngle());
+  ringSvg(ringAngle());
   jumper.innerHTML = jumperSvg();
-  for (const s of spokes) s.el.innerHTML = lineSvg(rtSpokes([s.x, 0, D.AXLE], D.OUT, 6, D.WR - 3.6, 6, (s.moving ? -gap : 0) / D.WR, P), { tone: "lo" });
-  part("sock-L").setAttribute("data-on", plug > 0.98 ? "" : null);
+  for (const s of spokes) s.el.innerHTML = lineSvg(rtSpokes([s.x, 0, D.AXLE], D.OUT, 6, D.WR - 3.6, 10, (s.moving ? -gap : 0) / D.WR, P), { tone: "lo" });
+  part("sock-L").toggleAttribute("data-on", plug > 0.98);
   const ph = phase();
-  const text = fmt(Math.max(0, gap)) + " mm · " + ph + (plug > 0.98 ? " · BAT+ CAN-H CAN-L GND" : "");
+  const text = fmt(D.rightBeam-D.leftBeam+gap) + " mm · " + ph;
   if (readout.textContent !== text) readout.textContent = text;
   if (ph !== said) { said = ph; stage.setAttribute("aria-valuetext", ph); if (sr && document.activeElement === stage) sr.textContent = ph; }
   stage.setAttribute("aria-valuenow", Math.round(D.DMAX - Math.max(0, gap)));
@@ -297,13 +314,13 @@ function step(dt) {
     const cycle = since % 11;
     target = cycle < 3.4 ? D.DMIN : cycle < 7.6 ? 0 : D.DMAX;
     liftTarget = cycle > 7.2 && cycle < 9.4 ? 1 : 0;
-    const wantPlug = cycle > 4.4 && cycle < 7.0 ? 1 : 0;
+    const wantPlug = coupled && cycle > 4.4 && cycle < 6.3 ? 1 : 0;
     plug += (wantPlug - plug) * (1 - Math.exp(-dt / 0.22));
   } else {
-    const wantPlug = coupled && lift < 0.1 ? 1 : 0;
+    const wantPlug = coupled && !liftTarget && lift < 0.1 ? 1 : 0;
     plug += (wantPlug - plug) * (1 - Math.exp(-dt / 0.25));
   }
-  lift += (liftTarget - lift) * (1 - Math.exp(-dt / 0.2));
+  lift += ((plug < 0.01 ? liftTarget : 0) - lift) * (1 - Math.exp(-dt / 0.2));
   // coupled: the ring sits behind the tooth and the car can't be pulled away until the ring is lifted
   let want = target;
   if (coupled && lift < 0.5) want = Math.min(want, 0);
@@ -357,7 +374,7 @@ draw();
 `;
 
 const style = `<style>
-.vb-jumper{fill:none;stroke:var(--vb-cable);stroke-width:2.2px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.vb-jumper{fill:none;stroke-width:1.35;stroke-linecap:round}
 .iso{--vb-cable:#e9b824}.iso[data-theme="light"]{--vb-cable:#b07c10}
 [data-part="sock-L"][data-on] circle{fill:var(--vb-cable);opacity:1}
 </style>`;
@@ -367,12 +384,12 @@ const body =
   k.plateHtml({
     fig: "Şekil 4",
     title: "Vagon bağlantısı · kanca, halka + ara kablo",
-    hint: "Sürükle ya da ← → : vagonu yaklaştır",
-    readout: `${DMAX},0 mm · ayrık`,
+    hint: "Kiriş aralığı · ← →",
+    readout: `${GAP+DMAX},0 mm · ayrık`,
     keys: [
       { mark: "lit", label: "Önde kanca (kirişten 22 mm), arkada Ø2 pimde dönen düşen halka (iç 30 mm)" },
       { mark: "raised", label: "Halka rampaya biner, 4 mm dişin arkasına düşer; ayırmak için elle kaldırılır" },
-      { mark: "edge", label: "Alın duvarında 4 pinli TrenBus yuvası; ara kablo BAT+, CAN-H, CAN-L, GND taşır" },
+      { mark: "edge", label: "Enerjiyi kes. Bağlarken önce halkayı kilitle, ayırırken önce fişleri çıkar. Dört damar görünürlük için ayrıldı; gerçek kabloda CAN çiftini bük." },
       { mark: "red", label: "Tampon kirişi ve boji tekerleği, Ø42" },
     ],
     caption:

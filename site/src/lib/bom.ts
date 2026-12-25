@@ -1,5 +1,8 @@
 import partsJson from "./generated/parts.json";
-import type { PieceKind } from "./track";
+import field from './generated/saha.json';
+import { PLAY_PARTS } from './playParts';
+import klasik from './generated/klasik.json';
+import { counts, encode, type Piece, type PieceKind } from "./track";
 
 export interface PrintedPart {
   id: string;
@@ -62,11 +65,12 @@ export interface Line {
   group: "ray" | "araç" | "satın alma";
 }
 
-const TRACK_PART: Record<PieceKind, string> = {
+const TRACK_PART: Partial<Record<PieceKind, string>> = {
   straight: "ray_duz_200",
   station: "ray_duz_200",
   curveLeft: "ray_viraj_r750_15",
   curveRight: "ray_viraj_r750_15",
+  signal:'ray_duz_200', bridge:'ray_duz_200', crossing:'ray_duz_200', shed:'ray_duz_200',
 };
 
 const FALLBACK_MASS: Record<string, number> = { ray_duz_200: 69, ray_viraj_r750_15: 71 };
@@ -74,7 +78,13 @@ const FALLBACK_MASS: Record<string, number> = { ray_duz_200: 69, ray_viraj_r750_
 export const FILAMENT_PRICE_PER_KG = 600;
 export const SPOOL_G = 1000;
 
-export function billOf(trackCounts: Record<PieceKind, number>, consist: Consist): Line[] {
+/** Klasik seri ve oyun vagonu parçaları: PETG, %100 dolu. */
+export const classicMass = (file: string) => ((klasik as Record<string, { volume: number }>)[file]?.volume ?? 0) * 0.00127;
+
+type Counts = Record<'straight'|'curveLeft'|'curveRight'|'station',number> & Partial<Record<PieceKind,number>>;
+export function billOf(track: Piece[] | Counts, consist: Consist): Line[] {
+  const layout = Array.isArray(track) ? track : [];
+  const trackCounts: Counts = Array.isArray(track) ? counts(track.filter((p) => p.size === undefined)) : track;
   const byId = new Map(PARTS.map((p) => [p.id, p]));
   const lines: Line[] = [];
   const add = (key: string, qty: number, group: Line["group"], note?: string) => {
@@ -89,13 +99,43 @@ export function billOf(trackCounts: Record<PieceKind, number>, consist: Consist)
     }
     lines.push({ key, name: part?.name_tr ?? key, qty, massG: unit * qty, note: note ?? part?.notes_tr, file: part?.file?.stl, group });
   };
-  for (const kind of Object.keys(trackCounts) as PieceKind[]) add(TRACK_PART[kind], trackCounts[kind], "ray");
+  for (const kind of Object.keys(trackCounts) as PieceKind[]) if (TRACK_PART[kind]) add(TRACK_PART[kind]!, trackCounts[kind] ?? 0, "ray");
+  const custom = new Map<string, number>();
+  for (const p of layout) if (p.size !== undefined) { const code = encode([p.kind]) + Math.round(p.size * 100) / 100; custom.set(code, (custom.get(code) ?? 0) + 1); }
+  for (const [code, qty] of [...custom].sort()) {
+    const curve = code[0] !== "S", size = Number(code.slice(1));
+    lines.push({ key: `ara_ray_${code}`, name: `Ölçülü ara ray ${code}`, qty, group: "ray", massG: qty * (curve ? (size / 15) * 71 : (size / 200) * 69), note: `${curve ? `Viraj, ${tr.format(size)}°` : `Düz, ${tr.format(size)} mm`} · python cad/ara_ray.py ${code}` });
+  }
+  const accessory = (key:keyof typeof field, qty:number) => {
+    if (!qty) return;
+    const name=key.replaceAll('_',' ');
+    lines.push({key:`saha/${key}`,name,group:'ray',qty,file:`saha/${key}.stl`,massG:field[key].volume*qty*.00129,note:'Saha prototipi · montaj ve baskı testi gerekli'});
+  };
+  for(const [kind,parts] of Object.entries({signal:{sinyal_ayak:1,sinyal_kafa:1},bridge:{kopru_taban:1,kopru_kafes:2},crossing:{gecit_rampa:2,gecit_orta:1,bariyer_kol:1,servo_sehpa:1},shed:{depo_portal:2,depo_yan:2,depo_cati:2}})) {
+    for (const [file,n] of Object.entries(parts)) accessory(file as keyof typeof field,(trackCounts[kind as PieceKind]??0)*n);
+  }
+  let switches = 0;
+  for (const [kind, side] of [["turnoutLeft", "sol"], ["turnoutRight", "sag"]] as const) {
+    const count = trackCounts[kind] ?? 0;
+    switches += count;
+    for (const part of ["on", "arka", "dil_duz", "dil_yay", "cubuk", "kutu"]) accessory(`makas_${side}_${part}` as keyof typeof field, count);
+  }
+  const buy = (key: string, name: string, qty: number, note: string) => { if (qty) lines.push({ key, name, qty, massG: 0, note, group: "satın alma" }); };
+  buy("points_servo", "9 g mikro servo (SG90 ölçüsü)", switches, "Makas motoru; metal dişli MG90S de sığar");
+  buy("points_switch", "Mini limit anahtarı, 9,5 mm delik aralığı", switches * 2, "Dillerin iki son konumunu doğrular");
+  buy("points_screw", "M2 × 8 vida", switches * 8, "Servo 2, dil bağlantısı 2, anahtarlar 4");
+  buy("points_pivot", "M3 × 14 vida", switches * 2, "Dil pimleri, alttan");
+  buy("points_hood", "M3 × 10 vida", switches * 4, "Motor kutusu kapağı");
   for (const part of PARTS) {
     if (part.id === "ray_duz_200" || part.id === "ray_viraj_r750_15") continue;
     add(part.id, (part.qty_per_station ?? 0) * trackCounts.station, "ray");
     add(part.id, vehicleQty(part, consist), "araç");
   }
-  const pieces = Object.values(trackCounts).reduce((a, b) => a + b, 0);
+  for (const [id, parts] of Object.entries(PLAY_PARTS)) for (const [file, name, n] of parts) {
+    const qty = (consist[id] ?? 0) * n;
+    if (qty) lines.push({ key: `klasik/${file}`, name, qty, massG: classicMass(file) * qty, file: `klasik/${file}.stl`, group: "araç", note: "Klasik seri" });
+  }
+  const pieces = layout.length || Object.values(trackCounts).reduce((a, b) => a + b, 0);
   for (const hw of HARDWARE) {
     const qty = vehicleQty(hw, consist) + (hw.qty_per_track_piece ?? 0) * pieces + (hw.qty_per_station ?? 0) * trackCounts.station;
     if (qty > 0) lines.push({ key: hw.id, name: hw.name_tr, qty, massG: 0, note: hw.spec, group: "satın alma" });

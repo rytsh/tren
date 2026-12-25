@@ -1,0 +1,280 @@
+{
+  "format": "ket-project",
+  "version": 1,
+  "units": "mm",
+  "ops": [
+    {
+      "cmd": "batch",
+      "args": {
+        "steps": [
+          {
+            "cmd": "set_parameters",
+            "args": {
+              "parameters": [
+                {
+                  "name": "board_l",
+                  "expr": 39
+                },
+                {
+                  "name": "board_w",
+                  "expr": 25.4
+                },
+                {
+                  "name": "plate",
+                  "expr": 2.6
+                },
+                {
+                  "name": "gap",
+                  "expr": 0.6
+                },
+                {
+                  "name": "wall",
+                  "expr": 1.6
+                },
+                {
+                  "name": "tray_w",
+                  "expr": 64
+                },
+                {
+                  "name": "tray_l",
+                  "expr": 54
+                },
+                {
+                  "name": "slot",
+                  "expr": 3.3
+                }
+              ]
+            }
+          },
+          {
+            "cmd": "set_checks",
+            "args": {
+              "checks": [
+                {
+                  "name": "kabin",
+                  "kind": "expr",
+                  "expr": "tray_l < 57"
+                },
+                {
+                  "name": "duvar",
+                  "kind": "min_wall",
+                  "target": "hub_tray",
+                  "min": 1.2
+                },
+                {
+                  "name": "destek",
+                  "kind": "overhang",
+                  "target": "hub_tray",
+                  "angle": 45,
+                  "axis": "+Z"
+                }
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "base",
+              "size": [
+                "tray_l",
+                "tray_w",
+                "plate"
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "railR",
+              "size": [
+                "board_l",
+                "wall",
+                4
+              ],
+              "translate": [
+                "-tray_l/2+board_l/2",
+                "-14+-1*(board_w/2+gap+wall/2)",
+                "plate-0.5"
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "tieRB0",
+              "size": [
+                "slot",
+                6,
+                "plate+2"
+              ],
+              "translate": [
+                "-tray_l/2+board_l/2+-1*10",
+                "-14+-1*8",
+                -1
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "tieRB1",
+              "size": [
+                "slot",
+                6,
+                "plate+2"
+              ],
+              "translate": [
+                "-1*14",
+                "17+-1*8",
+                -1
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "tieRF0",
+              "size": [
+                "slot",
+                6,
+                "plate+2"
+              ],
+              "translate": [
+                "-tray_l/2+board_l/2+1*10",
+                "-14+-1*8",
+                -1
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "tieRF1",
+              "size": [
+                "slot",
+                6,
+                "plate+2"
+              ],
+              "translate": [
+                "1*14",
+                "17+-1*8",
+                -1
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "railL",
+              "size": [
+                "board_l",
+                "wall",
+                4
+              ],
+              "translate": [
+                "-tray_l/2+board_l/2",
+                "-14+1*(board_w/2+gap+wall/2)",
+                "plate-0.5"
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "tieLB0",
+              "size": [
+                "slot",
+                6,
+                "plate+2"
+              ],
+              "translate": [
+                "-tray_l/2+board_l/2+-1*10",
+                "-14+1*8",
+                -1
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "tieLB1",
+              "size": [
+                "slot",
+                6,
+                "plate+2"
+              ],
+              "translate": [
+                "-1*14",
+                "17+1*8",
+                -1
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "tieLF0",
+              "size": [
+                "slot",
+                6,
+                "plate+2"
+              ],
+              "translate": [
+                "-tray_l/2+board_l/2+1*10",
+                "-14+1*8",
+                -1
+              ]
+            }
+          },
+          {
+            "cmd": "box",
+            "args": {
+              "name": "tieLF1",
+              "size": [
+                "slot",
+                6,
+                "plate+2"
+              ],
+              "translate": [
+                "1*14",
+                "17+1*8",
+                -1
+              ]
+            }
+          },
+          {
+            "cmd": "boolean",
+            "args": {
+              "name": "frame",
+              "op": "union",
+              "target": "base",
+              "tools": [
+                "railR",
+                "railL"
+              ]
+            }
+          },
+          {
+            "cmd": "boolean",
+            "args": {
+              "name": "hub_tray",
+              "color": "#d9c99c",
+              "op": "cut",
+              "target": "frame",
+              "tools": [
+                "tieRB0",
+                "tieRB1",
+                "tieRF0",
+                "tieRF1",
+                "tieLB0",
+                "tieLB1",
+                "tieLF0",
+                "tieLF1"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

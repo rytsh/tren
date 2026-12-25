@@ -22,7 +22,12 @@ Görsel hazırlıkta ImageMagick `convert` ve `identify` kullanılır. GitHub Ac
 
 - `#/`: model atölyesi, büyük Anatomy çizimi, model parçaları ve katalog.
 - `#/modeller`: model türü ve arama filtresi.
-- `#/lokomotif?model=bd-040` (veya `tender-160`, `sarj-250`, `yolcu-250` …): çizim, gerçek 3MF montajı ve Anatomy mekanizması.
+- `#/sistem`: bütün trenin bağlantı haritası; araç başına parçalar, pinler ve kablolar. Verisi `src/lib/system.ts` içinde, `docs/SAHA.md` ile birlikte güncellenir.
+- `#/tasarla`: serbest hat; istenen sayıda kol ve makas. Uçlar, bağlama, tren yolu ve adres biçimi `src/lib/layout.ts`, ray geometrisi `src/lib/track.ts` içinde. Sınır 3.000 parça.
+- 3D modellerin içindeki kart, pil, motor ve kablolar görsel yerleşimdir: parçalar `src/lib/electronics.ts`, araç yerleşimi `src/lib/wiring3d.ts`.
+- `#/kumanda`: lokomotif ana kartındaki telefon panelinin çevrimdışı benzetimi. `firmware/include/panel.h` şablonunu kullanır. Gerçek veriler yalnızca özel ağdaki lokomotiften gelir. Kurulum: `docs/SAHA.md`.
+- `#/lokomotif?model=bd-040` (veya `tender-160`, `sarj-250`, `yolcu-250` …): çizim, tek 3D model sekmesi ve Anatomy. 3D sekmesinde **Kabloları göster** ile iç yerleşimi, yuva düğmeleriyle pinleri incele. `cad/klasik_render.py` CAD ve STL parçalarından GLB üretir; `src/lib/wiring3d.ts` önerilen yerleşimi tarayıcıda ekler.
+- `#/kilavuz?bolum=elektrik&model=yolcu-250`: enerjisiz süreklilik testi, araç içi bağlantılar, CAN ve ilk kontrol. Görselleştirme donanım doğrulaması yapmaz.
 - `#/parcalar`: model filtreli STL / 3MF / STEP ve hazır bileşen tablosu.
 - `#/kilavuz`: ilk baskı, ray birleştirme, kanca + halka ve TrenBus ara kablosu, döner kollu şarj (basılacaklar ve montaj sırası).
 - `#/tasarla`: 3D hat düzeni, hazır kapalı hatlar, modül ekleme/değiştirme/silme, tren adedi, yerel kayıt, URL paylaşımı ve CSV parça listesi.

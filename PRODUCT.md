@@ -34,7 +34,7 @@ Kullanıcı önceki turuncu afiş/uzun tanıtım sayfasını reddetti. 4 Kasım 
 
 ## Evidence on Hand
 
-`cad/parts.json`, gerçek CAD çıktıları ve ölçümler; `site/figures/` içinde üç etkileşimli Anatomy figürü. `cad/renders/` içinde gerçek model renderları. Test edilmemiş prototipleri üretime hazır veya güvenli çalışan sistem diye sunmamak gerekir.
+`cad/parts.json`, gerçek CAD çıktıları ve ölçümler; `site/figures/` içinde dokuz etkileşimli Anatomy figürü. `cad/renders/` içinde gerçek model renderları. Test edilmemiş prototipleri üretime hazır veya güvenli çalışan sistem diye sunmamak gerekir.
 
 ## Product Principles
 

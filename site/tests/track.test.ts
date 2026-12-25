@@ -1,6 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { PRESETS, rebuild, closure, endOf, bounds, totalLength, encode, decode, counts } from "../src/lib/track";
+import { PRESETS, closing, layToward, overlaps, partner, rebuild, closure, endOf, bounds, totalLength, encode, decode, counts } from "../src/lib/track";
+import { fromLegacy } from "../src/lib/layout";
 import { billOf, PARTS, filament } from "../src/lib/bom";
+import { network, readBranches, writeBranches, type Turnout } from '../src/lib/turnouts';
+
+describe('Makaslar',()=>{
+  it('saha modülleri düz hat uzunluğunu korur ve makası iki ray olarak saymaz',()=>{
+    const kinds=decode('SSKIGD');
+    const map=network(kinds,[{side:'left',at:0,tail:['signal']}],-1);
+    expect(encode(kinds)).toBe('SSKIGD');
+    expect(totalLength(map.route)).toBe(1200);
+    const {pieces}=fromLegacy(kinds,'0AI');
+    const lines=billOf(pieces,{});
+    expect(lines.find(l=>l.key==='ray_duz_200')?.qty).toBe(5);
+    expect(lines.find(l=>l.key==='saha/sinyal_kafa')?.qty).toBe(2);
+    expect(lines.find(l=>l.key==='saha/makas_sol_on')?.massG).toBeGreaterThan(100);
+    expect(lines.find(l=>l.key==='points_servo')?.qty).toBe(1);
+  });
+  const main=PRESETS[2].kinds;
+  const forks:Turnout[]=[{at:0,side:'left',tail:['station']},{at:6,side:'right',tail:['straight','curveLeft']}];
+  it('ana hat kapalı kalır, her kolun rotası ve stokları ayrıdır',()=>{
+    const map=network(main,forks,-1);
+    expect(closure(map.route).closed).toBe(true);
+    expect(map.legs[0][2].start.y).toBeCloseTo(100.48,2);
+    expect(map.legs[1][2].start.y).toBeCloseTo(-100.48,2);
+    expect(network(main,forks,1).route).toEqual([...map.main.slice(0,6),...map.legs[1]].map(p=>p.turnout===false?{...p,turnout:true}:p));
+    expect(map.stock.length).toBe(main.length-4+3);
+    expect(counts(map.stock).station).toBe(2);
+    expect(new Set(map.all.map(p=>p.id)).size).toBe(map.all.length);
+  });
+  it('kayıt iki kolu ve aktif rotayı korur, çakışan veya geçersiz konumları reddeder',()=>{
+    expect(readBranches(main,writeBranches(forks,1))).toEqual({branches:forks,active:1});
+    expect(readBranches(main,'0A.1B.999B.5A').branches).toHaveLength(1);
+  });
+});
 
 describe("45 mm hat geometrisi", () => {
   it("düz modül 200 mm ve aynı yönde biter", () => {
@@ -23,6 +56,36 @@ describe("45 mm hat geometrisi", () => {
   it("paylaşım kodu geri açılır ve aşırı büyük veri sınırlandırılır", () => {
     const kinds=PRESETS[3].kinds;
     expect(decode(encode(kinds))).toEqual(kinds); expect(decode("slrt?!")).toEqual(["straight","curveLeft","curveRight","station"]); expect(decode("S".repeat(9999))).toHaveLength(500);
+  });
+});
+
+describe("Ray döşeme", () => {
+  it("hazır hatlarda üst üste binen parça yoktur, çakışan hat bulunur", () => {
+    for (const p of PRESETS) expect([...overlaps(rebuild(p.kinds))]).toEqual([]);
+    expect(overlaps(rebuild(decode("L".repeat(26)))).size).toBeGreaterThan(0);
+  });
+  it("yarım kalan oval en kısa yoldan, düzensiz hat ise mutlaka kapanır", () => {
+    for (const code of ["S", "SSLL", "SSSLLLLLLLLLLLL", "SSLLLLRRSLLSL", "RSRSSRLLRR", "LSLSLSRRSSL"]) {
+      const kinds = decode(code), found = closing(kinds)!;
+      expect(closure(rebuild([...kinds, ...found.add])).closed, code).toBe(true);
+    }
+    expect(closing(decode("SSSLLLLLLLLLLLL"))!.add).toHaveLength(15);
+    expect(closing(PRESETS[0].kinds)).toBeNull();
+  });
+  it("kapalı hatta eklenen düz rayın eşi hattı kapalı tutar", () => {
+    for (const p of PRESETS) for (const at of [0, 3, 9, p.kinds.length]) {
+      const other = partner(p.kinds, at)!;
+      const kinds = [...p.kinds];
+      for (const i of [at, other].sort((a, b) => b - a)) kinds.splice(i, 0, "straight");
+      expect(closure(rebuild(kinds)).closed).toBe(true);
+    }
+  });
+  it("imleç ilerleyince döşer, geri gelince toplar", () => {
+    const start = { x: 0, y: 0, heading: 0 };
+    const far = layToward([], 0, start, { x: 1000, y: 0 });
+    expect(encode(far)).toBe("SSSSS");
+    expect(encode(layToward(far, 0, start, { x: 390, y: 10 }))).toBe("SS");
+    expect(encode(layToward([], 0, start, { x: 700, y: 500 }))).toContain("L");
   });
 });
 
@@ -65,7 +128,7 @@ describe("CAD kaynaklı parça listesi", () => {
     expect(result.find(l=>l.key==="vagon_platform_250")?.qty).toBe(1); expect(result.find(l=>l.key==="sarj_platform")?.qty).toBe(1);
     expect(result.find(l=>l.key==="sarj_kol")?.qty).toBe(1); expect(result.find(l=>l.key==="servo_mg90s")?.qty).toBe(1);
     expect(result.find(l=>l.key==="vagon_govde")).toBeUndefined(); expect(result.find(l=>l.key==="ceki_kolu")).toBeUndefined();
-    expect(result.find(l=>l.key==="radar_tabla")?.qty).toBe(1); expect(result.find(l=>l.key==="n20_motor")?.qty).toBe(1);
+    expect(result.find(l=>l.key==="klasik/radar_servo_tabla")?.qty).toBe(1); expect(result.find(l=>l.key==="radar_tof")?.qty).toBe(1); expect(result.find(l=>l.key==="radar_tabla")).toBeUndefined();
   });
   it("tam trende lokomotif–tender çeki koluyla, tender ve vagonlar kanca–halkayla bağlanır", () => {
     const result=billOf(counts([]),{"bd-040":1,"tender-160":1,"yolcu-250":2,"sarj-250":1});

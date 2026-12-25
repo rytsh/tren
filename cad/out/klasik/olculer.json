@@ -1,0 +1,202 @@
+{
+  "buhar_depo": {
+    "size": [
+      74.0,
+      44.0,
+      34.9
+    ],
+    "volume": 21424.7
+  },
+  "buhar_halka": {
+    "size": [
+      25.0,
+      25.0,
+      3.4
+    ],
+    "volume": 960.2
+  },
+  "buhar_kapak": {
+    "size": [
+      74.0,
+      44.0,
+      36.6
+    ],
+    "volume": 12906.5
+  },
+  "lok_baca_buhar": {
+    "size": [
+      27.0,
+      27.0,
+      28.5
+    ],
+    "volume": 5696.4
+  },
+  "lok_boji_n20": {
+    "size": [
+      110.0,
+      40.0,
+      38.0
+    ],
+    "volume": 42720.7
+  },
+  "lok_kazan_buhar": {
+    "size": [
+      69.0,
+      64.0,
+      219.2
+    ],
+    "volume": 112794.8
+  },
+  "lok_su_kapagi": {
+    "size": [
+      22.0,
+      22.0,
+      12.1
+    ],
+    "volume": 2978.3
+  },
+  "n20_aks_disli": {
+    "size": [
+      22.0,
+      22.0,
+      10.2
+    ],
+    "volume": 1381.3
+  },
+  "n20_ara_disli": {
+    "size": [
+      14.0,
+      14.0,
+      3.2
+    ],
+    "volume": 311.2
+  },
+  "n20_kapak": {
+    "size": [
+      24.8,
+      12.0,
+      3.0
+    ],
+    "volume": 856.0
+  },
+  "n20_pinyon": {
+    "size": [
+      22.0,
+      22.0,
+      3.2
+    ],
+    "volume": 947.5
+  },
+  "oyun_damper_ayak": {
+    "size": [
+      232.0,
+      84.0,
+      64.0
+    ],
+    "volume": 111899.4
+  },
+  "oyun_damper_cati": {
+    "size": [
+      52.1,
+      88.0,
+      5.4
+    ],
+    "volume": 12433.9
+  },
+  "oyun_damper_kasa": {
+    "size": [
+      100.0,
+      80.0,
+      52.0
+    ],
+    "volume": 60953.3
+  },
+  "oyun_damper_kasa_disli": {
+    "size": [
+      22.9,
+      23.0,
+      18.7
+    ],
+    "volume": 2117.8
+  },
+  "oyun_damper_raf": {
+    "size": [
+      44.4,
+      78.4,
+      2.0
+    ],
+    "volume": 6625.9
+  },
+  "oyun_damper_servo_disli": {
+    "size": [
+      32.0,
+      31.9,
+      4.0
+    ],
+    "volume": 2416.8
+  },
+  "oyun_izgara": {
+    "size": [
+      232.0,
+      84.0,
+      8.0
+    ],
+    "volume": 70751.2
+  },
+  "oyun_kase": {
+    "size": [
+      64.0,
+      78.0,
+      34.8
+    ],
+    "volume": 32369.6
+  },
+  "oyun_sise": {
+    "size": [
+      232.0,
+      84.0,
+      78.0
+    ],
+    "volume": 233357.7
+  },
+  "oyun_telefon": {
+    "size": [
+      232.0,
+      84.0,
+      30.0
+    ],
+    "volume": 320497.6
+  },
+  "oyun_tepsi": {
+    "size": [
+      232.0,
+      84.0,
+      16.0
+    ],
+    "volume": 133470.0
+  },
+  "radar_sensor_canak": {
+    "size": [
+      44.0,
+      44.0,
+      20.0
+    ],
+    "volume": 5365.2
+  },
+  "radar_servo_kaide": {
+    "size": [
+      88.4,
+      76.0,
+      34.4
+    ],
+    "volume": 33881.6
+  },
+  "radar_servo_tabla": {
+    "size": [
+      60.0,
+      60.0,
+      5.3
+    ],
+    "volume": 14218.9
+  }
+}

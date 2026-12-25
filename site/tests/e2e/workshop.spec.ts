@@ -6,6 +6,8 @@ test("kütüphane türleri, arama, ışık, detay ve dosya indirme", async ({pag
   await expect(page.getByRole("heading",{name:"Küçük bir tren. Kendi dünyan."})).toBeVisible();
   await page.getByRole("button",{name:"Vagonlar",exact:true}).click();
   await expect(page.locator(".model-card")).toHaveCount(6);
+  await page.getByRole("button",{name:"Oyun",exact:true}).click();
+  await expect(page.locator(".model-card")).toHaveCount(5);
   await page.getByRole("button",{name:"Işık kapalı"}).click();
   await expect(page.locator(".stage img")).toHaveAttribute("src",/-lit\.svg$/);
   expect((await page.request.get("/figures/car-radar-lit.svg")).status()).toBe(200);
@@ -17,8 +19,9 @@ test("kütüphane türleri, arama, ışık, detay ve dosya indirme", async ({pag
   await expect(page.getByRole("button",{name:"Anatomy",exact:true})).toBeEnabled();
   await expect(page.getByRole("button",{name:"3D model",exact:true})).toBeEnabled();
   await expect(page.getByText("Gövde CAD'i sırada",{exact:false})).toHaveCount(0);
-  await expect(page.getByText("Dönen anten",{exact:false}).first()).toBeVisible();
+  await expect(page.getByText("Çevre taraması",{exact:false}).first()).toBeVisible();
   await page.goto("/#/lokomotif?model=tender-160");
+  await expect(page.getByRole('heading', {name:'Tender 160',exact:true})).toBeVisible();
   await page.getByRole("link",{name:"Parça dosyaları",exact:true}).click();
   await expect(page.getByRole("combobox")).toHaveValue("tender-160");
   const href = await page.locator(".downloads a").first().getAttribute("href");
@@ -30,9 +33,14 @@ test("hat düzenleme, adetler, kaydet/aç ve CSV", async ({page}) => {
   await page.goto("/#/tasarla?hat=circle");
   await expect(page.locator(".readout strong")).toHaveText("Hat kapandı");
   await page.getByRole("button",{name:"Düz ray 200 mm",exact:true}).click();
-  await expect(page.locator(".readout strong")).toContainText("Açık uç:");
-  await page.getByRole("button",{name:"Son parçayı sil",exact:true}).click();
   await expect(page.locator(".readout strong")).toHaveText("Hat kapandı");
+  await expect(page.locator(".readout span")).toContainText("26 parça");
+  await page.getByRole("button",{name:"Son parçayı sil",exact:true}).click();
+  await expect(page.locator(".readout strong")).toHaveText("2 açık uç");
+  await page.getByRole("button",{name:"Hattı kapat",exact:true}).click();
+  await expect(page.locator(".readout strong")).toHaveText("Hat kapandı");
+  for (let i=0;i<3;i++) await page.getByRole("button",{name:"Geri al",exact:true}).click();
+  await expect(page.locator(".readout span")).toContainText("24 parça");
   await page.getByRole("button",{name:"Yolcu 250 artır",exact:true}).click();
   await expect(page.locator(".consist label").filter({hasText:"Yolcu 250"}).locator("output")).toHaveText("3");
   await page.getByRole("button",{name:"Tarayıcıya kaydet",exact:true}).click();
@@ -66,7 +74,7 @@ test("mobil gezinme taşmadan kullanılabilir", async ({page}) => {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.getByRole("navigation",{name:"Ana menü"}).getByRole("link",{name:"Montaj",exact:true}).click();
   await page.getByRole("button",{name:"Vagon elektriği",exact:true}).click();
-  await expect(page.getByRole("heading",{name:"Aynı hat, ışıklı vagonlar."})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"TrenBus kablosunu nasıl bağlarım?"})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -80,7 +88,7 @@ test("GitHub Pages alt dizininde dosya yolları korunur", async ({page}) => {
     await route.fulfill({response});
   });
   await page.goto("/tren/#/modeller");
-  await expect(page.locator(".model-card")).toHaveCount(8);
+  await expect(page.locator(".model-card")).toHaveCount(13);
   await page.getByRole("link",{name:"Modeli incele",exact:true}).first().click();
   await expect(page.getByRole("heading",{name:"BD 2-4-0",exact:true})).toBeVisible();
   expect(new URL(page.url()).pathname).toBe("/tren/");
@@ -93,7 +101,7 @@ test("Anatomy gerçek mekanizma görünümünü açar", async ({page}) => {
   const frame=page.frameLocator('iframe[title="BD 2-4-0: mekanizma"]');
   await expect(frame.locator(".iso-plate")).toBeVisible();
   await expect(frame.locator(".iso-legend")).toBeHidden();
-  await expect(page.locator(".drawing-caption strong")).toHaveText("Sonsuz vida tahriki");
+  await expect(page.locator(".drawing-caption strong")).toHaveText("N20 motor ve dişliler");
 });
 
 test("vagon anatomisi bağlantı figürünü plakanın içinde açar", async ({page}) => {

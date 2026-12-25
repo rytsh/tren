@@ -8,6 +8,8 @@
     { href: "/kilavuz", label: "Montaj", n: "03" },
     { href: "/parcalar", label: "Parçalar", n: "04" },
     { href: "/tasarla", label: "Hat tasarla", n: "05" },
+    { href: "/kumanda", label: "Kumanda", n: "06" },
+    { href: "/sistem", label: "Bağlantılar", n: "07" },
   ];
   let query = $state("");
   const isActive = (href: string) => path === href || (href === "/modeller" && path === "/lokomotif");
@@ -54,8 +56,8 @@
   form:focus-within { box-shadow: 0 0 0 1px var(--ink); }
   .gh { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--mid); }
   .gh:hover { color: var(--ink); }
-  @media (max-width: 1080px) { .gh, .gauge { display: none; } nav a { padding: 0 8px; } nav a[aria-current]::after { left: 8px; right: 8px; } }
-  @media (max-width: 860px) { .tools { display: none; } }
+  @media (max-width: 1200px) { .gh, .gauge { display: none; } nav a { padding: 0 8px; } nav a[aria-current]::after { left: 8px; right: 8px; } }
+  @media (max-width: 990px) { .tools { display: none; } }
   @media (max-width: 680px) {
     .bar { height: auto; flex-wrap: wrap; gap: 0; padding: 0; }
     .mark { height: 44px; padding-inline: var(--margin); }

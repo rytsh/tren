@@ -54,6 +54,13 @@ const CSS = `
 .tcat .rt-red>.iso-edge{stroke:#3d0c0e}
 .tcat .rt-red>.iso-line[data-tone="faint"],.tcat .rt-red>.iso-crease{stroke:#7a1518}
 .tcat .tc-red-line{stroke:#5c1013!important}
+.tcat .tc-cola>.iso-shade,.tcat .tc-cola>.iso-top{stroke:#54271a!important}
+.tcat .tc-cola>.iso-fill{fill:#5b2b1c}
+.tcat .tc-cola>.iso-shade[data-shade="0"]{fill:#3f1c12}
+.tcat .tc-cola>.iso-shade[data-shade="1"]{fill:#4d2317}
+.tcat .tc-cola>.iso-shade[data-shade="2"]{fill:#64301f}
+.tcat .tc-cola>.iso-shade[data-shade="3"]{fill:#7a3d29}
+.tcat .tc-cola>.iso-top{fill:#7a3d29}
 .tcat .tc-hole{fill:#3d3622;stroke:#2b2616;stroke-width:.9}
 .tcat .tc-glass{fill:#3c5465;stroke:#2b2616;stroke-width:.9}
 .tcat .tc-lens{fill:#fff6d8;stroke:#2b2616;stroke-width:.9}
@@ -150,7 +157,7 @@ const rectY = (P, y, x0, x1, z0, z1, r) => k.pathOf(k.roundedPlan({ x: x0, y: z0
 const rectX = (P, x, y0, y1, z0, z1, r) => k.pathOf(k.roundedPlan({ x: y0, y: z0, w: y1 - y0, d: z1 - z0, r }, 5).map(([y, z]) => k.iso([x, y, z], P)), true);
 
 // Buffer beam with two buffers and a hook on one end (sign +1 front, -1 rear), beam outer face at x = face.
-function beamEnd(Sc, face, sign, { half = 47.5, zb = Z(10), zt = Z(29), red = true } = {}) {
+function beamEnd(Sc, face, sign, { half = 47.5, zb = Z(10), zt = Z(29), red = true, ring = false } = {}) {
   const { box, disc, Dots, at, P, Ln } = Sc;
   const x0 = sign > 0 ? face - 4 : face;
   box("beam", [x0, -half, zb], [x0 + 4, half, zt], { tone: "hi", className: red ? "rt-red" : undefined }, {
@@ -164,10 +171,32 @@ function beamEnd(Sc, face, sign, { half = 47.5, zb = Z(10), zt = Z(29), red = tr
     disc("buffer.rod", F, 5.5, 6, 3, { tone: "hi" });
     disc("buffer.head", F, 6, 8, 7, { tone: "hi" }, { bevel: 0.4 });
   }
+  if (ring) {
+    const brass = {tone:'hi',className:'tc-signal'};
+    const segment = (name,a,b,y0,y1) => box(name,[face-b,y0,Z(11)],[face-a,y1,Z(14)],brass,{r:.35});
+    segment('ring.tongue',0,10,-3.5,3.5);
+    segment('ring.neck',10,13,-18,18);
+    segment('ring.far',13,28,-18,-15);
+    segment('ring.near',13,28,15,18);
+    segment('ring.bar',28,31,-18,18);
+    return;
+  }
   const H = G.frameOf([face, 0, Z(18)], [sign, 0, 0], [0, 1, 0], [0, 0, 1]);
   Sc.prism("hook", H, [[-3, -2.4], [3, -2.4], [3, 2.4], [-3, 2.4]], 0, 5, { tone: "hi" });
   void Ln;
   void P;
+}
+
+// Kabartmalar da aynı izdüşümle çizilir; ışık katmanını örtmez.
+function wingPanel(P, x, z, width, height) {
+  const y = 43;
+  let d = rectY(P,y,x-width/2,x+width/2,z-height/2,z+height/2,3);
+  d += circleY(P,y,x,z,9.5) + circleY(P,y,x,z,2.2);
+  d += rtSpokes([x,0,z],y,2.2,9.5,8,0,P);
+  for (const s of [-1,1]) for (let i=0;i<3;i++) {
+    d += k.segment([x+s*12,y,z+4-i*4],[x+s*(width/2-7-i*6),y,z+4-i*4],P);
+  }
+  return `<path d="${d}" fill="none" stroke="#796031" stroke-width="1.15" stroke-linecap="round"/>`;
 }
 
 // ── locomotive ──
@@ -181,7 +210,7 @@ function locomotive() {
 
   // 2-4-0: rear motor bogie (two Ø42 axles 52 mm apart), separate Ø28 leading truck.
   const AX = [-58, -6];
-  for (const x of AX) wheelset(Sc, x, { spokes: 12 });
+  for (const x of AX) wheelset(Sc, x, { spokes: 10 });
   wheelset(Sc, 112, { spokes: 8, radius: 14, axleHeight: 14, prefix: "pilot.wheel" });
   // frame plates between the wheels, under the footplate
   for (const y of [-19, 13]) box("frame", [-87, y, Z(-10)], [23, y + 6, Z(12)], { tone: "hi" }, { r: 1, extra: y > 0 ? Ln(AX.map((x) => circleY(P, y + 6, x, AXLE_H, 4.5)).join(""), { tone: "mid" }) : "" });
@@ -264,7 +293,7 @@ function locomotive() {
   for (const s of [-1, 1]) {
     const y0 = s>0 ? 29.5 : -43, y1 = s>0 ? 43 : -29.5;
     const detail = s>0 ? Ln(k.lineOnTop([-69,43], [80,43], Z(75), P), {tone:"mid"}) +
-      Dots(Array.from({length:15},(_,i)=>at([-65+i*10,43,Z(33)])),{size:.4,tone:"hi"}) : "";
+       wingPanel(P,5.4,Z(49),137,24) + Dots(Array.from({length:15},(_,i)=>at([-65+i*10,43,Z(33)])),{size:.4,tone:"hi"}) : "";
     box("side.tank",[-71.2,y0,Z(29)],[82,y1,Z(80)],{tone:"hi"},{r:2,bevel:.5,extra:detail});
     disc("tank.filler",alongZ([55,s*36.25,0]),Z(80),Z(82),4,{tone:"hi"},{bevel:.3});
   }
@@ -282,7 +311,12 @@ function locomotive() {
   const sideWin = `<path class="tc-glass" d="${rectY(P, CAB.half, -124, -92, Z(72), Z(104), 5)}"/>` + Ln(rectY(P, CAB.half, -126, -90, Z(70), Z(106), 6), { tone: "mid" });
   const frontWins = [-30, 30].map((y) => `<path class="tc-glass" d="${circleX(P, CAB.x1, y, Z(100), 8, 40)}"/>` + Ln(circleX(P, CAB.x1, y, Z(100), 10, 40), { tone: "mid" })).join("");
   const rivets = Dots([...Array.from({ length: 8 }, (_, i) => at([CAB.x0 + 6 + i * 8.3, CAB.half, CAB.z0 + 4])), ...Array.from({ length: 8 }, (_, i) => at([CAB.x0 + 6 + i * 8.3, CAB.half, CAB.side - 4]))], { size: 0.45, tone: "hi" });
-  prism("cab", cabF, cabPoly, CAB.x0, CAB.x1, { tone: "hi" }, { extra: sideWin + frontWins + rivets + Ln(k.pathOf([at([CAB.x0, CAB.half, Z(64)]), at([CAB.x1, CAB.half, Z(64)])]), { tone: "mid" }) });
+  const [px,py] = at([-107,43,Z(51)]), [ux,uy] = at([-106,43,Z(51)]), [,vy] = at([-107,43,Z(50)]);
+  const badge = `<path d="${rectY(P,43,-135,-79,Z(41),Z(61),2)}" fill="#ebdbb0" stroke="#6e6448"/>
+    <text transform="matrix(${ux-px} ${uy-py} 0 ${vy-py} ${px} ${py})" fill="#47391b" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" y="4">BD 240</text>`;
+  const ladder = Ln([-139,-129].map(x=>rectY(P,43,x-1,x+1,Z(68),Z(106),.6)).join('')+
+    [72,79.5,87,94.5,102].map(z=>rectY(P,43,-138,-130,Z(z-1),Z(z+1),.6)).join(''),{tone:'hi'});
+  prism("cab", cabF, cabPoly, CAB.x0, CAB.x1, { tone: "hi" }, { extra: badge + ladder + sideWin + frontWins + rivets + Ln(k.pathOf([at([CAB.x0, CAB.half, Z(64)]), at([CAB.x1, CAB.half, Z(64)])]), { tone: "mid" }) });
   const roofPoly = [...arc(CAB.half + 2, R + 0.2), ...arc(CAB.half + 2, R + 2.6).reverse()];
   prism("cab.roof", cabF, roofPoly, CAB.x0 - 2, CAB.x1 + 2, { tone: "hi" });
   // grab handle beside the cab door
@@ -307,11 +341,11 @@ function tender() {
   const FP = { x0: -72, x1: 72, half: 45, z0: Z(26), z1: Z(29) };
   box("valance", [FP.x0 + 4, FP.half - 2, FP.z0 - 6], [FP.x1 - 4, FP.half, FP.z0], { tone: "hi" }, { r: 0.4, steps: 2 });
   box("footplate", [FP.x0, -FP.half, FP.z0], [FP.x1, FP.half, FP.z1], { tone: "hi" }, { r: 1.5, bevel: 0.5 });
-  beamEnd(Sc, 76, 1, { half: 45 });
-  beamEnd(Sc, -76, -1, { half: 45 });
+  beamEnd(Sc, 72, 1, { half: 45 });
+  beamEnd(Sc, -72, -1, { half: 45, ring:true });
   const T = { x0: -70, x1: 70, half: 43, z0: FP.z1, z1: Z(92) };
   const tPlan = { x: T.x0, y: -T.half, w: T.x1 - T.x0, d: T.half * 2, r: 2 };
-  const panel = Ln([-35, 0, 35].map((x) => k.pathOf([at([x, T.half, T.z0]), at([x, T.half, T.z1 - 6])])).join(""), { tone: "mid" });
+  const panel = wingPanel(P,0,Z(59),126,40);
   const rivets = Dots([...Array.from({ length: 16 }, (_, i) => at([T.x0 + 5 + i * 8.6, T.half, T.z1 - 9])), ...Array.from({ length: 16 }, (_, i) => at([T.x0 + 5 + i * 8.6, T.half, T.z0 + 4]))], { size: 0.45, tone: "hi" });
   box("tank", [T.x0, -T.half, T.z0], [T.x1, T.half, T.z1 - 6], { tone: "hi" }, { r: 2, steps: 4, bevel: 0.5, inner: panel, extra: rivets });
   // coping: the flared top edge
@@ -434,7 +468,7 @@ function partBogie() {
 }
 
 const api = { wheelset, circleY, circleX, rectY, rectX, track, halo, svgOf, AXLE_H, Z };
-const cars = ["yolcu", "enerji", "radar", "sarj", "ses", "gozlem"].map((kind) => [`car-${kind}`, () => makeCar(api, kind)]);
+const cars = ["yolcu", "enerji", "radar", "sarj", "ses", "gozlem", "bos", "sise", "damper", "ikram", "telefon"].map((kind) => [`car-${kind}`, () => makeCar(api, kind)]);
 mkdirSync(OUT, { recursive: true });
 for (const [name, make] of [["locomotive", locomotive], ["tender", tender], ["coach", coach], ...cars, ["part-wheel", partWheel], ["part-track", partTrack], ["part-boiler", partBoiler], ["part-bogie", partBogie]]) {
   const svg = make();

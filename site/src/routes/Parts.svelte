@@ -1,9 +1,10 @@
 <script lang="ts">
   import { router, link } from "svelte-spa-router";
-  import { PARTS, HARDWARE, tr } from "../lib/bom";
+  import { PARTS, HARDWARE, tr, vehicleQty } from "../lib/bom";
   import { MODELS, hasCad, qtyOf, partImage } from "../lib/catalog";
   import Topbar from "../lib/components/Topbar.svelte";
   import Footer from "../lib/components/Footer.svelte";
+  import ClassicParts from '../lib/components/ClassicParts.svelte';
   const initial = new URLSearchParams(router.querystring ?? "");
   let scope = $state(initial.get("model") ?? "all");
   let query = $state(initial.get("q") ?? "");
@@ -19,11 +20,11 @@
   </div>
 
   <div class="controls">
-    <div class="seg" role="group" aria-label="Parça kaynağı">{#each ["Baskı dosyaları", "Hazır bileşenler"] as t}<button class:active={tab === t} aria-pressed={tab === t} onclick={() => (tab = t)}>{t}</button>{/each}</div>
-    {#if tab === "Baskı dosyaları"}
+    <div class="seg" role="group" aria-label="Parça kaynağı">{#each ["Baskı dosyaları", "Klasik seri", "Hazır bileşenler"] as t}<button class:active={tab === t} aria-pressed={tab === t} onclick={() => {tab = t; if (t === 'Klasik seri' && scope === 'track') scope = 'all';}}>{t}</button>{/each}</div>
+    {#if tab !== "Hazır bileşenler"}
       <div class="fields">
-        <label><span class="sr-only">Model</span><select bind:value={scope}><option value="all">Tüm parçalar</option><option value="track">Raylar</option>{#each MODELS.filter((m) => hasCad(m.id)) as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
-        <input type="search" bind:value={query} placeholder="Parça ara" aria-label="Parçalarda ara" />
+        <label><span class="sr-only">Model</span><select bind:value={scope}><option value="all">Tüm parçalar</option>{#if tab === 'Baskı dosyaları'}<option value="track">Raylar</option>{/if}{#each MODELS.filter((m) => hasCad(m.id)) as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
+        {#if tab === 'Baskı dosyaları'}<input type="search" bind:value={query} placeholder="Parça ara" aria-label="Parçalarda ara" />{/if}
       </div>
     {/if}
   </div>
@@ -46,12 +47,21 @@
       </table>
     </div>
     {#if !filtered.length}<div class="plate empty"><h2>Bu parça bulunamadı.</h2><p>Farklı bir sözcük veya model seç.</p><button class="btn" data-tone="paper" onclick={() => { query = ""; scope = "all"; }}>Filtreleri temizle</button></div>{/if}
+  {:else if tab === 'Klasik seri'}
+    {#each MODELS.filter(m => scope === 'all' || scope === m.id) as model}<ClassicParts {model} />{/each}
   {:else}
     <p class="label meta">Adetler araç başına · elektronik bileşenler plan aşamasında</p>
     <div class="plate table-wrap">
       <table>
-        <thead><tr><th class="label">Bileşen / özellik</th><th class="label num">Lokomotif</th><th class="label num">Tender</th><th class="label num">Vagon</th></tr></thead>
-        <tbody>{#each HARDWARE as h}<tr><td><strong>{h.name_tr}</strong><p class="spec">{h.spec}</p></td><td class="mono num">{h.qty_per_loco || "—"}</td><td class="mono num">{h.qty_per_tender || "—"}</td><td class="mono num">{h.qty_per_coach || "—"}</td></tr>{/each}</tbody>
+        <thead><tr><th class="label">Bileşen / özellik</th><th class="label">Model ve adet</th></tr></thead>
+        <tbody>{#each HARDWARE as h}<tr><td><strong>{h.name_tr}</strong><p class="spec">{h.spec}</p></td><td>
+          {#each MODELS as m}
+            {@const count = vehicleQty(h, {[m.id]:1})}
+            {#if count}<div>{m.name} · {count}×</div>{/if}
+          {/each}
+          {#if h.qty_per_station}İstasyon · {h.qty_per_station}×{/if}
+          {#if h.qty_per_track_piece}Ray · {h.qty_per_track_piece}×{/if}
+        </td></tr>{/each}</tbody>
       </table>
     </div>
   {/if}
@@ -59,6 +69,7 @@
 <Footer />
 
 <style>
+  .controls .seg { flex-wrap:wrap; }
   .page { padding-top: 22px; min-height: 70svh; }
   .section-head .btn { flex: none; }
   .controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 10px; }

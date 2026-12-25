@@ -2,11 +2,17 @@
 
 # Tren
 
+**[BD 2-4-0 ana kart ve modüller](docs/SAHA.md)** · Telefon lokomotifin açtığı `Tren-45` ağına bağlanır. Saha kartı, kamera, ses, aydınlatma, batarya ölçümü ve şarj durumu için [PlatformIO kaynakları](firmware/) bulunur. Sitedeki **Kumanda** sekmesi donanımdan bağımsız demodur. Bacada su buharı, çalışan radar, motorlu makas ve beş oyun vagonu da dijital prototiptir. [Ket taşıyıcıları](cad/designs/) ve [X2D saha parçaları](cad/out/saha/) dijital prototiplerdir. Kod kartlara yüklenmedi.
+
 45 mm plastik ray üzerinde çalışan, 3D baskıyla üretilebilir, bataryalı model demiryolu. Lokomotif, tender, ortak 250 mm şasili vagon ailesi, ray ve ortak parçalar SolidCraft ile parametrik modellenir; vagonlar kısa bir **kanca ve düşen halkayla** (LGB tarzı, itince kendiliğinden) bağlanır; güç ve CAN verisi (**TrenBus**) vagonlar arasında elle takılan 4 pinli kısa bir ara kabloyla geçer.
 
 **Durum:** dijital prototip. CAD dosyaları üretilmiştir; hiçbir parça fiziksel olarak basılıp denenmemiştir. TrenBus konnektörü, elektronik kontrol ve otomatik şarj henüz uygulanmış donanım değildir.
 
 CAD'i hazır olanlar: BD 2-4-0 (arkada motor bojisi, önde tek akslı döner araba), Tender 160, ortak 250 vagon şasisi (platform, boji, tampon, kanca, halka) ve altı 250 vagonun hepsi (Yolcu, Enerji, Radar, Şarj, Ses, Gözlem), şarj istasyonu kontak tutucusu.
+
+**[Klasik seri · X2D baskı ve montaj rehberi](cad/KLASIK.md)** — Sekiz araç için kollu tekerlekler, iki renkli kabartmalar ve altı toplu baskı tablası. Web atölyesinde **3D model** sekmesinden döndürülebilir modeli, **Parçalar → Klasik seri** bölümünden [baskı dosyalarını](cad/out/klasik/) açabilirsin.
+
+<img src="cad/renders/klasik_lokomotif.webp" width="49%" alt="Klasik BD 2-4-0"><img src="cad/renders/klasik_yolcu250.webp" width="49%" alt="Klasik Yolcu 250">
 
 Güncel görünüm, paylaşılan tank lokomotifli yolcu treni fotoğrafından esinlenir: lokomotifte sökülebilir yan depolar, kısa baca ve çerçeveli kabin; bütün 250 vagonlarda her uçta bir aks, **toplam dört tekerlek**. Fotoğrafın birebir PIKO/BR80 kopyası değildir; daha önce seçilen döner motor bojisi korunur. Yan depolar dekoratiftir; ana pil hâlâ tenderdedir.
 
@@ -16,7 +22,7 @@ Güncel görünüm, paylaşılan tank lokomotifli yolcu treni fotoğrafından es
 
 | Model | Görev | TrenBus |
 |---|---|---|
-| BD 2-4-0 | iki döner alt takımlı lokomotif, çekiş, CAN yöneticisi | besler |
+| BD 2-4-0 | iki döner alt takımlı lokomotif, çekiş, CAN yöneticisi | yönetir |
 | Tender 160 | ana 2S pil | besler |
 | Yolcu 250 | iç aydınlatma | tüketir |
 | Enerji 250 | ek pil + gösterge | besler |
@@ -25,7 +31,7 @@ Güncel görünüm, paylaşılan tank lokomotifli yolcu treni fotoğrafından es
 | Ses 250 | hoparlör, düdük | tüketir |
 | Gözlem 250 | kamera kubbesi, balkon | tüketir |
 
-Ölçü, bağlantı ve hat standardı: [docs/standart.md](docs/standart.md).
+Ölçü, bağlantı ve hat standardı: [docs/standart.md](docs/standart.md). Sitede **Montaj → Vagon elektriği** bölümünde pinleri iki uçta izle, araç seçerek kablo güzergâhını incele. Önce [yuva numunesini](cad/out/klasik/trenbus_yuva_numune.stl) dene.
 
 ## Web atölyesi
 
@@ -64,6 +70,6 @@ SolidCraft CLI `PATH`'te aranır (`solidcraft-cli`); `SOLIDCRAFT_CLI` ile deği�
 
 200 mm düz ray, R750 / 15° viraj, 45 mm ray açıklığı, 4 mm aks, 250 × 90 mm vagon şasisi. Elektrik raylardan alınmaz. TrenBus pinleri: BAT+, CAN-H, CAN-L, GND (alın duvarındaki 4 pinli yuva + ara kablo). Şarj kontakları bu hattan ayrıdır: Şarj 250 iki döner kolla istasyondaki üst (+) ve alt (−) pirinç lamaya basar (`docs/standart.md` §5).
 
-Öncelikli fiziksel doğrulamalar: tolerans kuponu, ray ekleri, sonsuz vida kavraması, kanca–halka bağlanması ve çözülmesi, TrenBus konnektörü, R750'de kancanın halka içindeki payı ve boji hareketi. Sonsuz vida tek başına güvenilir bir park freni kabul edilmez.
+Öncelikli fiziksel doğrulamalar: tolerans kuponu, ray ekleri, N20 yuvası ve dişli kavraması, kanca–halka bağlanması ve çözülmesi, TrenBus konnektörü, R750'de kancanın halka içindeki payı ve boji hareketi. N20 redüktörü park freni kabul edilmez.
 
 Logo: [Lucide `train-track`](https://lucide.dev/icons/train-track) (ISC). Anatomy kiti MIT lisanslıdır; kaynak ve lisans `site/anatomy/` altında korunur. Projenin kendi lisansı [`LICENSE`](LICENSE) dosyasındadır.

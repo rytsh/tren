@@ -57,6 +57,11 @@ export const VEHICLES: Record<string, VehicleGeometry> = {
   "ses-250": car250("ses250_montaj"),
   "gozlem-250": car250("gozlem250_montaj"),
   "radar-250": car250("radar250_montaj"),
+  "bos-250": car250("bos250_montaj"),
+  "sise-250": car250("sise250_montaj"),
+  "damper-250": car250("damper250_montaj"),
+  "ikram-250": car250("ikram250_montaj"),
+  "telefon-250": car250("telefon250_montaj"),
 };
 
 export const vehicleOf = (id: string) => VEHICLES[id] ?? VEHICLES["yolcu-250"];

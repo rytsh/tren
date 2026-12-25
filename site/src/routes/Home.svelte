@@ -3,7 +3,7 @@
   import Topbar from "../lib/components/Topbar.svelte";
   import Footer from "../lib/components/Footer.svelte";
   import AnatomyFigure from "../lib/components/AnatomyFigure.svelte";
-  import { MODELS, modelById, modelParts, partCount, partImage, qtyOf, hasCad, hasBody, type ModelId } from "../lib/catalog";
+  import { MODELS, modelById, modelParts, partImage, qtyOf, hasCad, hasBody, type ModelId } from "../lib/catalog";
   import { PARTS } from "../lib/bom";
 
   let selected = $state<ModelId>("bd-040");
@@ -14,8 +14,8 @@
   const catalogOnly = $derived(router.location === "/modeller");
   const model = $derived(modelById(selected));
   const featured = $derived([...PARTS.filter((p) => model.featured.includes(p.id)), ...modelParts(model.id).filter((p) => !model.featured.includes(p.id))].slice(0, 8));
-  const catalog = $derived(MODELS.filter((m) => (category === "Tümü" || (category === "Çekiş" ? m.family !== "Vagon" : m.family === "Vagon")) && `${m.name} ${m.kind} ${m.functions.map((f) => f.name).join(" ")}`.toLocaleLowerCase("tr").includes(query)));
-  const img = (m: { image: string }) => `figures/${m.image}${lit ? "-lit" : ""}.svg`;
+  const catalog = $derived(MODELS.filter((m) => (category === "Tümü" || (category === "Çekiş" ? m.family === "Lokomotif" || m.family === "Tender" : category === "Oyun" ? m.family === "Oyun" : m.family === "Vagon")) && `${m.name} ${m.kind} ${m.functions.map((f) => f.name).join(" ")}`.toLocaleLowerCase("tr").includes(query)));
+  const img = (m: typeof model) => `figures/${m.image}${lit ? '-lit' : ''}.svg`;
   const pad = (n: number) => String(n).padStart(2, "0");
   const steps = [
     { title: "Tolerans kuponu", text: "Aks ve rulman deliğini kendi yazıcında ölç.", image: "part-wheel" },
@@ -56,10 +56,10 @@
           <img src={img(model)} alt={model.description} width="800" height="500" fetchpriority="high" />
         </a>
       {:else}
-        <div class="art anat">{#key model.anatomy}<AnatomyFigure id={model.anatomy ?? "worm-drive"} title="{model.name}: mekanizma" stageOnly />{/key}</div>
+        <div class="art anat">{#key model.anatomy}<AnatomyFigure id={model.anatomy ?? "n20-drive"} title="{model.name}: mekanizma" stageOnly />{/key}</div>
       {/if}
-      <div class="corner drawing-caption" data-at="bl"><strong>{view === "model" ? model.name : model.anatomy === "coupler" ? "Kanca + halka + ara kablo" : model.anatomy === "charging-station" ? "Döner şarj kolları" : "Sonsuz vida tahriki"}</strong> · {view === "model" ? `${model.length} × ${model.width} mm` : model.anatomy === "coupler" ? "güç + veri · temsili" : model.anatomy === "charging-station" ? "istasyon şarjı · temsili" : "30:1 · temsili"}</div>
-      <span class="corner" data-at="br">{lit && view === "model" ? `Işık: ${model.lights} · temsili` : "Açıklayıcı çizim · ölçeksiz"}</span>
+      <div class="corner drawing-caption" data-at="bl"><strong>{view === "model" ? model.name : model.anatomy === 'trenbus' ? 'TrenBus' : model.anatomy === "coupler" ? "Kanca + halka + ara kablo" : model.anatomy === "charging-station" ? "Döner şarj kolları" : "N20 motor ve dişliler"}</strong> · {view === "model" ? `${model.length} × ${model.width} mm` : model.anatomy === 'trenbus' ? 'kablo testi' : model.anatomy === "coupler" ? "güç + veri · temsili" : model.anatomy === "charging-station" ? "istasyon şarjı · temsili" : "1:1 düz dişli · temsili"}</div>
+      <span class="corner" data-at="br">{lit && view === 'model' ? `Işık: ${model.lights} · temsili` : 'Açıklayıcı çizim · ölçeksiz'}</span>
     </div>
 
     <aside class="plate parts">
@@ -79,7 +79,7 @@
         {/each}
       </ol>
       <div class="bus"><span class="label">TrenBus</span><span class="mono role" data-role={model.bus}>{model.bus}</span>{#each model.functions as f}<span class="fn"><b>{f.name}</b> {f.detail}</span>{/each}</div>
-      {#if hasCad(model.id)}<a href={`/parcalar?model=${selected}`} use:link class="arrow-link all">{partCount(selected)} baskı parçasının hepsi</a>{/if}
+      {#if hasCad(model.id)}<a href={`/lokomotif?model=${selected}`} use:link class="arrow-link all">Modeli ve baskı dosyalarını incele</a>{/if}
     </aside>
   </section>
 {/if}
@@ -88,7 +88,7 @@
   <div class="section-head">
     <div><span class="label">{catalogOnly ? "Kütüphane" : "Sayfa 02"}</span><h2>{catalogOnly ? "Model kütüphanesi" : "Atölyedeki modeller"}</h2></div>
     <div class="seg filters" role="group" aria-label="Model türü">
-      {#each ["Tümü", "Çekiş", "Vagonlar"] as c}<button class:active={category === c} aria-pressed={category === c} onclick={() => (category = c)}>{c}</button>{/each}
+      {#each ["Tümü", "Çekiş", "Vagonlar", "Oyun"] as c}<button class:active={category === c} aria-pressed={category === c} onclick={() => (category = c)}>{c}</button>{/each}
     </div>
   </div>
   {#if query}<p class="search-result">“{query}” için {catalog.length} model. <a href="/modeller" use:link class="link">Aramayı temizle</a></p>{/if}
@@ -144,9 +144,10 @@
   .actions { display: flex; gap: 8px; padding-bottom: 2px; }
 
   .bench { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; }
-  .stage { min-height: 0; aspect-ratio: 16 / 8.2; display: grid; }
+  .stage { min-height: 0; aspect-ratio: 16 / 8.2; display: grid; grid-template-rows:minmax(0,1fr); }
   .art { display: grid; place-items: center; padding: 34px 28px; min-height: 0; }
   .art img { width: 100%; height: 100%; max-height: 460px; object-fit: contain; transition: transform 300ms var(--ease-out); }
+  .art img { min-height:0; max-height:100%; }
   .art.anat { place-items: stretch; padding: 40px 8px 30px; }
   a.art:hover img { transform: translateY(-3px); }
   .art :global(.figure) { width: 100%; }

@@ -90,7 +90,12 @@
         "radar-250": 4,
         "sarj-250": 4,
         "ses-250": 4,
-        "gozlem-250": 4
+        "gozlem-250": 4,
+        "bos-250": 4,
+        "sise-250": 4,
+        "damper-250": 4,
+        "ikram-250": 4,
+        "telefon-250": 4
       }
     },
     {
@@ -173,7 +178,12 @@
         "radar-250": 4,
         "sarj-250": 4,
         "ses-250": 4,
-        "gozlem-250": 4
+        "gozlem-250": 4,
+        "bos-250": 4,
+        "sise-250": 4,
+        "damper-250": 4,
+        "ikram-250": 4,
+        "telefon-250": 4
       }
     },
     {
@@ -245,11 +255,11 @@
       "mass_g_petg": 55.5,
       "bodies": 1,
       "fits_x2d": true,
-      "qty_per_loco": 1,
+      "qty_per_loco": 0,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Eski dosya adı uyumluluk için korunur; iki aks arası 52 mm, 4× 684ZZ, Z pimi ve salınım sınırlayıcı, ayrı silindir taşıyıcısı dört M3 ile"
+      "notes_tr": "RS-370 seçeneği. N20 motor için bunun yerine klasik serideki lok_boji_n20 basılır. Eski dosya adı korunur; iki aks arası 52 mm, 4× 684ZZ, Z pimi ve salınım sınırlayıcı, ayrı silindir taşıyıcısı dört M3 ile"
     },
     {
       "id": "lok_on_boji",
@@ -320,11 +330,11 @@
       "mass_g_petg": 1.8,
       "bodies": 2,
       "fits_x2d": true,
-      "qty_per_loco": 1,
+      "qty_per_loco": 0,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "İki gövde (göbek+helis), dilimleyicide birleşir"
+      "notes_tr": "Yalnız RS-370 seçeneği. İki gövde (göbek+helis), dilimleyicide birleşir"
     },
     {
       "id": "karsi_disli_m1_z30",
@@ -345,11 +355,11 @@
       "mass_g_petg": 5.5,
       "bodies": 1,
       "fits_x2d": true,
-      "qty_per_loco": 1,
+      "qty_per_loco": 0,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
-      "notes_tr": "Ön aksa sıkı geçme + M3 set vidası"
+      "notes_tr": "Yalnız RS-370 seçeneği. Ön aksa sıkı geçme + M3 set vidası"
     },
     {
       "id": "lok_platform_on",
@@ -495,7 +505,7 @@
       "mass_g_petg": 146.3,
       "bodies": 1,
       "fits_x2d": true,
-      "qty_per_loco": 1,
+      "qty_per_loco": 0,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
@@ -570,7 +580,7 @@
       "mass_g_petg": 8.9,
       "bodies": 1,
       "fits_x2d": true,
-      "qty_per_loco": 1,
+      "qty_per_loco": 0,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
@@ -670,7 +680,7 @@
       "mass_g_petg": 4.9,
       "bodies": 1,
       "fits_x2d": true,
-      "qty_per_loco": 1,
+      "qty_per_loco": 0,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_straight_track": 0,
@@ -731,7 +741,12 @@
         "radar-250": 0,
         "sarj-250": 0,
         "ses-250": 0,
-        "gozlem-250": 0
+        "gozlem-250": 0,
+        "bos-250": 0,
+        "sise-250": 0,
+        "damper-250": 0,
+        "ikram-250": 0,
+        "telefon-250": 0
       }
     },
     {
@@ -864,7 +879,12 @@
         "radar-250": 0,
         "sarj-250": 0,
         "ses-250": 0,
-        "gozlem-250": 0
+        "gozlem-250": 0,
+        "bos-250": 0,
+        "sise-250": 0,
+        "damper-250": 0,
+        "ikram-250": 0,
+        "telefon-250": 0
       }
     },
     {
@@ -897,7 +917,12 @@
         "radar-250": 2,
         "sarj-250": 2,
         "ses-250": 2,
-        "gozlem-250": 2
+        "gozlem-250": 2,
+        "bos-250": 2,
+        "sise-250": 2,
+        "damper-250": 2,
+        "ikram-250": 2,
+        "telefon-250": 2
       }
     },
     {
@@ -930,7 +955,12 @@
         "radar-250": 0,
         "sarj-250": 0,
         "ses-250": 0,
-        "gozlem-250": 0
+        "gozlem-250": 0,
+        "bos-250": 0,
+        "sise-250": 0,
+        "damper-250": 0,
+        "ikram-250": 0,
+        "telefon-250": 0
       }
     },
     {
@@ -963,7 +993,12 @@
         "radar-250": 0,
         "sarj-250": 0,
         "ses-250": 0,
-        "gozlem-250": 0
+        "gozlem-250": 0,
+        "bos-250": 0,
+        "sise-250": 0,
+        "damper-250": 0,
+        "ikram-250": 0,
+        "telefon-250": 0
       }
     },
     {
@@ -996,7 +1031,12 @@
         "radar-250": 0,
         "sarj-250": 0,
         "ses-250": 0,
-        "gozlem-250": 0
+        "gozlem-250": 0,
+        "bos-250": 0,
+        "sise-250": 0,
+        "damper-250": 0,
+        "ikram-250": 0,
+        "telefon-250": 0
       }
     },
     {
@@ -1028,7 +1068,12 @@
         "enerji-250": 1,
         "radar-250": 1,
         "ses-250": 1,
-        "gozlem-250": 1
+        "gozlem-250": 1,
+        "bos-250": 1,
+        "sise-250": 1,
+        "damper-250": 1,
+        "ikram-250": 1,
+        "telefon-250": 1
       }
     },
     {
@@ -1061,7 +1106,12 @@
         "radar-250": 4,
         "sarj-250": 4,
         "ses-250": 4,
-        "gozlem-250": 4
+        "gozlem-250": 4,
+        "bos-250": 4,
+        "sise-250": 4,
+        "damper-250": 4,
+        "ikram-250": 4,
+        "telefon-250": 4
       }
     },
     {
@@ -1094,7 +1144,12 @@
         "radar-250": 1,
         "sarj-250": 1,
         "ses-250": 1,
-        "gozlem-250": 1
+        "gozlem-250": 1,
+        "bos-250": 1,
+        "sise-250": 1,
+        "damper-250": 1,
+        "ikram-250": 1,
+        "telefon-250": 1
       }
     },
     {
@@ -1128,6 +1183,11 @@
         "sarj-250": 1,
         "ses-250": 1,
         "gozlem-250": 1,
+        "bos-250": 1,
+        "sise-250": 1,
+        "damper-250": 1,
+        "ikram-250": 1,
+        "telefon-250": 1,
         "tender-160": 1
       }
     },
@@ -1651,7 +1711,7 @@
       "qty_per_straight_track": 0,
       "notes_tr": "Ters basılır; sabit göbek, N20 mil ve vida delikleri, 2 vida tırnağı (platformda delik montajda delinir)",
       "qty_by_model": {
-        "radar-250": 1
+        "radar-250": 0
       }
     },
     {
@@ -1679,7 +1739,7 @@
       "qty_per_straight_track": 0,
       "notes_tr": "Dişli yüzü yatakta; N20 pinyonu (m1 z10) ile",
       "qty_by_model": {
-        "radar-250": 1
+        "radar-250": 0
       }
     },
     {
@@ -1735,7 +1795,7 @@
       "qty_per_straight_track": 0,
       "notes_tr": "Ağzı yatakta; Ø2 pimle direk çatalına",
       "qty_by_model": {
-        "radar-250": 1
+        "radar-250": 0
       }
     },
     {
@@ -1848,7 +1908,12 @@
         "radar-250": 4,
         "sarj-250": 4,
         "ses-250": 4,
-        "gozlem-250": 4
+        "gozlem-250": 4,
+        "bos-250": 4,
+        "sise-250": 4,
+        "damper-250": 4,
+        "ikram-250": 4,
+        "telefon-250": 4
       }
     },
     {
@@ -1865,26 +1930,31 @@
         "radar-250": 2,
         "sarj-250": 2,
         "ses-250": 2,
-        "gozlem-250": 2
+        "gozlem-250": 2,
+        "bos-250": 2,
+        "sise-250": 2,
+        "damper-250": 2,
+        "ikram-250": 2,
+        "telefon-250": 2
       }
     },
     {
-      "id": "motor_370",
-      "name_tr": "RF-370 / RS-370 DC motor",
+      "id": "motor_n20_drive",
+      "name_tr": "N20 redüktörlü motor, 6 V, 100:1 sınıfı",
       "qty_per_loco": 1,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_track_piece": 0,
-      "spec": "Ø24.4 × 30.5, Ø2.3 mil; 2S besleme 7.4 V nominal / 8.4 V tam dolu (motor ölçüleri ve gerilim sınırı doğrulanmadı)"
+      "spec": "Çıkışta yaklaşık 150–330 dev/dk. 10 × 12 mm gövde, Ø3 D mil. Hız, boy ve sıkışma akımını kendi motorunda ölç"
     },
     {
-      "id": "screw_m25x6",
-      "name_tr": "M2.5×6 vida",
+      "id": "screw_m25x8",
+      "name_tr": "M2.5×8 vida (plastiğe)",
       "qty_per_loco": 2,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_track_piece": 0,
-      "spec": "Motor ön yüzü"
+      "spec": "N20 motor kapağı"
     },
     {
       "id": "screw_m2_crank",
@@ -1954,7 +2024,12 @@
         "radar-250": 0,
         "sarj-250": 0,
         "ses-250": 0,
-        "gozlem-250": 0
+        "gozlem-250": 0,
+        "bos-250": 0,
+        "sise-250": 0,
+        "damper-250": 0,
+        "ikram-250": 0,
+        "telefon-250": 0
       }
     },
     {
@@ -1971,7 +2046,12 @@
         "radar-250": 4,
         "sarj-250": 4,
         "ses-250": 4,
-        "gozlem-250": 4
+        "gozlem-250": 4,
+        "bos-250": 4,
+        "sise-250": 4,
+        "damper-250": 4,
+        "ikram-250": 4,
+        "telefon-250": 4
       }
     },
     {
@@ -1997,7 +2077,12 @@
         "radar-250": 0,
         "sarj-250": 0,
         "ses-250": 0,
-        "gozlem-250": 0
+        "gozlem-250": 0,
+        "bos-250": 0,
+        "sise-250": 0,
+        "damper-250": 0,
+        "ikram-250": 0,
+        "telefon-250": 0
       }
     },
     {
@@ -2014,7 +2099,12 @@
         "radar-250": 0,
         "sarj-250": 0,
         "ses-250": 0,
-        "gozlem-250": 0
+        "gozlem-250": 0,
+        "bos-250": 0,
+        "sise-250": 0,
+        "damper-250": 0,
+        "ikram-250": 0,
+        "telefon-250": 0
       }
     },
     {
@@ -2028,12 +2118,12 @@
     },
     {
       "id": "led_5mm",
-      "name_tr": "5 mm sıcak beyaz LED + 220 Ω direnç",
+      "name_tr": "5 mm sıcak beyaz LED + 100 Ω direnç",
       "qty_per_loco": 1,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_track_piece": 0,
-      "spec": "Ön fener"
+      "spec": "Ön fener; lokomotif GPIO10"
     },
     {
       "id": "lens_10mm",
@@ -2064,30 +2154,30 @@
     },
     {
       "id": "charger_2s",
-      "name_tr": "2S şarj modülü / USB-C PD tetik",
+      "name_tr": "Yedek: 2S dengeli masa şarj cihazı",
       "qty_per_loco": 0,
-      "qty_per_tender": 1,
+      "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_track_piece": 0,
-      "spec": "Şarj istasyonu için (Faz 4'te kesinleşecek)"
+      "spec": "USB-C modül kullanılmayacaksa paketle uyumlu hazır cihaz"
     },
     {
       "id": "esp32",
-      "name_tr": "ESP32 dev kartı (ör. ESP32-C3 SuperMini)",
+      "name_tr": "ESP32-C3-DevKitM-1 ana kart + SN65HVD230",
       "qty_per_loco": 1,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_track_piece": 0,
-      "spec": "Kazan içine"
+      "spec": "Kabinde; Wi-Fi erişim noktası, telefon paneli ve CAN yöneticisi"
     },
     {
       "id": "motor_driver",
-      "name_tr": "DRV8833 veya TB6612FNG sürücü",
+      "name_tr": "İki girişli motor sürücüsü (DRV8833 modülü)",
       "qty_per_loco": 1,
       "qty_per_tender": 0,
       "qty_per_coach": 0,
       "qty_per_track_piece": 0,
-      "spec": "Tek motor"
+      "spec": "Tek kanal kullanılır. nSLEEP etkin olmalı; sıkışma akımı 1,5 A üstündeyse kullanma"
     },
     {
       "id": "buck_logic",
@@ -2132,7 +2222,7 @@
       "qty_per_tender": 1,
       "qty_per_coach": 0,
       "qty_per_track_piece": 0,
-      "spec": "Tender Ø8 deliğinden; kesit/konnektör/sigorta AÇIK KARAR (motor akımına göre)"
+      "spec": "Tender Ø8 deliğinden; 0,5 mm² silikon çift, kutuplu 2 pin fiş. Kol sigortası 2 A (N20 için başlangıç değeri)"
     },
     {
       "id": "acc_conn",
@@ -2148,7 +2238,12 @@
         "radar-250": 0,
         "sarj-250": 0,
         "ses-250": 0,
-        "gozlem-250": 0
+        "gozlem-250": 0,
+        "bos-250": 0,
+        "sise-250": 0,
+        "damper-250": 0,
+        "ikram-250": 0,
+        "telefon-250": 0
       }
     },
     {
@@ -2165,7 +2260,12 @@
         "radar-250": 0,
         "sarj-250": 0,
         "ses-250": 0,
-        "gozlem-250": 0
+        "gozlem-250": 0,
+        "bos-250": 0,
+        "sise-250": 0,
+        "damper-250": 0,
+        "ikram-250": 0,
+        "telefon-250": 0
       }
     },
     {
@@ -2175,7 +2275,7 @@
       "qty_per_tender": 1,
       "qty_per_coach": 0,
       "qty_per_track_piece": 0,
-      "spec": "Değer ve tür AÇIK KARAR"
+      "spec": "1,5 A; tender dağıtımından ortak kart J6 girişine"
     },
     {
       "id": "cable_tie_25",
@@ -2191,7 +2291,12 @@
         "radar-250": 2,
         "sarj-250": 2,
         "ses-250": 2,
-        "gozlem-250": 2
+        "gozlem-250": 2,
+        "bos-250": 2,
+        "sise-250": 2,
+        "damper-250": 2,
+        "ikram-250": 2,
+        "telefon-250": 2
       }
     },
     {
@@ -2217,7 +2322,12 @@
         "radar-250": 2,
         "sarj-250": 2,
         "ses-250": 2,
-        "gozlem-250": 2
+        "gozlem-250": 2,
+        "bos-250": 2,
+        "sise-250": 2,
+        "damper-250": 2,
+        "ikram-250": 2,
+        "telefon-250": 2
       }
     },
     {
@@ -2230,7 +2340,12 @@
         "radar-250": 1,
         "sarj-250": 1,
         "ses-250": 1,
-        "gozlem-250": 1
+        "gozlem-250": 1,
+        "bos-250": 1,
+        "sise-250": 1,
+        "damper-250": 1,
+        "ikram-250": 1,
+        "telefon-250": 1
       }
     },
     {
@@ -2244,6 +2359,11 @@
         "sarj-250": 1,
         "ses-250": 1,
         "gozlem-250": 1,
+        "bos-250": 1,
+        "sise-250": 1,
+        "damper-250": 1,
+        "ikram-250": 1,
+        "telefon-250": 1,
         "tender-160": 1
       }
     },
@@ -2258,13 +2378,18 @@
         "sarj-250": 2,
         "ses-250": 2,
         "gozlem-250": 2,
+        "bos-250": 2,
+        "sise-250": 2,
+        "damper-250": 2,
+        "ikram-250": 2,
+        "telefon-250": 2,
         "tender-160": 2
       }
     },
     {
       "id": "bus_jumper",
-      "name_tr": "TrenBus ara kablosu 80 mm, 4 damar 26 AWG, iki ucu fişli",
-      "spec": "Araç başına 1 (öndeki araca); tenderinki lokomotife (lokomotif kabininde yuva yok: kablo kabin arka açıklığından girer)",
+      "name_tr": "TrenBus ara kablosu, 4 damar, iki ucu fişli",
+      "spec": "80 mm başlangıç ölçüsü; CAN çifti bükümlü. Kesiti toplam yük ve gerilim düşümüne göre doğrula.",
       "qty_by_model": {
         "yolcu-250": 1,
         "enerji-250": 1,
@@ -2272,33 +2397,76 @@
         "sarj-250": 1,
         "ses-250": 1,
         "gozlem-250": 1,
+        "bos-250": 1,
+        "sise-250": 1,
+        "damper-250": 1,
+        "ikram-250": 1,
+        "telefon-250": 1
+      }
+    },
+    {
+      "id": "bus_cab",
+      "name_tr": "Tender ön yuvasından kabine TrenBus kablosu",
+      "spec": "Kabin arka açıklığından kontrol kartına. Boyu virajda ölç; lokomotifte yalnız CAN-H ve CAN-L bağlanır, 1 ve 4 yalıtılır. Güç ayrı çiftte.",
+      "qty_by_model": {
         "tender-160": 1
       }
     },
     {
       "id": "trenbus_cable",
-      "name_tr": "TrenBus iç kablosu 4 damar silikon 26 AWG",
-      "spec": "Gövde içinde yuvadan yuvaya ~300 mm; araç düğümüne dallanır",
+      "name_tr": "TrenBus iç kablosu, 4 damar",
+      "spec": "İki yuva arasındaki gerçek güzergâhta ölç. Radar ön yuvası için ayrı platform tutucusu gerekir.",
       "qty_by_model": {
         "yolcu-250": 1,
         "enerji-250": 1,
         "radar-250": 1,
         "sarj-250": 1,
         "ses-250": 1,
-        "gozlem-250": 1
+        "gozlem-250": 1,
+        "bos-250": 1,
+        "sise-250": 1,
+        "damper-250": 1,
+        "ikram-250": 1,
+        "telefon-250": 1,
+        "tender-160": 1
       }
     },
     {
       "id": "node_esp32c3",
-      "name_tr": "Araç düğümü: ESP32-C3 + SN65HVD230 CAN alıcı-verici",
-      "spec": "docs/standart.md §3 (öneri, doğrulanmadı)",
+      "name_tr": "Araç düğümü: ESP32-C3-DevKitM-1 + SN65HVD230",
+      "spec": "Her düğüme farklı numara ver. Ortak kart kullanılırsa ayrı CAN modülü gerekmez.",
       "qty_by_model": {
-        "yolcu-250": 1,
+        "tender-160": 1,
         "enerji-250": 1,
-        "radar-250": 1,
-        "sarj-250": 1,
         "ses-250": 1,
-        "gozlem-250": 1
+        "sarj-250": 1,
+        "yolcu-250": 1,
+        "radar-250": 1,
+        "damper-250": 1
+      }
+    },
+    {
+      "id": "bus_board",
+      "name_tr": "TrenBus ortak vagon kartı R2 (isteğe bağlı)",
+      "spec": "64 × 42 mm; cad/designs/trenbus_kart.ket. Üretilmedi, denenmedi.",
+      "qty_by_model": {
+        "tender-160": 1,
+        "enerji-250": 1,
+        "ses-250": 1,
+        "sarj-250": 1,
+        "yolcu-250": 1,
+        "gozlem-250": 1,
+        "radar-250": 1,
+        "damper-250": 1
+      }
+    },
+    {
+      "id": "pack_sense",
+      "name_tr": "Gerilim bölücü: 33 kΩ, 10 kΩ, 100 nF",
+      "spec": "Korumalı paket çıkışı; ölçümü multimetreyle kalibre et",
+      "qty_by_model": {
+        "tender-160": 1,
+        "enerji-250": 1
       }
     },
     {
@@ -2334,17 +2502,17 @@
       }
     },
     {
-      "id": "sj_battery",
-      "name_tr": "2S Li-ion paket + BMS (şarj vagonu kendi paketi)",
-      "spec": "docs/standart.md §5 (öneri)",
+      "id": "sj_status",
+      "name_tr": "2 × PC817 optokuplör + 2 × 1 kΩ",
+      "spec": "Şarj LED çıkışı GPIO0, USB 5 V GPIO1",
       "qty_by_model": {
         "sarj-250": 1
       }
     },
     {
       "id": "sj_charger",
-      "name_tr": "2S şarj kartı + ters kutup koruması + sigorta",
-      "spec": "Kol temasından pakete; ölçüler AÇIK KARAR",
+      "name_tr": "IP2326 USB-C 2S şarj modülü, denge uçlu (B+, BM, B−)",
+      "spec": "5 V giriş, en çok 1 A. 2S sürümünü al; 3S ayarlı kart 2S pile takılmaz",
       "qty_by_model": {
         "sarj-250": 1
       }
@@ -2366,11 +2534,107 @@
       }
     },
     {
-      "id": "n20_motor",
-      "name_tr": "N20 redüktörlü motor (3 V/6 V, 30–60 dev/dk VARSAYIM) + m1 z10 pinyon",
-      "spec": "Kaide üst plakasına 2× M1.6; tabla dişlisine rd_cd = 33,15 mm",
+      "id": "radar_servo",
+      "name_tr": "9 g mikro servo (SG90 ölçüsü)",
+      "spec": "Kaide altından girer, 2× M2 × 8; düz çift kol tabladaki yuvaya oturur",
       "qty_by_model": {
         "radar-250": 1
+      }
+    },
+    {
+      "id": "radar_tof",
+      "name_tr": "VL53L1X mesafe sensörü kartı (13 × 18 mm)",
+      "spec": "I2C 0x29, 3,3 V. Çanağın ortasına iki M2 ile. Kart boyunu ölç",
+      "qty_by_model": {
+        "radar-250": 1
+      }
+    },
+    {
+      "id": "mist_disc",
+      "name_tr": "5 V ultrasonik buhar kiti, 20 mm disk + sürücü kartı",
+      "spec": "Yaklaşık 108 kHz, 300 mA, 2 W. Diskin halkalı contası dahil Ø20 mm",
+      "qty_by_model": {
+        "bd-040": 1
+      }
+    },
+    {
+      "id": "mist_wick",
+      "name_tr": "Nemlendirici fitili Ø8 mm, 50 mm",
+      "spec": "Depodan diske su taşır; ayda bir değiştir",
+      "qty_by_model": {
+        "bd-040": 1
+      }
+    },
+    {
+      "id": "mist_switch",
+      "name_tr": "3,3 V ile açılan MOSFET modülü",
+      "spec": "Buhar sürücüsünün 5 V beslemesini keser; GPIO1",
+      "qty_by_model": {
+        "bd-040": 1
+      }
+    },
+    {
+      "id": "mist_ring",
+      "name_tr": "O-ring 8 × 1,5 mm + 4 × M2 × 8 vida",
+      "spec": "Su kapağı contası",
+      "qty_by_model": {
+        "bd-040": 1
+      }
+    },
+    {
+      "id": "damper_axle",
+      "name_tr": "M4 × 16 vida",
+      "spec": "Kasanın arka mili; ayakta serbest döner, kasaya vidalanır",
+      "qty_by_model": {
+        "damper-250": 1
+      }
+    },
+    {
+      "id": "damper_pull",
+      "name_tr": "M3 × 25 vida + pul",
+      "spec": "Kasa dişlisini kasadaki kare yuvaya çeker",
+      "qty_by_model": {
+        "damper-250": 1
+      }
+    },
+    {
+      "id": "damper_servo",
+      "name_tr": "MG90S metal dişli 9 g servo + çift kol",
+      "spec": "Sehpaya 2 × M2 × 8 ile. Kablosu yaklaşık 10 cm uzatılır",
+      "qty_by_model": {
+        "damper-250": 1
+      }
+    },
+    {
+      "id": "damper_cap",
+      "name_tr": "470 µF 10 V kondansatör",
+      "spec": "Servo 5 V ve GND arasına, servoya yakın",
+      "qty_by_model": {
+        "damper-250": 1
+      }
+    },
+    {
+      "id": "idler_screw",
+      "name_tr": "M3 × 10 vida",
+      "spec": "Ara dişli milleri; dişliyi sıkma",
+      "qty_by_model": {
+        "bd-040": 2
+      }
+    },
+    {
+      "id": "rear_grub",
+      "name_tr": "M3 × 4 set vidası",
+      "spec": "Arka aks dişlisi",
+      "qty_by_model": {
+        "bd-040": 1
+      }
+    },
+    {
+      "id": "tyre",
+      "name_tr": "O-ring 38 × 2 mm (iç çap × kalınlık)",
+      "spec": "Tahrik tekerleklerindeki kanala; tutuşu artırır",
+      "qty_by_model": {
+        "bd-040": 4
       }
     },
     {
@@ -2384,15 +2648,15 @@
     {
       "id": "speaker_40",
       "name_tr": "40 mm hoparlör (4–8 Ω)",
-      "spec": "İç halkaya yapıştırılır",
+      "spec": "DFPlayer SPK1–SPK2 arasına; iki ızgaradan birini kullan",
       "qty_by_model": {
-        "ses-250": 2
+        "ses-250": 1
       }
     },
     {
       "id": "amp_card",
-      "name_tr": "Ses kartı (MAX98357 I2S amfi veya DFPlayer Mini, VARSAYIM)",
-      "spec": "Kızağa dik takılır",
+      "name_tr": "DFPlayer Mini + microSD",
+      "spec": "UART 9600; tek hoparlör, kendi /mp3/0001.mp3 dosyan",
       "qty_by_model": {
         "ses-250": 1
       }
@@ -2408,8 +2672,8 @@
     },
     {
       "id": "camera_esp32",
-      "name_tr": "ESP32-CAM sınıfı kamera modülü (VARSAYIM)",
-      "spec": "Kubbe tepesindeki Ø10 yuvaya bakar",
+      "name_tr": "XIAO ESP32S3 Sense + SN65HVD230",
+      "spec": "Kamera görüşünü kubbe açıklığında kontrol et. JPEG Wi-Fi, komut CAN.",
       "qty_by_model": {
         "gozlem-250": 1
       }
@@ -2417,7 +2681,7 @@
     {
       "id": "battery_2s_en",
       "name_tr": "2S Li-ion paket + BMS + ideal diyot (enerji vagonu)",
-      "spec": "Pil rafına; TrenBus BAT+ besler",
+      "spec": "Pil rafına; kendi anahtarı ve 1,5 A sigortasıyla ortak kart R2 J6 girişine",
       "qty_by_model": {
         "enerji-250": 1
       }
@@ -2442,8 +2706,8 @@
     },
     {
       "id": "st_supply",
-      "name_tr": "İstasyon şarj beslemesi (USB-C PD → 8,4 V CC/CV) + röle/MOSFET",
-      "spec": "Raylar temas doğrulanana kadar enerjisiz; AÇIK KARAR",
+      "name_tr": "İstasyon beslemesi: 5 V 2 A USB adaptör + anahtar",
+      "spec": "Lamalar yalnız 5 V taşır, pili vagondaki modül doldurur. Kol testi bitene kadar enerjisiz",
       "qty_per_station": 1
     }
   ]

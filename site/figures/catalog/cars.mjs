@@ -4,6 +4,7 @@
 import * as k from "../../anatomy/kit/iso-kit.mjs";
 import * as G from "../../anatomy/kit/lathe.mjs";
 import { scene } from "../common.mjs";
+import { rtGear } from "../runtime.mjs";
 
 // heights from the rail top: underframe top 51, cantrail 121, roof crown 133 (≤ 135, docs/standart.md)
 export const CAR = { half: 45, x0: -118, x1: 118, beam: 125, bogie: 75, z0: 51, side: 121, crown: 133 };
@@ -15,7 +16,7 @@ const F0 = G.frameOf([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
 export function makeCar(api, kind) {
   const { wheelset, circleY, rectY, rectX, circleX, track, halo, svgOf, AXLE_H, Z } = api;
   const W = 800, H = 500;
-  const tall = { radar: 160, gozlem: 166 }[kind] ?? CAR.crown + 8;
+  const tall = { radar: 160, gozlem: 166, sise: 206, telefon: 176 }[kind] ?? CAR.crown + 8;
   const P = k.fitProjection([[-160, -36, -13], [160, 36, -13], [-128, 47, 0], [128, -47, 0], [-122, -47, tall], [122, 47, tall]], W, H, { pad: 12, azimuth: 56, elevation: 26 });
   const Sc = scene(P);
   const { box, prism, Ln, Dots, at, disc, put, record } = Sc;
@@ -24,7 +25,7 @@ export function makeCar(api, kind) {
 
   // ── underframe: one axle at each end, not two four-wheel bogies ──
   for (const bx of [-C.bogie, C.bogie]) {
-    wheelset(Sc, bx, { spokes: 8, prefix: "axletruck.wheel" });
+    wheelset(Sc, bx, { spokes: 10, prefix: "axletruck.wheel" });
     for (const y of [-19, 13]) box("axletruck.side", [bx - 14, y, Z(-10)], [bx + 14, y + 6, Z(12)], { tone: "hi" }, { r: 1, extra: y > 0 ? Ln(circleY(P, y + 6, bx, AXLE_H, 4.5), { tone: "mid" }) : "" });
     box("bogie.bolster", [bx - 5, -13, Z(5)], [bx + 5, 13, Z(11)], { tone: "hi" }, { r: 0.6 });
     disc("bogie.pivot", alongZ([bx, 0, 0]), Z(11), Z(26), 4, { tone: "hi" });
@@ -90,11 +91,13 @@ export function makeCar(api, kind) {
   const tail = `<path class="tc-lamp" d="${circleX(P, C.x1, 30, Z(40), 3, 20)}"/><path class="tc-lamp" d="${circleX(P, C.x1, -30, Z(40), 3, 20)}"/>`;
   const glowAt = (p, r) => { const [x, y] = at(p); glow.push(`<circle class="tc-glow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="url(#__GLOW__)"/>`); };
 
+  const panels = (xs,w,z,h) => Ln(xs.map(x=>rectY(P,C.half,x-w/2,x+w/2,Z(z-h/2),Z(z+h/2),2)).join(''),{tone:'mid'}) +
+    Dots(xs.flatMap(x=>[-1,1].map(s=>at([x+s*(w/2-4),C.half,Z(z)]))),{tone:'hi',size:.65});
   let label = "";
   if (kind === "yolcu") {
-    const n = 8, pitch = 25;
+    const n = 8, pitch = 22.5;
     const xs = Array.from({ length: n }, (_, i) => -((n - 1) * pitch) / 2 + i * pitch);
-    const wins = xs.map((x) => windowY(x - 8.5, x + 8.5, Z(60), Z(88), 3)).join("") + Ln(xs.map((x) => k.pathOf([at([x - 8.5, C.half, Z(80)]), at([x + 8.5, C.half, Z(80)])])).join(""), { tone: "mid" });
+    const wins = panels(xs,20.5,45,15) + xs.map((x) => windowY(x - 9, x + 9, Z(58), Z(84), 2)).join("");
     const doors = [-1, 1].map((s) => Ln(rectY(P, C.half, s * 108 - 8, s * 108 + 8, C.z0 + 2, Z(90), 2), { tone: "mid" }) + windowY(s * 108 - 5, s * 108 + 5, Z(68), Z(86), 2)).join("");
     prism("body", F0, [[-C.half, C.z0], [C.half, C.z0], ...arc(C.half, R)], C.x0, C.x1, { tone: "hi" }, { extra: wins + doors + belt([Z(55), Z(94)]) + endDoor() + [-30, 30].map((y) => windowX(y - 7, y + 7, Z(62), Z(86))).join("") + rivetRow(C.z0 + 4) + tail });
     roof();
@@ -129,8 +132,7 @@ export function makeCar(api, kind) {
     // dish: a turned shell facing +y, tilted up a little
     const dishF = G.frameOf([RX, 4, base + 64], [0.42, 0.84, 0.34], [0.894, -0.447, 0], [-0.152, -0.304, 0.94]);
     Sc.turned("radar.dish", dishF, [[0, 4], [2, 14, 1], [5, 24, 1], [8, 30, 1], [9, 31]], { tone: "hi" }, { inner: Ln(G.arcOf(dishF, 5, 24, P) + G.arcOf(dishF, 2, 14, P), { tone: "mid" }) });
-    disc("radar.feed", dishF, 9, 22, 1.2, { tone: "hi" });
-    disc("radar.horn", dishF, 22, 26, 2.6, { tone: "hi" }, { bevel: 0.3 });
+    disc("radar.sensor", dishF, 9.2, 12, 8, { tone: "hi" }, { extra: `<path class="tc-hole" d="${k.pathOf(Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * 2 * Math.PI, u = dishF.u ?? [0.894, -0.447, 0], v = dishF.v ?? [-0.152, -0.304, 0.94], n = [0.42, 0.84, 0.34]; return at([0, 1, 2].map((j) => [RX, 4, base + 64][j] + n[j] * 12 + u[j] * 3.4 * Math.cos(a) + v[j] * 3.4 * Math.sin(a))); }), true)}"/>` });
     disc("beacon", alongZ([-60, 0, 0]), roofTop - 1, roofTop + 5, 3.2, { tone: "hi" }, { extra: `<path class="tc-led" d="${k.ring(-60, 0, 2.6, roofTop + 5, P, 20)}"/>` });
     glowAt([-60, 0, roofTop + 6], 16);
     glowAt([RX, 30, base + 74], 14);
@@ -170,7 +172,7 @@ export function makeCar(api, kind) {
     label = "Ses 250: posta/bagaj vagonu görünümü; iki yanda hoparlör ızgarası, çatıda düdük borusu, kayar kapılar.";
   } else if (kind === "gozlem") {
     const pitch = 32, xs = [-80, -48, -16, 16, 48];
-    const wins = xs.map((x) => windowY(x - 13, x + 13, Z(56), Z(92), 2.5)).join("");
+    const wins = panels(xs,28,43,10) + xs.map((x) => windowY(x - 13, x + 13, Z(56), Z(92), 2.5)).join("");
     prism("body", F0, [[-C.half, C.z0], [C.half, C.z0], ...arc(C.half, R)], C.x0, C.x1 - 22, { tone: "hi" }, { extra: wins + belt([Z(52)]).replace(/.*/, (m) => m) + rivetRow(C.z0 + 4, 22) + `<path class="tc-glass" d="${rectX(P, C.x1 - 22, -32, 32, Z(56), Z(92), 3)}"/>` });
     void pitch;
     prism("roof", F0, [...arc(C.half + 2, R + 0.2), ...arc(C.half + 2, R + 2.6).reverse()], C.x0 - 2, C.x1 - 20, { tone: "hi" });
@@ -187,6 +189,42 @@ export function makeCar(api, kind) {
     xs.forEach((x) => glowAt([x, C.half, Z(74)], 24));
     glowAt([-32, 0, domeZ + 16], 26);
     label = "Gözlem 250: geniş pencereli gözlem vagonu; çatıda camlı kubbe ve kamera, arkada korkuluklu balkon ve fener.";
+  } else {
+    // Oyun vagonları: cad/oyun.py. Platformun üstü z0.
+    const D = C.z0, sockets = () => { for (const s of [-1, 1]) box("bus.holder", [s * 110 - 5, -14, D], [s * 110 + 5, 14, D + 18], { tone: "hi" }, { r: 1, extra: s > 0 ? `<path class="tc-hole" d="${rectX(P, s * 110 + 5, -7, 7, D + 8, D + 14, 1)}"/>` : "" }); };
+    sockets();
+    if (kind === "bos") {
+      box("grid", [-100, -42, D], [100, 42, D + 4], { tone: "hi" }, { r: 3, extra: Array.from({ length: 10 }, (_, i) => [-30, -10, 10, 30].map((y) => `<path class="tc-hole" d="${k.ring(-90 + i * 20, y, 2, D + 4, P, 12)}"/>`).join("")).join("") });
+      label = "Boş 250: 20 mm aralıklı vida delikleri olan, üstü açık düz vagon.";
+    } else if (kind === "sise") {
+      const windows = [-49, 49].map((x) => `<path class="tc-hole" d="${rectY(P, 42, x - 20, x + 20, D + 24, D + 64, 18)}"/><path class="tc-glass" d="${rectY(P, 42, x - 17, x + 17, D + 27, D + 61, 15)}"/>`).join("");
+      box("crate", [-98, -42, D], [98, 42, D + 78], { tone: "hi" }, { r: 4, bevel: 0.5, extra: windows + [-49, 49].map((x) => `<path class="tc-hole" d="${k.ring(x, 0, 35, D + 78, P, 48)}"/>`).join("") });
+      for (const x of [-49, 49]) Sc.turned("bottle", alongZ([x, 0, 0]), [[D + 78.2, 31], [D + 104, 30, 1], [D + 122, 22, 1], [D + 138, 11, 1], [D + 146, 10]], { tone: "hi", className: "tc-cola" });
+      for (const x of [-49, 49]) disc("bottle.cap", alongZ([x, 0, 0]), D + 146, D + 154, 12, { tone: "hi", className: "rt-red" }, { bevel: 0.5 });
+      label = "Şişe 250: iki kola şişesini dik taşıyan, yanları pencereli dikdörtgen kasa.";
+    } else if (kind === "damper") {
+      box("base", [-100, -42, D], [100, 42, D + 3], { tone: "hi" }, { r: 3 });
+      const tub = G.frameOf([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]), post = [[-26, D + 3], [26, D + 3], [9, D + 58], [5, D + 63], [-5, D + 63], [-9, D + 58]];
+      box("hut", [-103, -42, D + 3], [-53, 42, D + 48], { tone: "hi" }, { r: 1, extra: `<path class="tc-hole" d="${rectY(P, 42, -87, -69, D + 30, D + 42, 1)}"/>` });
+      box("hut.roof", [-104.5, -44, D + 48], [-52.4, 44, D + 50.4], { tone: "hi", className: "rt-red" }, { r: 1 });
+      prism("post", tub, post, -51, -44, { tone: "hi" });
+      prism("tub", tub, [[-22, D + 16], [22, D + 16], [40, D + 68], [-40, D + 68]], -42.5, 57.5, { tone: "hi", className: "tc-signal" }, { extra: `<path class="tc-hole" d="${k.pathOf([at([-38.5, -36, D + 68]), at([53.5, -36, D + 68]), at([53.5, 36, D + 68]), at([-38.5, 36, D + 68])], true)}"/>` });
+      prism("post", tub, post, 59, 66, { tone: "hi" });
+      const gear = (z, teeth) => rtGear(teeth, teeth / 2 + 1, teeth / 2 - 1.2, 0).map(([a, b]) => [a, b + z]);
+      prism("gear.low", tub, gear(D + 29.35, 30), 67.4, 71.4, { tone: "hi", className: "rt-red" });
+      prism("gear.top", tub, gear(D + 55, 21), 67.4, 71.4, { tone: "hi", className: "tc-signal" }, { extra: Ln(circleX(P, 71.4, 0, D + 55, 3, 16), { tone: "hi" }) });
+      box("servo", [73.5, -17.3, D + 23.2], [96, 5.5, D + 35.4], { tone: "hi" }, { r: 0.6 });
+      box("servo.stand", [75, -25, D + 3], [77.6, 14, D + 39], { tone: "hi" }, { r: 0.5 });
+      label = "Damper 250: servo ve dişlilerle kasası iki yana devrilen motorlu vagon.";
+    } else if (kind === "ikram") {
+      box("tray", [-100, -42, D], [100, 42, D + 16], { tone: "hi" }, { r: 4, bevel: 0.4 });
+      for (const x of [-65, 0, 65]) box("bowl", [x - 32, -39, D + 16.2], [x + 32, 39, D + 42], { tone: "hi", className: "tc-signal" }, { r: 8, bevel: 0.5, extra: `<path class="tc-hole" d="${k.pathOf(Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); return at([x + Math.sign(c) * Math.min(29.5, 33 * Math.abs(c)), Math.sign(s) * Math.min(36.5, 41 * Math.abs(s)), D + 42]); }), true)}"/>` });
+      label = "İkram 250: üç çıkarılabilir kaseli atıştırmalık vagonu.";
+    } else {
+      box("block", [-90, -40, D], [90, 40, D + 30], { tone: "hi" }, { r: 5, bevel: 0.5, extra: [-60, -20].flatMap((x) => [24, -24].map((y) => `<path class="tc-hole" d="${k.pathOf([at([x - 13, y - 10, D + 30]), at([x + 13, y - 10, D + 30]), at([x + 13, y + 10, D + 30]), at([x - 13, y + 10, D + 30])], true)}"/>`)).join("") });
+      box("phone", [42, -38, D + 30.2], [51, 38, D + 122], { tone: "hi" }, { r: 3, bevel: 0.5, extra: `<path class="tc-glass" d="${rectX(P, 51, -34, 34, D + 34, D + 118, 4)}"/>` });
+      label = "Telefon 250: telefonu dik tutan yarığı ve kalem gözleri olan vagon.";
+    }
   }
 
   const glowDefs = `<radialGradient id="${kind}-glow"><stop offset="0" stop-color="#ffd25a" stop-opacity=".7"/><stop offset=".45" stop-color="#ffbf3a" stop-opacity=".28"/><stop offset="1" stop-color="#ffbf3a" stop-opacity="0"/></radialGradient>`;

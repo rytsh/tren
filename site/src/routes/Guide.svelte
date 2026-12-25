@@ -3,25 +3,29 @@
   import Topbar from "../lib/components/Topbar.svelte";
   import Footer from "../lib/components/Footer.svelte";
   import AnatomyFigure from "../lib/components/AnatomyFigure.svelte";
-    const tabs = [{ id: "mekanik", name: "İlk montaj" }, { id: "ray", name: "Ray bağlantısı" }, { id: "kuplor", name: "Bağlantı ve TrenBus" }, { id: "elektrik", name: "Vagon elektriği" }, { id: "sarj", name: "Otomatik şarj" }];
+  import Wiring from '../lib/components/Wiring.svelte';
+  import { modelById } from '../lib/catalog';
+  const vehicle = new URLSearchParams(router.querystring ?? '').get('model');
+  const tabs = [{ id: "mekanik", name: "İlk montaj" }, { id: "ray", name: "Ray bağlantısı" }, { id: "makas", name: "Makas" }, { id: "buhar", name: "Buhar" }, { id: "kuplor", name: "Bağlantı ve TrenBus" }, { id: "elektrik", name: "Vagon elektriği" }, { id: "sarj", name: "Otomatik şarj" }];
   const asked = new URLSearchParams(router.querystring ?? "").get("bolum");
   let section = $state(tabs.some((t) => t.id === asked) ? asked! : "mekanik");
   const pins = [
     { n: 1, name: "BAT+", detail: "tren besleme hattı, 2S pil 6,0–8,4 V, sigortalı", tone: "bat" },
     { n: 2, name: "CAN-H", detail: "veri hattı, öneri 125 kbit/s", tone: "can" },
-    { n: 3, name: "CAN-L", detail: "veri hattı", tone: "can" },
+    { n: 3, name: "CAN-L", detail: "CAN-H ile bükümlü veri çifti", tone: "low" },
     { n: 4, name: "GND", detail: "ortak toprak", tone: "gnd" },
   ];
   const roles = [
-    ["Besler", "BD 2-4-0, Tender 160, Enerji 250", "Pil paketi ideal diyot ve akım sınırıyla (öneri 2 A) BAT+ hattına bağlanır."],
-    ["Tüketir", "Yolcu, Radar, Ses, Gözlem 250", "Her araç girişinde PTC/eFuse (öneri 1 A) ve kendi 5 V / 3,3 V regülatörü."],
+    ["Yönetir", "BD 2-4-0", "Çekiş gücü tenderden ayrı kabloyla gelir."],
+    ["Besler", "Tender 160, isteğe bağlı Enerji 250", "Pil paketi ideal diyot ve akım sınırıyla (öneri 2 A) BAT+ hattına bağlanır."],
+    ["Tüketir", "Yolcu, Radar, Ses, Gözlem, Damper 250", "Her araç girişinde PTC/eFuse (öneri 1 A) ve kendi 5 V / 3,3 V regülatörü."],
     ["Ayrı devre", "Şarj 250", "İstasyon şarjı kendi döner kollarından; şarj akımı TrenBus'tan geçmez."],
   ];
   const steps = [
     ["Tolerans kuponunu bas", "4 mm çelik aksı Ø3,8–4,2 deliklerde; 684ZZ rulmanı Ø9,0–9,3 yuvalarda dene. Sıkı geçme tekerlekte, rahat dönme rulmanda olmalı."],
     ["Rayları ölç ve birleştir", "İç yüzler arası 45,0 mm hedef; başlangıç kontrolü ±0,2 mm. Üç düz modülün ek yerinde takılma ve basamak olmamalı."],
-    ["Aksları ve tekerlekleri tak", "Arka yüzler arası 40 mm, iki aks arası 70 mm. Rulmanları şasiye yerleştir, pulları unutma."],
-    ["Motor ve aktarmayı dene", "Önce güç vermeden elde kontrol et. Baskı sonsuz vidasının kavraması ve motor ölçüleri doğrulanmadı. Kendinden kilitlenme park freni sayılmaz."],
+    ["Aksları ve tekerlekleri tak", "Arka yüzler arası 40 mm, vagonda iki aks arası 150 mm, motor bojisinde 52 mm. Rulmanları şasiye yerleştir, pulları unutma."],
+    ["Motor ve aktarmayı dene", "Önce güç vermeden elde kontrol et. N20 motoru lok_boji_n20 yuvasına üstten indir, kapağı iki M2,5 × 8 vidayla hafifçe sık. Ara dişlileri M3 × 10 vidalarla tak ama sıkma. Dişlilerin tam turda takılmadan döndüğünü kontrol et. Ölçüler gerçek motorla doğrulanmadı."],
     ["Gövdeyi sökülebilir tut", "Platform şasiye M3 vidalarla, kazan ve kabin platforma takılır. İç parçalara ulaşmak için kalıcı yapıştırma yapma."],
   ];
   const charge = [
@@ -60,12 +64,20 @@
   {:else if section === "ray"}
     <div class="diagram"><AnatomyFigure id="track-joint" title="Geçmeli rayın montajı" /></div>
     <div class="text-row"><h2>Bir dil, bir yuva</h2><p>200 mm modüller iki yönde takılabilir. Dil boynu 6 mm, ucu 9 mm; her yüzde 0,2 mm boşluk. Dil yukarıdan oturur; yandan zorlayarak geçirme. Ek yerinde raylar arasında 0,5 mm genleşme aralığı bırakılır.</p></div>
+  {:else if section === "makas"}
+    <div class="diagram"><AnatomyFigure id="turnout" title="Motorlu makas" /></div>
+    <div class="text-row"><h2>Dil yolu seçer.</h2><p>Telefonda Ana hat veya Yan hat düğmesine basınca servo çubuğu 5 mm kadar iter ve iki dil birlikte kayar. Makas 400 mm uzunluğundadır ve iki düz rayın yerine geçer. İki küçük anahtar dilin yerine oturduğunu saha kartına bildirir; doğrulama gelmeden yeşil yanmaz.</p></div>
+    <p class="safety"><span class="label">Durum</span>Tekerleğin göbekten takılmadan geçişi yalnız çizimde denendi. İlk baskı için sol makası öneririz. <a class="link" href="models/saha/SAHA.md">Montaj ayrıntıları</a></p>
+  {:else if section === "buhar"}
+    <div class="diagram"><AnatomyFigure id="steam" title="Bacadan buhar" /></div>
+    <div class="text-row"><h2>Isıtmadan sis.</h2><p>Kum domunu çekip çıkar, şırıngayla en çok 35 ml damıtılmış su koy ve kapağı bastır. Telefondaki Buhar düğmesi diski iki dakika çalıştırır. Kullanımdan sonra suyu boşalt.</p></div>
+    <p class="safety"><span class="label">Uyarı</span>Yazılım suyun bittiğini anlamaz, susuz çalıştırma. Disk uçlarında onlarca volt vardır, yalıt. İlk denemeyi elektronik takmadan, masada yap.</p>
   {:else if section === "kuplor"}
     <div class="diagram"><AnatomyFigure id="coupler" title="Vagon bağlantısı: kanca, halka ve ara kablo" /></div>
-    <div class="text-row"><h2>Kanca çeker, kablo konuşur.</h2><p>Bağlantı iki ayrı iş: çekmeyi kısa bir kanca ile düşen halka, güç ve veriyi elle takılan kısa bir kablo yapar. Her 250 vagonun önünde kirişin altında sabit bir kanca, arkasında menteşeli bir halka vardır; tenderin arkasında da halka. Arkadaki aracı öndekine doğru it: halka kancanın rampasına biner ve dişin arkasına kendiliğinden düşer. Ayırmak için halkayı parmakla kaldır. Vagonlar kanca öne bakacak yönde dizilir. Lokomotif ile tender arasında 44 mm'lik eski çeki kolu kalır. Güç ve CAN, alın duvarlarındaki 4 pinli yuvalara takılan 80 mm'lik ara kabloyla geçer; kablo kuvvet taşımaz, yuvanın arkasında kablo bağıyla tutulur.</p></div>
+    <div class="text-row"><h2>Kanca çeker, kablo konuşur.</h2><p>Bağlantı iki ayrı iş: çekmeyi kısa bir kanca ile düşen halka, güç ve veriyi elle takılan kısa bir kablo yapar. Her 250 vagonun önünde kirişin altında sabit bir kanca, arkasında menteşeli bir halka vardır; tenderin arkasında da halka. Arkadaki aracı öndekine doğru it: halka kancanın rampasına biner ve dişin arkasına kendiliğinden düşer. Ayırmak için halkayı parmakla kaldır. Vagonlar kanca öne bakacak yönde dizilir. Lokomotif ile tender arasında 44 mm'lik eski çeki kolu kalır. Güç ve CAN, alın duvarlarındaki 4 pinli yuvalara takılan boyu virajda ölçülen ara kabloyla geçer; kablo kuvvet taşımaz, yuvanın arkasında kablo bağıyla tutulur.</p></div>
     <div class="pins">
       <div class="plate pin-table">
-        <span class="corner" data-at="tl">Pin sırası · yuva, kutuplama kanalı üstte</span>
+        <span class="corner" data-at="tl">Yuvaya dıştan bak · kanal üstte · soldan sağa</span>
         <ol>{#each pins as p}<li data-tone={p.tone}><span class="mono">{p.n}</span><b>{p.name}</b><span>{p.detail}</span></li>{/each}</ol>
       </div>
       <div class="plate pin-table">
@@ -74,37 +86,27 @@
       </div>
     </div>
     <div class="notes">
-      <article><h3>Her araçta</h3><ul><li>Araç düğümü: mikrodenetleyici (ör. ESP32-C3) + 3,3 V CAN alıcı-verici (ör. SN65HVD230).</li><li>Lokomotif periyodik durum (hız, yön, pil) yayınlar; araçlar kalp atışı ve kendi telemetrisini gönderir.</li><li>Sonlandırma: lokomotifte sabit 120 Ω, son araçta arka yuva boşsa düğümün açtığı 120 Ω.</li><li>Araç sırası kalp atışlarından çıkarılır; ışık, ses, radar komutla açılır.</li></ul></article>
+      <article><h3>Bağlama ve ayırma sırası</h3><ul><li>Tüm beslemeleri kes. Önce kancayı halkaya kilitle, sonra iki fişi elle tak.</li><li>Ayırırken gücü kes, kabloyu fiş gövdesinden tutarak çıkar, ardından halkayı kaldır.</li><li>120 Ω dirençleri yalnızca lokomotife ve son araca tak. Vagon sırasını elle kaydet.</li></ul><button class="arrow-link" onclick={()=>section='elektrik'}>Pinleri ve iç bağlantıları incele →</button></article>
       <article><h3>Henüz doğrulanmadı</h3><ul><li>Konnektör tipi (JST-XH 4P varsayıldı), kablo kesiti ve akım değeri.</li><li>Halkanın sarsıntıda dişten kalkmaması; R750 ve S-virajda kancanın halka içindeki payı (hesap tender–250'de ≈ 2 mm) ve tampon payı (≈ 8 mm).</li><li>Ara kablonun virajda gerilmeden ve raya sarkmadan kalması.</li><li>CAN hattının uzun trende ve motor gürültüsünde davranışı.</li></ul></article>
     </div>
     <p class="safety"><span class="label">Durum</span>Önceki T45 otomatik kuplörü (koni-huni, mıknatıs, pogo) bu ölçekte fazla parça ve hassas hizalama istediği için bırakıldı. Bağlantı bir tasarım önerisidir. Ölçüler <a class="link" href="https://github.com/rytsh/tren/blob/main/docs/standart.md">docs/standart.md</a> ve <code>cad/params.json</code> içinde; hiçbir parça basılıp denenmedi.</p>
   {:else if section === "elektrik"}
-    <div class="electrical-head">
-      <div><span class="pill proto">Tasarım önerisi · fiziksel test yok</span><h2>Aynı hat, ışıklı vagonlar.</h2><p class="lead">Işık, ses, radar ve ek pil tek bir 4 damarlı TrenBus hattıyla bağlanır; vagonlar arasında kısa ara kablolar takılır. BAT+ güç verir, CAN hangi vagonun ne yapacağını söyler. Çatı altında 12 mm LED şerit yüzeyi ve iç kablo bağlama noktaları kalır.</p></div>
-      <div class="plate"><span class="corner" data-at="tl">Şekil — Yolcu 250 · ışık açık</span><img src="figures/car-yolcu-lit.svg" alt="Işıkları yanan yolcu vagonu" width="800" height="500" /></div>
-    </div>
-    <div class="plate connection" aria-label="Planlanan aksesuar hattı: tender, konektör, yolcu vagonu">
-      <span class="corner" data-at="tl">Şema — aksesuar hattı</span>
-      <div><strong>Tender</strong><span class="label">BAT+ besler</span></div>
-      <span class="cable"><i></i><span class="label">ara kablo · 4 hat</span><i></i></span>
-      <div><strong>Yolcu 250</strong><span class="label">ışık · CAN düğümü</span></div>
-      <span class="cable"><i></i><span class="label">ara kablo</span><i></i></span>
-      <div><strong>Radar 250</strong><span class="label">anten · uyarı</span></div>
-    </div>
+    <span class="pill proto">Tasarım önerisi · fiziksel test yok</span>
+    <Wiring initial={vehicle ? modelById(vehicle).id : 'yolcu-250'} />
     <div class="notes">
       <article><h3>Seçilenler (öneri)</h3><ul><li>Hat gerilimi: doğrudan 2S pil, 6,0–8,4 V; her araç kendi regülatörüyle düşürür.</li><li>Besleyici başına akım sınırı 2 A, tüketici girişinde 1 A PTC/eFuse.</li><li>Veri: CAN 2.0, 125 kbit/s, araç başına bir düğüm.</li><li>Rayda elektrik yok; şarj akımı TrenBus'tan geçmez.</li></ul></article>
       <article><h3>Henüz doğrulanmayanlar</h3><ul><li>Konnektör seçimi, temas direnci ve su koruması.</li><li>Uzun trende BAT+ gerilim düşümü ve toplam ışık yükü.</li><li>Lokomotif kabininde TrenBus yuvası yok; tenderden gelen kablo kabin arka açıklığından girer.</li><li>R750 ve S-virajda gerçek kol ve kablo testi.</li></ul></article>
     </div>
-    <p class="safety"><span class="label">Uyarı</span>250 mm vagonlar virajda uçlarından daha çok dışa açılır. Kirişler arası 40 mm seçildi: R750'de iç taraftaki tampon başları arasında ≈ 11 mm kalır (<code>cad/coupling_calc.py</code>, düzlemsel hesap). Aralık daralırsa tamponlar virajda çarpışır.</p>
+    <p class="safety"><span class="label">Uyarı</span>1 A ve 2 A başlangıç varsayımlarıdır. Kablo kesitini ve sigortayı aynı anda çalışan yüklerin toplamına, en zayıf kontağa, gidiş-dönüş gerilim düşümüne ve motor kalkış akımına göre doğrula.</p>
     <p class="safety"><span class="label">Uyarı</span>2S Li-ion paket tam doluyken 8,4 V olur. Gerilim doğrulanmadan LED şerit veya 5 V modül doğrudan bağlanmamalı.</p>
   {:else}
     <div class="diagram"><AnatomyFigure id="charging-station" title="Planlanan otomatik şarj istasyonu" /></div>
-    <div class="text-row"><h2>Önce bağlantı, sonra enerji.</h2><p>Şarj 250 durur, tek servo iki kolu cebinden kapı gibi çevirir; yaprak yaylı uçlar istasyondaki üst (+) ve alt (−) pirinç lamaya 1,5 mm bastırır. Lamalar temas doğrulanana kadar enerjisiz kalır, sonra uygun CC/CV şarj devreye girer. Şarj bitince kollar cebe döner ve gövdeden taşmaz; vagon ancak o zaman kalkar. Figür bir davranış açıklamasıdır; çalışan şarj donanımı veya onaylanmış devre değildir. İlk prototip manuel şarj kullanacak.</p></div>
+    <div class="text-row"><h2>Önce USB-C, sonra istasyon.</h2><p>Pili artık vagondaki IP2326 modülü doldurur. Sıradan 5 V 2 A telefon adaptörü yeter; modül iki hücreyi dengeler ve 8,4 V’ta durur. Aynı 5 V ileride istasyondaki iki pirinç lamadan da gelebilir. Böylece açıkta yalnız 5 V bulunur, pil gerilimi raya çıkmaz. Çizimdeki kollu istasyon bu ikinci adımı anlatır ve henüz denenmedi.</p></div>
     <div class="notes">
       <article><h3>Basılacaklar</h3><ul>{#each charge as [file, note]}<li><a class="link" href={`models/${file}.stl`} download><code>{file}</code></a> {note}</li>{/each}</ul></article>
       <article><h3>Montaj sırası</h3><ol class="charge-steps"><li>Servoyu platformun altındaki iki pede M2 ile vidala; mil yukarı, cebin altına gelir.</li><li>Yaprak yay şeritleri kol uçlarındaki yarığa yapıştır, dışa kıvır; telleri lehimleyip kol üstü kanaldan göbek deliğine indir.</li><li>Kolu servo merkezdeyken açık konumda (dışa dik) servo koluna oturt; kasayı platforma takarken göbeği cep tavanındaki yuvaya yandan kaydır.</li><li>İstasyon tutucusunu rayın yanına M3 ile sabitle; lamaları ceplere yerleştir, uçlarını direk yarığına bük.</li><li>Önce enerjisiz dene: kol açıkken iki pabuç da lamaya basmalı, kapalıyken kol gövdeden taşmamalı. Multimetreyle + ve − arasında kısa devre olmadığını ölç.</li></ol></article>
     </div>
-    <p class="safety"><span class="label">Uyarı</span>Kol, servo ve lama ölçüleri varsayımdır; açık havada pirinç oksitlenir ve temas direnci artar. Lamalara besleme bağlamadan önce ters kutup koruması, sigorta ve "temas yoksa enerji yok" mantığı kurulmalıdır.</p>
+    <p class="safety"><span class="label">Uyarı</span>Şarj sırasında paketi trenden ayır ve başında dur. Yalnız 2S ayarlı, denge uçlu modül ve kendi koruma devresi olan paket kullan. Isınan, şişen veya zarar görmüş pili şarj etme. Lamaları kol testi bitene kadar enerjisiz bırak.</p>
   {/if}
 </div>
 <Footer />
@@ -131,15 +133,7 @@
   .diagram { max-width: 980px; margin: 0 auto; }
   .text-row { display: grid; grid-template-columns: 1fr 1.8fr; gap: 30px; margin-top: 26px; }
   .text-row p { color: var(--muted); font-size: 14px; max-width: 68ch; }
-  .electrical-head { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; align-items: center; }
-  .electrical-head h2 { font-size: 24px; margin-top: 12px; }
-  .electrical-head .plate { padding: 28px 16px 8px; }
-  .electrical-head img { width: 100%; }
-  .connection { display: flex; justify-content: center; align-items: center; gap: 22px; padding: 42px 20px 26px; margin-block: 20px; }
-  .connection > div { display: grid; justify-items: center; gap: 4px; text-align: center; }
-  .connection strong { font-size: 14px; font-weight: 600; }
-  .cable { display: flex; align-items: center; gap: 10px; }
-  .cable i { width: 44px; height: 10px; border-bottom: 1.5px solid var(--red); border-radius: 0 0 50% 50%; }
+  .pin-table li[data-tone="low"] b::before { background:#3685ba; }
   .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
   .notes ul { margin-top: 8px; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
   .notes li { position: relative; padding-left: 14px; }
@@ -163,8 +157,6 @@
   code { font-family: var(--mono); font-size: 12px; }
   @media (max-width: 760px) {
     .pins { grid-template-columns: 1fr; }
-    .grid, .electrical-head, .notes, .text-row { grid-template-columns: 1fr; gap: 22px; }
-    .connection { flex-direction: column; }
-    .cable i { display: none; }
+    .grid, .notes, .text-row { grid-template-columns: 1fr; gap: 22px; }
   }
 </style>

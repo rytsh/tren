@@ -62,13 +62,27 @@ if (existsSync(stlDir)) {
     models.push(name.replace(/\.stl$/, ""));
   }
 }
-for (const sub of ["3mf", "step"]) {
+for (const sub of ["3mf", "step", "klasik", "saha"]) {
   const dir = join(CAD, "out", sub);
   if (!existsSync(dir)) continue;
   mkdirSync(join(OUT_MODELS, sub), { recursive: true });
   for (const name of readdirSync(dir)) copyFileSync(join(dir, name), join(OUT_MODELS, sub, name));
 }
 const manifest = join(CAD, "parts.json");
+for (const name of ['saha_merkezi.ket','lok_ana_kart.ket','trenbus_kart.ket']) copyFileSync(join(CAD,'designs',name),join(OUT_MODELS,'saha',name));
+copyFileSync(join(CAD,'out','saha','olculer.json'),join(GEN,'saha.json'));
+copyFileSync(join(CAD,'out','saha','makas.json'),join(GEN,'makas.json'));
+copyFileSync(join(CAD,'out','klasik','olculer.json'),join(GEN,'klasik.json'));
+const firmware=join(SITE,'..','firmware');
+copyFileSync(join(SITE,'..','docs','SAHA.md'),join(OUT_MODELS,'saha','SAHA.md'));
+const panel=readFileSync(join(firmware,'include','panel.h'),'utf8').split('R"HTML(')[1].split(')HTML"')[0];
+const demo=readFileSync(join(SITE,'scripts','control-demo.js'),'utf8');
+writeFileSync(join(OUT_MODELS,'saha','demo.html'),panel.replace('<script>',`<script>${demo}\n`)
+  .replace('BD 2-4-0 · Ana kart','BD 2-4-0 · Simülasyon')
+  .replace("'http://192.168.4.'+host+'/frame.jpg?t='+Date.now()", "'../../figures/car-gozlem.svg'"));
+for(const name of ['platformio.ini','src/main.cpp','include/panel.h','include/control.h','include/module.h']) {
+  copyFileSync(join(firmware,name),join(OUT_MODELS,'saha',basename(name)));
+}
 writeFileSync(join(GEN, "parts.json"), existsSync(manifest) ? readFileSync(manifest, "utf8") : JSON.stringify({ parts: [], hardware: [] }));
 const params = JSON.parse(readFileSync(join(CAD, "params.json"), "utf8"));
 // Türetilmiş (ifade) parametrelerin sayısal değeri: CAD tarafı (build.py _eval_derived) ile aynı sıra ve kural.

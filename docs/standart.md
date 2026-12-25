@@ -27,9 +27,10 @@ Mekanik bağlantı ile elektrik ayrıdır. Önceki öneri (T45: koni–huni, mı
 - **Bağlama.** Arkadaki aracı öndekine doğru it: halka kancanın rampasına biner, kalkar ve dişin arkasına düşer. **Ayırma:** halkayı parmakla kaldır, araçları ayır. Araçlar hep kanca öne bakacak yönde dizilir.
 - **Lokomotif–tender.** Eski Faz 3 çeki çatalları ve 44 mm kol kalır.
 - **Kuvvet.** Çekmede halka dişin arka yüzüne, itmede kancanın yakasına dayanır (boşluk ≈ 4 mm düz yolda). Tamponlar görseldir.
-- **Elektrik.** Her araç gövdesinin iki alın duvarında bir **4 pinli kutuplu yuva** vardır (JST-XH 4P sınıfı, ölçü varsayım, ray üstünden ≈ 63 mm). Araçlar arasına 80 mm'lik, iki ucu fişli 4 damarlı **ara kablo** elle takılır. Kablo kuvvet taşımaz; yuvanın arkasında kablo bağıyla tutulur. Tender deposu da aynı 4 pinli yuvayı taşır; lokomotifte yuva yok, tenderden gelen kablo kabin arka açıklığından girer.
+- **Elektrik.** Tender ve vagonlarda dört kutuplu yuva hedefi: ray üstünden ≈ 63 mm, cep 12,4 × 6,2 × 8 mm, tel çıkışı 6 × 3 mm. JST-XH 4P sınıfı varsayımdır; önce [yuva numunesini](../cad/out/klasik/trenbus_yuva_numune.stl) bas. Gövde baskısından önce gerçek fişin kilidini, temasını ve kablo çıkışını dene. Radar kabininde yalnız arka yuva var; ön uç için [ayrı tutucu](../cad/out/klasik/radar_on_yuva.stl) kullan. Lokomotifte kablo kabin arka açıklığından geçer.
+- **Kablo boyu.** Düz hatta iki 250 yuva yüzü arasında 40 + 9 + 9 = 58 mm var. 80 mm başlangıç boyudur. Gözlem’in balkonundan sonra 22 mm daha gerekir; kalan pay sıfır olur. R750, S dönüşü ve fiş büküm payını iple ölç. Döngüyü yukarı al, kabloyu içeride sabitle. Güç kesikken önce mekanik bağlantıyı, sonra fişleri tak. Sökerken gücü kes ve önce fişleri çıkar.
 
-Pin sırası (yuvada kutuplama kanalı üstte, soldan sağa):
+Pin sırası (dışarıdan yuvaya bakarken kanal üstte, soldan sağa; kablo tarafından ters görünür). İki uçta 1→1, 2→2, 3→3, 4→4. Fişin üretici numarasını kontrol et. İki uç da sökülüyken her damarın yalnız kendi karşılığına ilettiğini ölç.
 
 | Pin | Hat | Açıklama |
 |---|---|---|
@@ -40,16 +41,16 @@ Pin sırası (yuvada kutuplama kanalı üstte, soldan sağa):
 
 ## 3. TrenBus: güç + veri
 
-- **Güç.** BAT+ hattı lokomotif ve **enerji vagonlarındaki** paketlerden beslenir. Her besleyici hatta ideal diyot ve akım sınırı (öneri 2 A) ile bağlanır; her tüketici araç girişinde PTC/eFuse (öneri 1 A) ve kendi düşürücü regülatörü (5 V / 3,3 V) vardır. Hiçbir modül BAT+ hattını doğrudan 5 V sanmaz.
-- **Veri.** CAN 2.0, öneri 125 kbit/s. Her araçta küçük bir **araç düğümü**: mikrodenetleyici (ör. ESP32-C3) + 3,3 V CAN alıcı-verici (ör. SN65HVD230). Sonlandırma: lokomotifte sabit 120 Ω, son araçta arka yuva boşsa düğümün açtığı 120 Ω (öneri, doğrulanmadı).
-- **Mesajlar (öneri).** Lokomotif periyodik `durum` (hız, yön, pil) yayınlar; araçlar `kalp atışı` ve kendi telemetrisini gönderir; lokomotif `komut` ile ışık, ses, radar gibi işlevleri açar. Araç sırası kalp atışlarından çıkarılır.
-- **Şarj ayrı.** İstasyon şarj kontakları TrenBus'tan ayrı bir devredir; şarj akımı ara kablodan geçirilmez, şarj vagonu yalnız kendi paketini ve kendi döner kollarını kullanır (§5).
+- **Güç.** Tenderde korumalı 2S paket → pakete yakın ana sigorta → DC anahtar → iki ayrı korumalı dal. Motor gücü Ø8 geçişten ayrı çiftle kabindeki sürücüye gider. Aksesuar dalı ters akım koruması ve akım sınırlamasıyla BAT+ hattını besler. İkinci pili doğrudan paralel bağlama. İlk denemede yalnız tender beslesin. Araç girişindeki yerel dalda PTC/eFuse ve 5 V / 3,3 V regülatör kullan. Besleyici için 2 A, tüketici için 1 A yalnız öneri; toplam yük, kontak kapasitesi, gerilim düşümü ve kablo kesiti doğrulanmalı.
+- **Veri.** CAN 2.0, öneri 125 kbit/s. CAN-H/L bükümlü çift, ana hattan kısa dallarla 3,3 V alıcı-vericiye (ör. SN65HVD230) ve oradan denetleyiciye (ör. ESP32-C3 TWAI). Yalnız lokomotifte ve son araçta H–L arasına 120 Ω tak. Modüllerdeki mevcut dirençleri say. Enerjisiz hatta 2–3 arasında yaklaşık 60 Ω beklenir. İlk denemede sonlandırmayı elle taşı.
+- **Mesajlar (öneri).** Lokomotif periyodik durum ve komut yayınlar. Kalp atışı hangi düğümün çevrimiçi olduğunu bildirir; fiziksel sıralamayı elle kaydet.
+- **Şarj ayrı.** Şarj modülü, çekişten ayrılmış tek bir Tender veya Enerji paketine ait harici şarj cihazının durumunu izler. Paket üreticisinin özel şarj bağlantısını kullan. TrenBus üzerinden şarj yok. §5 gelecek mekanizma taslağıdır. [Uygulanan modül protokolü](SAHA.md).
 
 ## 4. Araç ailesi (ilk set)
 
 | id | Ad | Görev | Hat |
 |---|---|---|---|
-| `bd-040` | BD 2-4-0 lokomotif (eski model id korunur) | çekiş, ana pil, CAN yöneticisi | BAT+ besler, CAN |
+| `bd-040` | BD 2-4-0 lokomotif (eski model id korunur) | çekiş, CAN yöneticisi | CAN, çekiş gücü tenderden |
 | `tender-160` | Tender 160 | kömürlük görünümünde ana pil | BAT+ besler |
 | `yolcu-250` | Yolcu 250 | iç aydınlatma, pencere ışıkları | tüketir, CAN |
 | `enerji-250` | Enerji vagonu | ek 2S paket + BMS, gerilim göstergesi | BAT+ besler, CAN |
@@ -58,7 +59,7 @@ Pin sırası (yuvada kutuplama kanalı üstte, soldan sağa):
 | `ses-250` | Ses vagonu | hoparlör, düdük ve anons | tüketir, CAN |
 | `gozlem-250` | Gözlem vagonu | kamera kubbesi, gözlem pencereleri | tüketir, CAN |
 
-Hepsi ortak 250 mm şasi, iki **tek akslı döner taşıyıcı** (toplam dört tekerlek), bir kanca, bir halka ve iki TrenBus yuvası kullanır; yalnız gövde ve üst donanım değişir. Gövde CAD parçaları (`cad/README.md` Faz 4c):
+Hepsi 250 mm şasi, iki **tek akslı döner taşıyıcı** (toplam dört tekerlek), bir kanca ve bir halka kullanır. Radar ön yuvası ayrı basılır. Gövde CAD parçaları (`cad/README.md` Faz 4c):
 
 | id | Gövde parçaları | Üst yükseklik (ray üstü) |
 |---|---|---|

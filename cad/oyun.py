@@ -1,0 +1,252 @@
+"""Oyun vagonları ve radar tarama takımı. Araç koordinatları: X ön, Z yukarı, aks z = 0, platform üstü 29.
+
+Hepsi ortak 250 platformuna alttan dört M3 x 8 ile bağlanır; TrenBus iki uçtaki tutucudan geçer.
+"""
+from manifold3d import CrossSection as C, Manifold as M, OpType
+
+import n20
+from klasik import OUT, V, checked, record, rect
+from klasik_ek import as_mesh
+
+Z = V['fp_z']+V['fp_t']
+PIVOT, HX, HY = V['car_bogie_x'], V['car_hole_x'], V['car_hole_y']
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return M.cube([x1-x0, y1-y0, z1-z0]).translate([x0, y0, z0])
+
+
+def rod(x, y, d, z0, z1):
+    return M.cylinder(z1-z0, d/2, quality=72).translate([x, y, z0])
+
+
+def add(items):
+    return M.batch_boolean(items, OpType.Add)
+
+
+def slab(w, h, r, z0, z1, x=0, y=0):
+    return rect(w, h, x, y, r).extrude(z1-z0).translate([0, 0, z0])
+
+
+def base(t=2.4):
+    """Dört vida kulağı ve üstteki pim başlarına yer bırakan taban."""
+    out = slab(200, 84, 3, Z, Z+t)
+    for sx in (-1, 1):
+        if t < 5:
+            out += rod(sx*PIVOT, 0, 12, Z, Z+6.4)
+        for sy in (-1, 1):
+            out += slab(20, 9, 2, Z, Z+8, sx*106, sy*HY)
+    for sx in (-1, 1):
+        out -= rod(sx*PIVOT, 0, 8, Z-1, Z+4.6)
+        for sy in (-1, 1):
+            out -= rod(sx*HX, sy*HY, V['m3_tap'], Z-1, Z+6.8)
+    return out
+
+
+def grid():
+    """Boş 250: 20 mm aralıklı M3 deliklerle kendi yükünü vidala."""
+    out = base(4)
+    for x in range(-90, 91, 20):
+        for y in (-30, -10, 10, 30):
+            out -= rod(x, y, 3.4, Z-1, Z+9)
+    return out
+
+
+def bottle():
+    out = base(5.6)
+    out += slab(196, 84, 4, Z+5, Z+78)-slab(191.2, 79.2, 2, Z+5, Z+80)
+    for x in (-49, 49):
+        tube = rod(x, 0, 74.4, Z+5, Z+70)
+        for s in (-1, 1):
+            tube += box(x-6, x+6, min(s*34, s*41), max(s*34, s*41), Z+5, Z+70)
+        out = (out+tube)-rod(x, 0, 70, Z+5.6, Z+80)
+        window = C.circle(20, 64).translate([x, Z+44])+C.square((40, 20)).translate([x-20, Z+24])
+        out -= window.extrude(120).rotate([90, 0, 0]).translate([0, 60, 0])
+    return out
+
+
+# --- Motorlu damper: arkada elektronik kulübesi, ortada kasa, önde servo ve 30:21 dişli ---
+AXIS = Z+55                       # kasanın dönme ekseni; dolu kasa bunun altında asılıdır
+TUB = (-42.5, 57.5)
+POSTS = ((-51, -44), (59, 66))
+GEAR_X, GEAR_W = 67.4, 4
+SERVO_Z = AXIS-(30+21)/2-.15
+SERVO_TOP = 73.5                  # servo gövdesinin mil tarafındaki yüzü
+HUT = (-103, -53)
+
+
+def alongx(shape, x0, x1):
+    """XY kesiti (araç Y, Z) boyuna uzatır."""
+    return shape.extrude(x1-x0).rotate([90, 0, 90]).translate([x0, 0, 0])
+
+
+def xrod(d, x0, x1, z, y=0):
+    return alongx(C.circle(d/2, 72).translate([y, z]), x0, x1)
+
+
+def tipper_frame():
+    out = base(3)
+    for i, (x0, x1) in enumerate(POSTS):
+        out += alongx(C([(-26, Z), (26, Z), (9, AXIS), (-9, AXIS)])+C.circle(9, 72).translate([0, AXIS]), x0, x1)
+        out -= xrod(10.4 if i else 4.2, x0-1, x1+1, AXIS)
+        out -= box(x0-1, x1+1, -6, 6, Z+3, Z+10)    # servo kablosu
+    # Servo sehpası: servo önden girer, kulakları levhaya iki M2 x 8 ile bağlanır.
+    plate = SERVO_TOP+V['sv_h']-V['sv_tab_z']-V['sv_tab_t']
+    mid = -V['sv_shaft_off']
+    out += box(plate-3, plate, mid-20, mid+20, Z, SERVO_Z+10)
+    for y in (mid-20, mid+17):
+        out += C([(plate-.5, Z), (plate+17, Z), (plate-.5, Z+22)]).extrude(3).rotate([90, 0, 0]).translate([0, y+3, 0])
+    out -= box(plate-4, plate+1, mid-11.7, mid+11.7, SERVO_Z-6.4, SERVO_Z+6.4)
+    for s in (-1, 1):
+        out -= xrod(1.7, plate-4, plate+1, SERVO_Z, mid+s*V['sv_hole_s']/2)
+    # Kulübe: altta ortak kart, üstte işlemci rafı.
+    x0, x1 = HUT
+    out += box(x0, x1, -42, 42, Z, Z+48)-box(x0+2.4, x1-2.4, -39.6, 39.6, Z+3, Z+50)
+    for sy in (-1, 1):
+        for sx in (-1, 1):
+            cx = (x0+x1)/2+sx*17
+            out += rod(cx, sy*28, 6.8, Z+2, Z+9)-rod(cx, sy*28, 2.5, Z+3, Z+10)
+        for sx in (-1, 1):
+            cx = (x0+x1)/2+sx*19
+            out += box(cx-3.8, cx+3.8, sy*37-3.5, sy*37+3.5, Z+22, Z+28)
+        out -= box(x0-1, x0+4, sy*22-9, sy*22+9, Z+30, Z+42)
+        out -= box(x0+16, x1-16, sy*41-3, sy*41+3, Z+30, Z+42)
+    out -= box(x0-1, x0+4, -8, 8, Z+8, Z+20)+box(x1-4, x1+1, -8, 8, Z+3.6, Z+12)
+    return pockets(out)
+
+
+def tipper_shelf():
+    """İşlemci ve regülatör rafı; kulübenin dört köşe takozuna oturur."""
+    x0, x1 = HUT
+    out = box(x0+2.8, x1-2.8, -39.2, 39.2, Z+28.1, Z+30.1)
+    for y in (-28, 0, 28):
+        out -= box((x0+x1)/2-15, (x0+x1)/2-11, y-7, y+7, Z+27, Z+31)
+    return out
+
+
+def tipper_roof():
+    x0, x1 = HUT
+    out = box(x0-1.5, x1+.6, -44, 44, Z+48, Z+50.4)
+    return out+box(x0+2.7, x1-2.7, -39.3, 39.3, Z+45, Z+48.1)-box(x0+4.7, x1-4.7, -37.3, 37.3, Z+44, Z+48)
+
+
+def bucket():
+    outer = C([(-22, Z+16), (22, Z+16), (40, Z+68), (-40, Z+68)])
+    a, b = TUB
+    solid = alongx(outer, a, b)
+    out = solid-alongx(outer.offset(-2.4)+C([(-36.2, Z+64), (36.2, Z+64), (38.4, Z+70), (-38.4, Z+70)]), a+4, b-4)
+    out += (xrod(16, a, a+9, AXIS)+xrod(16, b-12, b, AXIS)) ^ solid
+    out -= xrod(3.6, a-1, a+10, AXIS)
+    # Dişli milinin 7 mm karesi ve M3 x 20 çekme vidası.
+    out -= alongx(C.square((7.3, 7.3), center=True).translate([0, AXIS]), b-5.2, b+1)
+    out -= xrod(V['m3_tap'], b-13, b, AXIS)
+    assert (out ^ box(-30, 40, -10, 10, Z+30, Z+80)).is_empty(), 'Kasa ağzı kapalı'
+    return out
+
+
+def drive_gear():
+    """Servo dişlisi; servoya bakan yüzünde 25 mm'ye kısaltılmış çift kol yuvası."""
+    out = n20.gear(30).extrude(GEAR_W)-M.cylinder(9, 2.5, quality=48).translate([0, 0, -1])
+    return out-box(-12.8, 12.8, -3.1, 3.1, GEAR_W-1.9, GEAR_W+1)-M.cylinder(3, 3.8, quality=48).translate([0, 0, GEAR_W-1.9])
+
+
+def tub_gear():
+    """Kasa dişlisi, yatak mili ve kare ucu tek parça. Dişli yüzü tablada basılır."""
+    reach = GEAR_X+GEAR_W-TUB[1]
+    out = n20.gear(21).rotate(180/21).extrude(GEAR_W)+M.cylinder(reach, 5, quality=72)
+    out += M.cube([7, 7, reach+4.8]).translate([-3.5, -3.5, 0])
+    return out-M.cylinder(40, 1.7, quality=48).translate([0, 0, -1])-M.cylinder(4, 3.1, quality=48).translate([0, 0, -1])
+
+
+def tipper_gears():
+    turn = lambda g: g.rotate([90, 0, 90])
+    return {'OyServoDisli': turn(drive_gear().rotate([0, 0, 90])).translate([GEAR_X, 0, SERVO_Z]),
+            'OyKasaDisli': turn(tub_gear().rotate([0, 180, 0]).rotate([0, 0, 90])).translate([GEAR_X+GEAR_W, 0, AXIS])}
+
+
+def pockets(shape):
+    # Boji pimlerinin vida başları için alttan yuva.
+    return shape-rod(PIVOT, 0, 8, Z-1, Z+4.6)-rod(-PIVOT, 0, 8, Z-1, Z+4.6)
+
+
+def snack_frame():
+    return pockets(base(3)+slab(200, 84, 4, Z+2, Z+16)-slab(195.2, 79.2, 3, Z+7, Z+20))
+
+
+def bowl(x=0):
+    return slab(64, 78, 8, Z+7.2, Z+42, x)-slab(59.2, 73.2, 6, Z+9.6, Z+45, x)
+
+
+def phone():
+    block = base(3)+slab(180, 80, 5, Z+2, Z+30)
+    block -= box(-86, 86, -6.5, 6.5, Z+6.5, Z+40).rotate([0, 0, 0])
+    # Çapraz yuva 8 derece geriye yatar: telefon öne veya arkaya bakar.
+    block -= box(-6.5, 6.5, -41, 41, 0, 60).rotate([0, -8, 0]).translate([48, 0, Z+7])
+    for x in (-60, -20):
+        block -= box(x-13, x+13, 14, 34, Z+6, Z+40)+box(x-13, x+13, -34, -14, Z+6, Z+40)
+    return pockets(block)
+
+
+# --- Radar 250 tarama takımı: servo doğrudan tablanın altında, mesafe sensörü çanağın ortasında ---
+RX = V['rd_x']
+TOP = V['rd_plate_top']
+
+
+def radar_base():
+    x0, x1 = RX-V['rd_k_x'], RX+V['rd_k_x']
+    out = box(x0, x1, -38, 38, Z, TOP)-box(x0+2.4, x1-2.4, -35.6, 35.6, Z-1, TOP-2.4)
+    for s in (-1, 1):
+        out += box(RX+s*40-4.2, RX+s*40+4.2, -5, 5, Z, Z+3)-rod(RX+s*40, 0, V['m3_tap'], Z-1, Z+4)
+    # Servo alttan girer; mil tabla ekseninde. Kulaklar üst plakanın altına iki M2 ile bağlanır.
+    cx = RX+V['sv_shaft_off']
+    out -= box(cx-11.7, cx+11.7, -6.4, 6.4, TOP-4, TOP+1)
+    for s in (-1, 1):
+        x = cx+s*V['sv_hole_s']/2
+        out += rod(x, 0, 6, TOP-2.4, TOP+1.4)-rod(x, 0, 1.7, TOP-4, TOP+2)
+    out -= box(cx-11.7, cx+11.7, -6.4, 6.4, TOP-4, TOP+2)
+    return out-rod(20, -32, 7, TOP-4, TOP+1)
+
+
+def radar_table():
+    out = slab(60, 60, 29.9, TOP+3.2, TOP+8.5, RX)
+    out -= rod(RX, 0, 7.6, TOP+3, TOP+6.2)+box(RX-17, RX+17, -3.1, 3.1, TOP+3, TOP+5.2)
+    return out-rod(RX, 0, 5, TOP, TOP+10)-rod(RX-20, -12, 5, TOP, TOP+10)
+
+
+def radar_dish():
+    """Düz bakan çanak; 13 x 18 mm VL53L1X kartı önden iki M2 ile oturur."""
+    body = C([(0, -2), (6, -2), (22, 6.2), (22, 8), (0, 1.8)]).revolve(96)
+    pad = slab(20, 24, 2, -1, 5)-slab(13.6, 18.6, .5, 3, 7)-box(-4, 4, -8, 8, -4, 4)
+    stem = rod(0, 0, 6, -12, 0)-rod(0, 0, 2.2, -8, 8).rotate([90, 0, 0]).translate([0, 0, -8])
+    return (body+pad)-slab(13.6, 18.6, .5, 3, 9)-box(-4, 4, -8, 8, 0, 4)+stem
+
+
+def placed(kind):
+    if kind == 'bos250':
+        return {'OyIzgara': grid()}
+    if kind == 'sise250':
+        return {'OySise': bottle()}
+    if kind == 'damper250':
+        return {'OyDamperAyak': tipper_frame(), 'OyKasa': bucket(), 'OyDamperRaf': tipper_shelf(), 'OyDamperCati': tipper_roof(), **tipper_gears()}
+    if kind == 'ikram250':
+        return {'OyTepsi': snack_frame(), **{f'OyKase{i}': bowl(x) for i, x in enumerate((-65, 0, 65))}}
+    if kind == 'telefon250':
+        return {'OyTelefon': phone()}
+    dish = radar_dish().rotate([0, 90, 0]).translate([RX+8, 0, V['rd_dish_pin_z']+2])
+    return {'RdBase': radar_base(), 'RdTable': radar_table(), 'RdDish': dish}
+
+
+KINDS = ('bos250', 'sise250', 'damper250', 'ikram250', 'telefon250')
+
+if __name__ == '__main__':
+    printed = {'oyun_izgara': grid(), 'oyun_sise': bottle(), 'oyun_damper_ayak': tipper_frame(), 'oyun_damper_kasa': bucket(),
+               'oyun_damper_raf': tipper_shelf(), 'oyun_damper_cati': tipper_roof().rotate([180, 0, 0]), 'oyun_damper_servo_disli': drive_gear(), 'oyun_damper_kasa_disli': tub_gear(),
+               'oyun_tepsi': snack_frame(), 'oyun_kase': bowl(), 'oyun_telefon': phone(),
+               'radar_servo_kaide': radar_base().rotate([180, 0, 0]), 'radar_servo_tabla': radar_table().rotate([180, 0, 0]), 'radar_sensor_canak': radar_dish().rotate([180, 0, 0])}
+    for name, shape in printed.items():
+        mesh = as_mesh(shape)
+        x, y, _ = mesh.bounds.mean(0)
+        mesh.apply_translation([-x, -y, -mesh.bounds[0, 2]])
+        (OUT/f'{name}.stl').write_bytes(checked(mesh))
+        record(name, mesh)
+        print(name, mesh.extents.round(1), f'{mesh.volume*1.27e-3:.0f} g')

@@ -362,7 +362,7 @@ function step(dt) {
     const target = soc < 0.85 ? 1.2 : 1.2 * (1 - soc) / 0.15;
     amps += (target - amps) * (1 - Math.exp(-dt / 0.3));
     soc = Math.min(1, soc + dt * 0.07 * (amps / 1.2));
-  } else amps += (0 - amps) * (1 - Math.exp(-dt / 0.2));
+  } else amps = 0;
   travelled += v * dt;
 }
 function armSvg(L, a, comp) {
@@ -398,9 +398,9 @@ function draw() {
   if (state === "IDLE") text = "BEKLİYOR · kollar içeride, raylar enerjisiz";
   else if (state === "RUNNING") text = "SEYİR · " + speed;
   else if (state === "APPROACHING") text = "YAKLAŞIYOR · " + speed;
-  else if (state === "DOCKING") text = verified ? "TEMAS DOĞRULANDI · üst +, alt −" : comp > 0 ? "KOLLAR AÇILIYOR · yay " + fmt(comp, 1) + " mm" : "KOLLAR AÇILIYOR · " + deg;
+  else if (state === "DOCKING") text = verified ? "TEMAS VARSAYIMI · üst +, alt −" : comp > 0 ? "KOLLAR AÇILIYOR · yay " + fmt(comp, 1) + " mm" : "KOLLAR AÇILIYOR · " + deg;
   else if (state === "CHARGING") text = "ŞARJ · " + fmt(volts(), 1) + " V · " + fmt(amps, 1) + " A · %" + Math.round(soc * 100);
-  else if (state === "STOWING") text = "KOLLAR KAPANIYOR · " + deg;
+  else if (state === "STOWING") text = "AKIM KESİLDİ · KAPANIYOR · " + deg;
   else if (state === "READY") text = "KALKIŞA HAZIR · kollar cepte · %" + Math.round(soc * 100);
   else text = "KALKIYOR · " + speed;
   if (readout.textContent !== text) readout.textContent = text;
@@ -458,7 +458,7 @@ const body =
       { mark: "lit", label: "Döner şarj kolları: tek mikro servo ve ortak dikey mil, uçlarında 1,5 mm yaylı pirinç pabuç; kapalıyken yan cepte, gövdeyle aynı hizada" },
       { mark: "raised", label: "İstasyonda üst üste iki pirinç ray, 90 mm boy: üst artı (+), alt eksi (−)" },
       { mark: "dim", label: "Traversler arasında 6×3 mm mıknatıslar ve vagon altındaki A3144 hall sensörü: yaklaşma ve durma noktası" },
-      { mark: "dashed", label: "Volt, akım ve doluluk: temsili değerler, devre henüz yok" },
+      { mark: "dashed", label: "Şarj ayrı devrede, bir seferde bir paket. Volt, akım, temas ve doluluk temsili. Yazılım yalnız şarj durumunu okur." },
     ],
     caption:
       "Temsili şema, uygulanmış devre değil. Planlanan akış: vagon ilk mıknatısın üstünden geçince ESP32 yavaşlar (YAKLAŞIYOR) ve ikinci mıknatısın üstünde durur. Bundan sonra tek bir mikro servo ortak mili çeyrek tur döndürür. Üst ve alt kol, cepten kapı gibi dışarı açılır ve pabuçları istasyondaki üst (+) ve alt (−) pirinç raylara 1,5 mm yay baskısıyla dayanır. Raylar 90 mm uzun olduğu için vagonun ±40 mm kadar kayık durması temasa engel olmaz. Raylar temas doğrulanana kadar enerjisizdir; doğrulamadan sonra 2S Li-ion paket şarj edilir, direğin lambası yanar ve yandaki ışık çubuğu doluluğu gösterir. Şarj bitince servo kolları geri çevirir, kollar cebe girer ve dışarı taşmaz; vagon ancak kollar kapanınca kalkar. Volt, akım ve yüzde değerleri yalnız açıklama içindir, ölçüm değildir. Hareket gerçek hızın üçte biriyle, şarj süresi çok kısaltılarak çizilir.",

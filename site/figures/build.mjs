@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 let failed = 0;
-for (const id of ["worm-drive", "track-joint", "charging-station", "coupler", "catalog"]) {
+for (const id of ["n20-drive", "damper-drive", "turnout", "radar-sweep", "steam", "track-joint", "charging-station", "coupler", "trenbus", "catalog"]) {
   const run = spawnSync(process.execPath, [join(HERE, id, "build.mjs"), ...process.argv.slice(2)], { stdio: "inherit" });
   if (run.status !== 0) failed++;
 }
